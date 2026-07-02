@@ -1,0 +1,9 @@
+<!--div style="background: orange;">
+	<p>
+		Due to a planned chilled water outage March 27-29, 2026 at the JHU IDIES data center, many SDSS and other datasets hosted by IDIES will be offline during this window. 
+		<br>
+		Only <a href="https://skyserver.sdss.org/DR19">SDSS Data Release 19</a> will likely remain available via SkyServer and CasJobs during this time. 
+		<br>
+		All datasets are expected to be back online on Monday, March 30th, 2026.			
+	</p>
+</div-->

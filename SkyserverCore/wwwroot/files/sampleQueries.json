@@ -1,0 +1,396 @@
+{
+  "NEW for DR19": {
+    "targetPriorities": {
+      "title": "How can I find the target priorities associated with each carton?",
+      "cmd": "SELECT carton, STRING_AGG(priority, ',') \nFROM (\tSELECT DISTINCT c2t.priority, cart.carton_pk, cart.carton\n\tFROM mos_carton_to_target c2t\n\tJOIN mos_carton cart ON c2t.carton_pk = cart.carton_pk\n) AS cart_subquery\nGROUP BY carton"
+    },
+    "bhm_csc_apogee_carton_available": {
+      "title": "How many targets from the bhm_csc_apogee carton are available?",
+      "cmd": "SELECT COUNT(1) FROM mos_carton_to_target\nWHERE carton_pk =\n(SELECT max(carton_pk) FROM mos_carton WHERE carton = 'bhm_csc_apogee')"
+    },
+    "bhm_csc_apogee_carton_assigned": {
+      "title": "How many targets from the bhm_csc_apogee carton were assigned?",
+      "cmd": "SELECT COUNT(DISTINCT alpha.carton_to_target_pk)\nFROM mos_carton_to_target alpha\nINNER JOIN mos_assignment beta ON alpha.carton_to_target_pk = beta.carton_to_target_pk\nWHERE alpha.carton_pk = (\n\tSELECT MAX(carton_pk)\n\tFROM mos_carton\n\tWHERE carton = 'bhm_csc_apogee'\n)"
+    },
+    "DR19ConeSearch": {
+      "title": "I'd like to know if a particular RA/Dec has been observed (i.e. a cone search)",
+      "cmd": "SELECT\n\tt.target_pk, d2s.mjd\nFROM mos_target t\n\tJOIN dbo.fGetNearbyMosTargetEq(16.1412,-2.1128,10) n ON n.target_pk = t.target_pk\n\tJOIN mos_carton_to_target c2t ON t.target_pk = c2t.target_pk\n\tJOIN mos_assignment assn ON assn.carton_to_target_pk = c2t.carton_to_target_pk\n\tJOIN mos_opsdb_apo_design_to_status d2s ON d2s.design_id = assn.design_id\n\tJOIN mos_opsdb_apo_completion_status stat ON stat.pk = d2s.completion_status_pk\nWHERE stat.label = 'done'"
+    },
+    "GaiaObserved": {
+      "title": "I have a Gaia DR2 ID, has that star been observed?",
+      "cmd": "SELECT\n\ttic.gaia, t.target_pk, d2s.mjd\nFROM mos_target t\n\tJOIN mos_catalog cat ON t.catalogid = cat.catalogid\n\tJOIN mos_catalog_to_tic_v8 c2tic ON cat.catalogid = c2tic.catalogid\n\tJOIN mos_tic_v8 tic ON c2tic.target_id = tic.id\n\tJOIN mos_carton_to_target c2t ON t.target_pk = c2t.target_pk\n\tJOIN mos_assignment assn ON assn.carton_to_target_pk = c2t.carton_to_target_pk\n\tJOIN mos_opsdb_apo_design_to_status d2s ON d2s.design_id = assn.design_id\n\tJOIN mos_opsdb_apo_completion_status stat ON stat.pk = d2s.completion_status_pk\nWHERE stat.label = 'done' AND tic.gaia = 2240412966327987584"
+    },
+    "catalogUploadQueryAgainst": {
+      "title": "I have a list of IDs (or a small catalog) that I’d like to upload to query against",
+      "cmd": "SELECT mytable.source_id\nFROM (\n\tSELECT top 10000 source_id FROM mos_gaia_dr2_source ORDER BY newid()\n) as mytable\nINNER JOIN\nmos_catalog_to_gaia_dr2_source c2g2\nON mytable.source_id = c2g2.target_id\nINNER JOIN\nmos_target target\nON c2g2.catalogid = target.catalogid\nINNER JOIN\nmos_carton_to_target c2t\nON target.target_pk = c2t.target_pk\nINNER JOIN mos_assignment assignment\nON assignment.carton_to_target_pk = c2t.carton_to_target_pk\nINNER JOIN mos_opsdb_apo_design_to_status d2s\nON d2s.design_id = assignment.design_id\nINNER JOIN mos_opsdb_apo_completion_status status\nON status.pk = d2s.completion_status_pk\nWHERE status.label = 'done'"
+    },
+    "observationsPerCarton": {
+      "title": "How many target-observations are planned to be observed per carton?",
+      "cmd": "SELECT c.carton, COUNT(c2t.carton_to_target_pk)\nFROM mos_carton_to_target c2t\n\tJOIN mos_carton c on c.carton_pk = c2t.carton_pk\n\tJOIN mos_assignment assn on assn.carton_to_target_pk = c2t.carton_to_target_pk\n\tJOIN mos_design_to_field d2f on d2f.design_id = assn.design_id\n\tJOIN mos_field f ON f.pk = d2f.field_pk\n\tJOIN mos_targetdb_version v ON v.pk = f.version_pk\nWHERE c.carton NOT LIKE '%ops%' AND v.planname = 'zeta-3'\n\tgroup by c.carton"
+    },
+    "targetsPerCartonPerDay": {
+      "title": "How many targets from a given carton were observed on a given day?",
+      "cmd": "SELECT d2s.mjd, COUNT(c2t.carton_to_target_pk)\nFROM mos_carton_to_target c2t\n\tJOIN mos_carton c ON c.carton_pk = c2t.carton_pk\n\tJOIN mos_assignment assn ON assn.carton_to_target_pk = c2t.carton_to_target_pk\n\tJOIN mos_opsdb_apo_design_to_status d2s ON d2s.design_id = assn.design_id\n\tJOIN mos_opsdb_apo_completion_status stat ON stat.pk = d2s.completion_status_pk\nWHERE stat.label = 'done' AND c.carton = 'mwm_yso_nebula_apogee'\n\tGROUP BY d2s.mjd"
+    },
+    "targetEpochs": {
+      "title": "How many observing epochs will my target get?",
+      "cmd": "SELECT distinct tic.gaia, fl.field_id, cad.nepochs, cad.label\nFROM mos_carton_to_target c2t\n\tJOIN mos_target tar ON c2t.target_pk = tar.target_pk\n\tJOIN mos_catalog cat ON tar.catalogid = cat.catalogid\n\tJOIN mos_catalog_to_tic_v8 c2tic ON cat.catalogid = c2tic.catalogid\n\tJOIN mos_tic_v8 tic ON c2tic.target_id = tic.id\n\tJOIN mos_assignment assi ON assi.carton_to_target_pk = c2t.carton_to_target_pk\n\tJOIN mos_design_to_field d2f ON d2f.design_id = assi.design_id\n\tJOIN mos_field fl ON fl.pk = d2f.field_pk\n\tJOIN mos_cadence cad ON cad.pk = fl.cadence_pk\n\tJOIN mos_targetdb_version v ON v.pk = fl.version_pk\nWHERE tic.gaia = 4802814987974575616 AND v.planname = 'zeta-3'"
+    },
+    "pipelinesReport": {
+      "title": "What do the pipelines report for my carton?",
+      "cmd": "SELECT lite.sdss_id, lite.fe_h, lite.mg_h\nFROM lite_all_star lite\nJOIN mos_sdss_id_stacked stacked ON stacked.sdss_id = lite.sdss_id\nJOIN mos_target targ ON  targ.catalogid = stacked.catalogid25\nJOIN mos_carton_to_target c2t ON c2t.target_pk = targ.target_pk\nJOIN mos_carton cart ON cart.carton_pk = c2t.carton_pk\nWHERE cart.carton = 'mwm_snc_100pc_apogee';"
+    }
+  },
+  "Basic SQL": {
+    "basicSelect2": {
+      "title": "Basic SELECT-FROM-WHERE",
+      "cmd": "SELECT TOP 100 objID, ra, dec\n-- Get the unique object ID and coordinates\nFROM\nPhotoPrimary\n--From the table containing photometric data for unique objects\nWHERE\nra > 185 and ra < 185.1\nAND dec > 15 and dec < 15.1\n-- that matches our criteria"
+    },
+    "positionSearch": {
+      "title": "Basic position search",
+      "cmd": "-- Find galaxies within 1' of a given point (ra=185.0, dec=-0.5).\n-- This is a slightly more complex query, but it can be easily adapted to search\n--around any point in the sky.\n\n--To see how to limit the search only to objects with clean photometry, see the\n-- Clean imaging query.\n\nSELECT TOP 100 G.objID, GN.distance\nFROM Galaxy as G\nJOIN dbo.fGetNearbyObjEq(185., -0.5, 1) AS GN\nON G.objID = GN.objID\nORDER BY distance"
+    },
+    "phototag": {
+      "title": "Using the PhotoTag table",
+      "cmd": "-- This query introduces the PhotoTag table, which contains the most frequently used columns\n-- of PhotoObj. Queries to PhotoTag will run more quickly than those to photoObj.\n\n-- This sample query finds data for all objects in fields with desired PSF width.\n\nSELECT TOP 100 r.run, r.rerun, f.camCol, f.field, p.objID,\n\tp.ra, p.dec, p.modelMag_r, f.psfWidth_r\nFROM\nPhotoTag AS p\nJOIN Field AS f ON f.fieldid = p.fieldid\nJOIN Run AS r ON f.run = r.run\nWHERE mode = 1-- select primary objects only\nand f.psfWidth_r > 1.2\nand p.modelMag_r < 21\nand r.stripe = 21"
+    },
+    "between": {
+      "title": "Search for a Range of Values: BETWEEN",
+      "cmd": "--The BETWEEN statement can be used to set constraints on a range of values.\n\n-- This sample query finds galaxies with g magnitudes between 18 and 19.\n\nSELECT TOP 10 objID, cModelMag_g\nFROM Galaxy\nWHERE\ncModelMag_g between 18 and 19\t\t-- 18 < cModelMag_g < 19"
+    },
+    "rectangular": {
+      "title": "Rectangular position search",
+      "cmd": "-- There are several built-in functions available to CAS users that make spatial\n--queries, i.e., those with coordinate cuts, much more efficient than simply\n--including the coordinate constraints in the WHERE clause.This example\n--illustrates the use of the dbo.fGetObjFromRectEq function that invokes\n--the Hierarchical Triangular Mesh(HTM) functionality.\n\n-- a) Rectangular search using straight coordinate constraints:\nSELECT objID, ra, dec\nFROM PhotoObj\nWHERE(ra between 179.5 and 182.3) and(dec between - 1.0 and 1.8)\n\n-- b) This query can be rewritten as follows to use the HTM function that returns a\n--rectangular search area(The \"Run this Query\" button above will run this query):\n\n\t--SELECT p.objID, p.ra, p.dec\n\t--FROM PhotoObj p\n\t--JOIN dbo.fGetObjFromRectEq(179.5, -1.0, 182.3, 1.8) r ON p.objID = r.objID"
+    },
+    "join": {
+      "title": "Searching more than one table: JOIN...ON",
+      "cmd": "-- When you need to search for data in two or more tables, you must \"join\" the tables\n-- together for the purposes of your query by using a JOIN...ON statement.\n--JOIN...ON allows you to search for data and/ or constraints in both tables.\n\n-- The syntax of the statement is:\n--JOIN[the second table] ON[a variable the tables have in common].\n-- The variable the tables have in common is called the \"key\" (think of it\n-- as the key that unlocks your ability to search two tables).\n-- The key variable(s) in each table are shown on the About the Database page.\n-- Find the two tables you want to join and look for a key variable they have in common.\n\n-- The sample query looks for spectra of quasars and shows the date and time at which\n-- each spectrum was taken.\n\nSELECT TOP 100 sp.objID, sp.ra, sp.dec,\nsp.mjd, px.taiBegin, px.taiEnd, sp.fiberID, sp.z\nFROM specPhoto AS sp\nJOIN plateX AS px\n\tON sp.plateID = px.plateID\nWHERE (sp.class='QSO') AND sp.z > 3"
+    },
+    "specphoto": {
+      "title": "Photometry and Spectroscopy: SpecPhoto",
+      "cmd": "-- Find galaxies within 1' of a given point (ra=185.0, dec=-0.5).\n-- This is a slightly more complex query, but it can be easily adapted to search\n--around any point in the sky.\n\n--To see how to limit the search only to objects with clean photometry, see the\n-- Clean imaging query.\n\nSELECT TOP 100 G.objID, GN.distance\nFROM Galaxy as G\nJOIN dbo.fGetNearbyObjEq(185., -0.5, 1) AS GN\nON G.objID = GN.objID\nORDER BY distance"
+    },
+    "counting": {
+      "title": "Counting objects by type or category",
+      "cmd": "--This simple query introduces two important SQL structures while showing how to count the number of\n-- spectra of each spectral classification(galaxy, quasar, star) in DR8.\n\n-- When included in the SELECT block, the count(*) statement returns the number of objects that\n-- meet your search criteria.\n-- The GROUP BY statement sorts results into groups(categories) based on the value of a data column.\n\n-- In this query, the grouping occurs on the 'class' column of the SpecObj view, which contains\n-- the spectral classification of the object.\n-- The query can be easily modified to find object counts sorted by other columns.\n\n-- For another example, see the Counts by Type and Program sample query.\n\nSELECT class, count(*)\nFROM SpecObj\nGROUP BY class"
+    },
+    "flags": {
+      "title": "Using Flags",
+      "cmd": "-- Another useful query is to select stars that are not saturated.\n-- This query introduces bitwise logic for flags, and uses the 'as' syntax to\n-- make the query more readable. Note that if a flag is not set, the value\n-- will be zero. If you want to ensure multiple flags are not set, you can\n-- either check that each individually is zero, or their sum is zero.\n-- (From Gordon Richards)\n\n-- Important caveat: The 'flags' column is the union of the flag values in\n-- each band,and using it may produce unexpected results, for example if a\n-- bad flag bit is set in only one band (e.g. in the 'flags_r' value), that bit\n-- will be bad in the overall 'flags' value as well. For more information,\n-- please see the 'Photometric flags detail' entry in Algorithms.\n\n-- NOTE: This query takes a long time to run without the \"TOP 1000\".\n\nSELECT TOP 1000\nobjID,\nra,\ndec,\npsfMag_u, psfMag_g, psfMag_r, psfMag_i, psfMag_z,\ndbo.fPhotoFlagsN(flags)\nFROM Galaxy\nWHERE\n(flags & (dbo.fPhotoFlags('SATURATED'))) != 0\n"
+    }
+  },
+  "SQL Jujitsu": {
+    "subsample": {
+      "title": "Data subsample",
+      "cmd": "-- Give me the colors of a random 1% sample of objects from all fields that\n-- are \"survey quality\" so that I could plot up color-color diagrams and play\n-- around with more sophisticated cuts. Query requested by Karl Glazebrook.\n-- Uses the HTM spatial index ID as a random number generator. The htmID is\n-- multiplied by a prime number (37) to remove bias and generate a random number\n-- from the lowermost 16 bits. This number is then constrained to be between 650\n-- and 65000 to generate a random sample between 1 and 100% of the data\n-- respectively. So replacing the \"1\" by a different number between 1 and 99\n-- will generate a sample of the required percentage of objects.\n-- Note that this is much faster than the standard \"ORDER BY RANDOM()\" SQL method.\n\nSELECT TOP 100 u, g, r, i, z FROM Galaxy\nWHERE\n\t(htmid*37 & 0x000000000000FFFF)\n\t\t < (650 * 1)\n-- Replace the \"1\" with a number < 99 to get a higher percentage data subsample\n"
+    },
+    "closepairs": {
+      "title": "Objects in close pairs using neighbors",
+      "cmd": "-- This query introduces the Neighbors table, which contains each\n-- object's neighbors within 30 arcseconds.\n-- Find all objects within 30 arcseconds of one another\n-- that have very similar colors: that is where the color ratios\n-- u-g, g-r, r-I are less than 0.05m.\n\nSELECT TOP 10 P.ObjID\t\t-- distinct cases\nFROM PhotoPrimary AS P\t\t-- P is the primary object\n\tJOIN Neighbors AS N ON P.ObjID = N.ObjID\t\t-- N is the neighbor link\nJOIN PhotoPrimary AS L ON L.ObjID = N.NeighborObjID\n-- L is the lens candidate of P\nWHERE      \n\tP.ObjID < L. ObjID\t\t-- avoid duplicates\n\tand abs((P.u-P.g)-(L.u-L.g))<0.05\t\t-- L and P have similar spectra.\n\tand abs((P.g-P.r)-(L.g-L.r))<0.05\n\tand abs((P.r-P.i)-(L.r-L.i))<0.05\n\tand abs((P.i-P.z)-(L.i-L.z))<0.05\n"
+    },
+    "neighborsrun": {
+      "title": "Selected neighbors in run",
+      "cmd": "-- A complex query from Robert Lupton that uses the Neighbors table to find\n-- selected neighbors in a given run+camcol. Contains a nested query with \n-- join, joined with the query results to select only neighbors that meet\n-- criteria. Nested queries are required because the Neighbors table does\n-- not contain all parameters for neighbor objects\nSELECT TOP 10\n\tobj.run, obj.camCol, str(obj.field, 3) as field,\n\tstr(obj.rowc, 6, 1) as rowc, str(obj.colc, 6, 1) as colc,\n\tstr(dbo.fObj(obj.objId), 4) as id,\n\tstr(obj.psfMag_g - 0*obj.extinction_g, 6, 3) as g,\n\tstr(obj.psfMag_r - 0*obj.extinction_r, 6, 3) as r,\n\tstr(obj.psfMag_i - 0*obj.extinction_i, 6, 3) as i,\n\tstr(obj.psfMag_z - 0*obj.extinction_z, 6, 3) as z,\n\tstr(60*distance, 3, 1) as D,\n\tdbo.fField(neighborObjId) as nfield,\n\tstr(dbo.fObj(neighborObjId), 4) as nid\nFROM\n\t(\n\t\tSELECT obj.objId,\n\t\t\trun, camCol, field, rowc, colc,\n\t\t\tpsfMag_u, extinction_u,\n\t\t\tpsfMag_g, extinction_g,\n\t\t\tpsfMag_r, extinction_r,\n\t\t\tpsfMag_i, extinction_i,\n\t\t\tpsfMag_z, extinction_z,\n\t\t\tNN.neighborObjId, NN.distance\n\t\tFROM PhotoObj as obj\n\t\t\tJOIN neighbors as NN on obj.objId = NN.objId\n\t\tWHERE\n\t\t\t60*NN.distance between 0 and 15 and\n\t\t\tNN.mode = 1 and NN.neighborMode = 1 and\n\t\t\trun = 756 and camCol = 5 and\n\t\t\tobj.type = 6 and (obj.flags & 0x40006) = 0 and\n\t\t\tnchild = 0 and obj.psfMag_i < 20 and\n\t\t\tg - r between 0.3 and 1.1 and r - i between -0.1 and 0.6\n\t) as obj\nJOIN PhotoObj as nobj on nobj.objId = obj.neighborObjId\nWHERE\n\tnobj.run = obj.run and\n\t(abs(obj.psfMag_g - nobj.psfMag_g) < 0.5 or\n\tabs(obj.psfMag_r - nobj.psfMag_r) < 0.5 or\n\tabs(obj.psfMag_i - nobj.psfMag_i) < 0.5)\n"
+    },
+    "objcount": {
+      "title": "Object counting and logic",
+      "cmd": "-- Using object counting and logic in a query.\n-- Find all objects similar to the colors of a quasar at 5.5\nSELECT count(*) as 'total',\n\tsum( case when (Type=3) then 1 else 0 end) as 'Galaxies',\n\tsum( case when (Type=6) then 1 else 0 end) as 'Stars',\n\tsum( case when (Type not in (3,6)) then 1 else 0 end) as 'Other'\nFROM PhotoPrimary -- for each object\nWHERE (( u - g > 2.0) or (u > 22.3) ) -- apply the quasar color cut.\n\tand ( i between 0 and 19 )\n\tand ( g - r > 1.0 )\n\tand ( (r - i < 0.08 + 0.42 * (g - r - 0.96)) or (g - r > 2.26 ) )\n\tand ( i - z < 0.25 )\n"
+    },
+    "galaxycounts": {
+      "title": "Galaxy counts on HTM grid",
+      "cmd": "-- Create a count of galaxies for each of the HTM triangles.\n-- Galaxies should satisfy a certain color cut, like\n-- 0.7u-0.5g-0.2i<1.25 && r<21.75, output it in a form\n-- adequate for visualization.\n\nSELECT (htmID / power(2,24)) as htm_8 ,\n\t-- group by 8-deep HTMID (rshift HTM by 12)\n\tavg(ra) as ra,\n\tavg(dec) as [dec],\n\tcount(*) as pop -- return center point and count for display\nFROM Galaxy -- only look at galaxies\nWHERE (0.7*u - 0.5*g - 0.2*i) < 1.25 -- meeting this color cut\n\tand r < 21.75 -- brighter than 21.75 magnitude in red band.\ngroup by (htmID /power(2,24)) -- group into 8-deep HTM buckets.\n"
+    },
+    "repeatedhighz": {
+      "title": "Repeated high-z objects",
+      "cmd": "-- Compare different redshift measurements of the same object for objects\n-- with high redshift\n\nSELECT prim.bestObjId, prim.mjd AS PrimMJD, prim.plate AS PrimPlate,\n\tother.mjd AS OtherMJD, other.plate AS OtherPlate,\n\tprim.z AS PrimZ, other.z AS OtherZ, plate.programname\nFROM SpecObjAll prim\n\tJOIN SpecObjAll other ON prim.bestObjId = other.bestObjId\n\tJOIN platex AS plate ON other.plate = plate.plate AND other.mjd = plate.mjd\nWHERE other.bestObjId > 0\n\tAND prim.sciencePrimary = 1\n\tAND other.sciencePrimary = 0\n\tAND prim.z > 2.5\nORDER BY prim.bestObjId\n"
+    },
+    "splitting64": {
+      "title": "Splitting 64-bit values into two 32-bit values",
+      "cmd": "-- The flag fields in the SpecObjAll table are 64-bit, but some\n-- analysis tools (and FITS format) only accept 32-bit integers.\n-- Here is a way to split them up, using bitmasks to extract\n-- the higher and lower 32 bits, and dividing by a power of\n-- 2 to shift bits to the right (since there is no bit shift\n-- operator in SQL.) The hexadecimal version can be used for debugging\n-- to make sure you are splitting them up right.\n\nSELECT TOP 10 objid,ra,dec,     \n\tflags,\t\t-- output the whole bigint as a check\n\tflags & 0x00000000FFFFFFFF AS flags_lo,\t\t-- get the lower 32 bits with a mask\n\t-- shift the bigint to the right 32 bits, then use the same mask to\n\t-- sget upper 32 bits\n\t(flags/power(cast(2 as bigint),32)) & 0x00000000FFFFFFFF AS flags_hi\nFROM PhotoObj\n \n-- Hexadecimal version of above query - use for debugging \n-- SELECT TOP 10 objid,ra,dec,\n-- CAST(flags AS BINARY(8)) AS flags,\n-- CAST(flags & 0x00000000FFFFFFFF AS BINARY(8)) AS flags_lo,\n-- CAST((flags/POWER(CAST(2 AS BIGINT),32)) & 0x00000000FFFFFFFF AS BINARY(8)) AS flags_hi\n-- FROM PhotoObj\n"
+    },
+    "leftouterjoin": {
+      "title": "Using LEFT OUTER JOIN",
+      "cmd": "-- This query demonstrates the use of a LEFT OUTER JOIN to include rows from the joined table\n-- that do not satisfy the JOIN condition. The OUTER JOIN (LEFT or RIGHT)\n-- is an inclusive JOIN, whereas the INNER (default) JOIN is an exclusive JOIN.\n-- In this case the query returns galaxies with or without spectra that meet the criteria\n-- in the WHERE clause. The ISNULL operator is used to replace null\n-- values with zeros for galaxies without spectra.\n\nSELECT TOP 10 p.objid, p.ra, p.dec, ISNULL(s.specobjid,0) AS specobjid, ISNULL(s.z, 0) AS z\nFROM Galaxy AS p\n\tLEFT OUTER JOIN SpecObj s ON s.bestObjID = p.objID\nWHERE\n\tp.u BETWEEN 0 AND 19.6 AND p.g BETWEEN 0 AND 20\n"
+    },
+    "nested": {
+      "title": "Using Nested Queries",
+      "cmd": "\n-- This query demonstrates, among other tings, a nested query (a query\n-- inside a query, where the outer query operates on the result of the inner query. The\n-- query turns sky brighness into flux, which illustrates the \n-- the POWER() function, and uses CAST to get a floating\n-- point. The First table contains matches between SDSS and FIRST survey objects.\n\nSELECT TOP 10 fld.run, fld.avg_sky_muJy, fld.runarea AS area, ISNULL(fp.nfirstmatch,0)\nFROM (\n--first part: for each run, get total area and average sky brightness\nSELECT run, sum(primaryArea) AS runarea,\n3631e6*avg(power(cast(10. as float),-0.4*sky_r)) as avg_sky_muJy\nFROM Field\nGROUP BY run\n) AS fld\nLEFT OUTER JOIN (\n-- second part: for each run, get total number of FIRST matches. To get the run number\n-- for each FIRST match, join FIRST with PHOTOPRIMARY. Some runs may have\n-- 0 FIRST matches, so these runs will not appear in the result set of this subquery.\n-- But we want to keep all runs from the first query in the final result, so\n-- we need a LEFT OUTER JOIN to return all rows from the first subquery and match\n-- with corresponding rows from the second query - or else return NULL. The ISNULL() \n-- function converts this NULL into a 0 for readability.\nSELECT p.run, count(*) AS nfirstmatch\nFROM FIRST AS fm\nINNER JOIN photoprimary as p\nON p.objid=fm.objid\nGROUP BY p.run\n) AS fp\nON fld.run=fp.run\nORDER BY fld.run\n"
+    }
+  },
+  "Miscellaneous": {
+
+    "photoz": {
+      "title": "Photometric redshifts",
+      "cmd": "-- Here is a simple query for objects with reliable redshift estimation in the 0.4 < z < 0.5 range\n-- The query uses the Photoz table that contains photometric redshift estimates for galaxies.\n\nSELECT TOP 100 objId,z,zErr,absMagR\nFROM Photoz\nWHERE\n\tz BETWEEN 0.4 and 0.5\n\tand photoErrorClass=1\t-- the estimated object has low photometric errors, and enough nearest\n\tand nnCount>95\t-- neighbors in the reference set; note that zErr=-9999 indicates an\n\tand zErr BETWEEN 0 and 0.03\t-- unreliable redshift estimate, hence the lower bound on zErr\n\n-- A simple luminosity function with the same selection criteria as above\n-- Returns a histogram of absolute magnitudes for the given redshift range.\n-- (You will need to cut and paste this query if you want to run it in the SQL Search page,\n-- the above buttons will only load/run the first query).\n-- SELECT round(absMagR,1) as absMagR, COUNT(*) as cnt\n-- FROM Photoz\n-- WHERE\n--\tz BETWEEN 0.4 and 0.5\n--\tand photoErrorClass=1 and nnCount>95\n--\tand zErr BETWEEN 0 and 0.03\n-- group by round(absMagR,1)\n-- order by round(absMagR,1)\n"
+    },
+    "other_programs_segue": {
+      "title": "Spectra in other programs: SEGUE/SDSS",
+      "cmd": "-- This sample query find objects with spectra in the\n-- regular program of the SEGUE-2 survey. It checks\n-- both the \"survey\" tag (which tells you the overall\n-- survey) and the \"programname\" tag (which distinguishes\n-- subprograms within each survey). The PlateX table\n-- also has the survey and programname tags.\n\nSELECT TOP 50 ra, dec, specobjid, plate, mjd, fiberid\nFROM specObj\nWHERE survey = 'segue2' and programname = 'segue2'"
+    },
+    "other_programs_all": {
+      "title": "Spectra in other programs: All Programs",
+      "cmd": "-- There are five possible survey names (\"sdss\", \"segue1\",\n-- \"segue2\", \"boss\" and \"apogee\", though APOGEE is not\n-- available in DR9 and earlier). Within each survey there\n-- can be a number of programnames; the main programs\n-- of each survey are:\n-- survey = 'sdss' and programname = 'legacy'\n-- survey = 'segue1' and programname = 'segue'\n-- survey = 'segue2' and programname = 'segue2'\n-- survey = 'boss' and programname = 'boss'\n-- For the SEGUE-1 and SDSS surveys in particular there\n-- are multiple programs. A full list of surveys and programs\n-- can be obtained with:\n\nSELECT DISTINCT survey, programname\nFROM platex\nORDER BY survey"
+    },
+    "count_by_program": {
+      "cmd": "-- List the number of each type of object observed by each\n-- special spectroscopic observation program.\n\nSELECT plate.programname, class,\nCOUNT(specObjId) AS numObjs\nFROM SpecObjAll\nJOIN PlateX AS plate ON plate.plate = specObjAll.plate\nGROUP BY plate.programname, class\nORDER BY plate.programname, class",
+      "title": "Object counts by type and program"
+    },
+    "wise": {
+      "title": "WISE cross-match",
+      "cmd": "-- The WISE_allsky is a straightforward import of the WISE all-sky data release catalog.\n-- It has hundreds of columns containing all manner of\n-- WISE measurements. It has 563,921,584 rows. This catalog includes data\n-- from the first part of the WISE mission, when all four of its mid-IR\n-- channels (3.4, 4.6, 12, and 22 microns) were operational. It is\n-- all-sky.\n--\n-- The WISE_xmatch is an astrometric cross-match between the WISE_allsky\n-- and SDSS photoObj objects. It contains 495,003,196 matches. The\n-- WISE_xmatch table itself just contains three columns: IDs of the WISE\n-- and SDSS objects, and the distance between them. I used a matching\n-- radius of 4 arcsec, and duplicate matches are allowed.\n--\n-- To use the WISE_xmatch table, join on one of the SDSS Photo* tables\n-- (PhotoObjAll, PhotoPrimary, PhotoTag, Galaxy, Star) and the WISE_allsky\n-- table, like so:\n\nselect top 10\n\tS.ra as sdss_ra, S.dec as sdss_dec, W.ra as wise_ra, W.dec as wise_dec,\n\tS.psfmag_r as r, W.w1mpro as w1\nfrom wise_xmatch as X\n\tjoin wise_allsky as W on X.wise_cntr = W.cntr\n\tjoin photoTag as S on X.sdss_objid = S.objid\nwhere S.nchild = 0\n"
+    }
+  },
+  "Variability Queries": {
+    "stars_multiply_measured": {
+      "title": "Stars multiply measured",
+      "cmd": "-- This query selects multiply-detected sources (stars) in photometry,\n-- using the thingIndex and detectionIndex tables.thingIndex contains\n--a list of all unique sources, with a primary key defined called thingId,\n--and detectionIndex contains the objId of each observation of each\n-- thingId.The objId can be used to join with the Star view of the photoObjAll table\n-- in order to recover the photometric data associated with each stellar observation.\n\nSELECT TOP 10 t.thingid, t.ndetect, d.objid, p.psfMag_r,\np.psfMagerr_r\nFROM thingIndex AS t\nJOIN detectionindex AS d ON t.thingid = d.thingid\nJOIN Star AS p ON d.objid = p.objid\nWHERE t.ndetect > 1"
+    },
+    "multiple_detections": {
+      "title": "Multiple Detections, Time Series",
+      "cmd": "-- The detectionIndex table contains all detections of a given physical object,\n-- which is uniquely identified by the \"thingid\".In order to extract photometry,\n--you need a join with the PhotoObjAll table, using the objid.\n--There is also a flag field called isPrimary, which is 1 for the object that\n-- is found on a primary polygon / field, all the other detections have 0 in this field.\n-- Here is a compound query to find all time series around a certain object with a thingid = 97423000\n\nSELECT\nLTRIM(STR(mjd_r, 20, 2)) AS MJD,\ndbo.fSDSS(p.objId) AS ID,\nmodelMag_g, modelMagErr_g,\nmodelMag_r, modelMagErr_r,\nmodelMag_i, modelMagErr_i, p.ra, p.dec\nINTO #list\nFROM detectionindex d\nJOIN PhotoObjAll p ON d.objid = p.objid\nJOIN Field f ON p.fieldid = f.fieldid\nWHERE d.thingid = 97423000\nORDER BY 1\n--\n-- Now find objects near each of the detections\n--\nSELECT a.*, b.*\nFROM #list a\nCROSS APPLY dbo.fGetNearbyObjEq(a.ra, a.dec, 0.1) b\n"
+    }
+  },
+  "General Astronomy": {
+    "only_stars_or_galaxies": {
+      "title": "Only stars or galaxies",
+      "cmd": "--SkyServer includes views called Star and Galaxy, which\n--contain photometric data(but no spectral data such as\n--redshift) for stars and galaxies respectively.\n-- This sample query shows how you can search for data\n-- for galaxies using the Galaxy view.Searching for stars\n-- using the Star view would work the same, but with\n--\"Star\" in the FROM clause.\n-- This sample query finds 1000 galaxies\n-- brighter thanr-magnitude 22, extinction - corrected.\n-- You could remove the \"TOP 1000\" to find all galaxies brighter\n-- than r = 22, but it would take a long time to run and might\n--time out.\n\nSELECT TOP 1000 objID\nFROM Galaxy\nWHERE\n(r - extinction_r) < 22\n"
+    },
+    "Clean_photometry": {
+      "title": "Clean photometry",
+      "cmd": "--One of the most important requirements for selecting data\n--useful for research is to select only data that has passed\n-- a certain standard of clean photometry.Starting with DR8,\n--the SDSS - III has made this easier by providing a flag called CLEAN\n-- that indicates that an object's photometry has passed all tests\n-- to bedeclared useful for science.A value of CLEAN = 1(true)\n-- indicates that that object's photometry has been vetted as clean.\n-- For more on using flags, see the Using Flags Sample Query.\n-- In some contexts, it is important to know what conditions\n-- are required for theimaging pipeline to set the CLEAN flag,\n--so that you can adjust these requirements to suit your needs.\n-- The CLEAN flag works differently for stars and galaxies.For stars,\n--see the Clean photometry - stars sample query.For galaxies,\n--see the Clean photometry - galaxies sample query.\n\n\nSELECT top 10 objID, ra, dec, g, clean\nFROM PhotoObj\nWHERE CLEAN = 1\n"
+    },
+    "Using_Field_MJD": {
+      "title": "Using Field MJD",
+      "cmd": "--This sample query allows you to find the MJD(astronomical date)\n--on which a specific SDSS-III field was observed. (This query uses\n-- the r - band, but you can specify other magnitude bands.\n-- It also returns only fields observed after MJD 53140(May 15, 2004).\n-- There is an online calculator for converting between MJDs and\n-- calendar dates.\n-- This query uses the Field table, which contains data on SDSS fields.\n-- It is also possible to search for the observation date of a specific\n-- object by joining the Field table with the PhotoObj table or its\n-- associated views.\n\n\nSELECT top 100\nrun, rerun, camcol, field,\nmjd_r as primary_mjd\nFROM Field\nWHERE\nmjd_r > 53140\n"
+    },
+    "Objects_by_spectral_lines": {
+      "title": "Objects by spectral lines",
+      "cmd": "-- DR8 handles searches by spectral lines differently than previous\n-- releases. In addition, spectral lines for galaxies and stars are\n-- identified through different processes.\n-- Spectral lines for galaxies are calculated using the MPA-JHU\n-- spectroscopic reanalysis (Tremonti et al. 2004; Brinchmann et al. 2004)\n-- and are stored in the galSpecLine table. For more on how spectral lines\n-- of galaxies are found, see the Galspec page of the sdss3.org website.\n-- Spectral lines for stars are calculated using the SEGUE Stellar Parameter\n-- Pipeline (SSPP; Lee et al. 2008) and are stored in the sppLines\n-- table. For more on how spectral lines of stars are found, see\n-- the SSPP page of the sdss3.org website.\n-- The \"Run this Query\" button will run the second query, which finds stars\n-- by searching CaII lines.\n-- a) Finding galaxies by their emission lines:\n-- This query selects galaxy spectra with high internal reddening,\n-- as measured by the standard Balmer decrement technique. It\n-- makes use of the galSpec tables for the measurements of\n-- galaxy lines. In this case we use galSpecLine, which has\n-- emission line measurements.\n\nSELECT TOP 10\ns.plate, s.fiberid, s.mjd, s.z, s.zwarning,\ng.h_beta_flux, g.h_beta_flux_err,\ng.h_alpha_flux, g.h_alpha_flux_err\nFROM GalSpecLine AS g\nJOIN SpecObj AS s\nON s.specobjid = g.specobjid\nWHERE\nh_alpha_flux > h_alpha_flux_err*5\nAND h_beta_flux > h_beta_flux_err*5\nAND h_beta_flux_err > 0\nAND h_alpha_flux > 10.*h_beta_flux\nAND s.class = 'GALAXY'\nAND s.zwarning = 0\n-- b) This query selects red stars (spectral type K), with\n-- large CaII triplet eq widths, with low errors on the CaII triplet\n-- equivalent widths.\n\nSELECT TOP 10 \nsl.plate,sl.mjd,sl.fiber,\nsl.caIIKside,sl.caIIKerr,sl.caIIKmask,\nsp.fehadop,sp.fehadopunc,sp.fehadopn,\nsp.loggadopn,sp.loggadopunc,sp.loggadopn\nFROM sppLines AS sl\nJOIN sppParams AS sp\nON sl.specobjid = sp.specobjid\nWHERE\nfehadop < -3.5\nAND fehadopunc between 0.01\nand 0.5 and fehadopn > 3\n"
+    },
+    "Spectra_by_classification": {
+      "title": "Spectra by classification",
+      "cmd": "-- This sample query find all objects with spectra\n-- classified as stars. The query also checks that zWarning has no bits set,\n-- meaning that there are no known problems with the spectra.\n-- Other possible values with of class are 'QSO', 'GALAXY' and 'UNKNOWN'.\n\nSELECT TOP 100 specObjID\nFROM SpecObj\nWHERE class = 'STAR' AND zWarning = 0\n"
+    },
+    "Moving_asteroids": {
+      "title": "Moving asteroids",
+      "cmd": "-- Provide a list of moving objects consistent with an asteroid.\n-- This sample query uses the 'as' syntax, which allows you to\n-- give your own names to columns in the results.\n-- This query is an example of a situation where you must\n-- search the full PhotoObj\tview, since the\n-- columns rowv and colv are not in PhotoTag.\n\nSELECT TOP 10\nobjID, ra, dec,\nsqrt( power(rowv,2) + power(colv, 2) ) as velocity\nFROM PhotoObj\nWHERE\n(power(rowv,2) + power(colv, 2)) > 50\nAND rowv != -9999 and colv != -9999\n"
+    },
+    "Plates_with_repeat_spectra": {
+      "title": "Finding plates with repeat spectra",
+      "cmd": "-- A query to list plates that have objects in common.\n-- Returns the pairs of plates, the total number of nights\n-- on which the objects they have in common have been observed, the progam to\n-- which the special plate belongs, and the number of objects the plates\n-- have in common.\n\nSELECT first.plate, other.plate,\nCOUNT(DISTINCT other.mjd) + COUNT(DISTINCT first.mjd) AS nightsObserved,\notherPlate.programname, count(DISTINCT other.bestObjID) AS objects\nFROM SpecObjAll first\nJOIN SpecObjAll other ON first.bestObjID = other.bestObjID\nJOIN PlateX AS firstPlate ON firstPlate.plate = first.plate\nJOIN PlateX AS otherPlate ON otherPlate.plate = other.plate\nWHERE first.scienceprimary = 1 AND other.scienceprimary = 0\nAND other.bestObjID > 0\nGROUP BY first.plate, other.plate, otherPlate.programname\nORDER BY nightsObserved DESC, otherPlate.programname,\nfirst.plate, other.plate\n"
+    },
+    "Galaxies_blended_with_stars": {
+      "title": "Galaxies blended with stars",
+      "cmd": "-- Find galaxies that are blended with a star, and output the\n-- deblended galaxy magnitudes.\n-- This query introduces the use of multiple tables or views with a table JOIN clause.\n-- You can assign nicknames to tables as in the FROM clause below. Since you are using\n-- multiple tables, you must specify which table each quantity in the SELECT clause\n-- comes from. The \"ON \" part of the JOIN clause specifies the joining\n-- condition between the two tables, which is achieved by requiring that a quantity\n-- present in both tables be equal.\n\nSELECT TOP 10 G.ObjID, G.u, G.g, G.r, G.i, G.z\t-- get the ObjID and final mags\nFROM Galaxy AS G\t-- use two Views, Galaxy and Star, as a\nJOIN Star AS S\n-- convenient way to compare objects\nON G.parentID = S.parentID\n-- JOIN condition: star has same parent\nWHERE G.parentID > 0\n-- object was deblended\n"
+    },
+    "Checking_SDSS_footprint": {
+      "title": "Checking if objects are in SDSS footprint",
+      "cmd": "-- This query uses the OUTER APPLY construct to apply a\n-- table-valued function to the results of a query.\n-- ( See also example below of checking whether a single point is in the SDSS footprint.)\n-- In this example, we use the fFootPrintEq function which returns a\n-- a non-NULL value (\"POLYGON\") if the area specified by the RA, dec and\n-- radius is inside the SDSS footprint.\n-- For each point in the input list, in this case the result of a query\n-- on PhotoObj, return \"yes\" or \"no\" depending on whether the point is in\n-- the SDSS footprint or not, along with any other needed columns.\n-- Note that this is really a trivial example since every point in PhotoObj\n-- is already in the SDSS footprint. To be really meaningful, a query like\n-- this needs to be run on a list of RA, decs that may or may not be in the\n-- in the SDSS footprint. This can be done using a MyDB table in CasJobs\n-- containing the list of points, for example, or by uploading a list in\n-- the Object Crossid tool.\n\nSELECT top 100 objID, ra, dec,\n(CASE WHEN q.type IS NULL THEN 'NO' ELSE 'YES' END) AS found\nFROM PhotoObj AS p\nOUTER APPLY dbo.fFootprintEq(ra,dec,0.1) AS q\nWHERE (ra BETWEEN 179.5 AND 182.3) AND (dec BETWEEN -1.0 AND 1.8)\n-- Checking the footprint for a single point with the fInFootprintEq scalar function.\nSELECT dbo.fInFootprintEq(180, -0.5, 0.2)\n-- Or if you have a table containing ra,dec values (for example a MyDB table\n-- in CasJobs), you can do something lile:\nSELECT dbo.fInFootprintEq(t.ra, t.dec, 0.1)\nFROM MyTable_10 AS t\n"
+    }
+  },
+  "Galaxies": {
+    "Clean_photometry_Galaxies": {
+      "title": "Clean photometry - Galaxies",
+      "cmd": "-- The Clean Photometry sample query above showed how\n-- to select only objects for which SDSS-III imaging pipeline has declared\n-- the photometry clean. Usually, it is sufficient to search only the CLEAN flag;\n-- but in some contexts, it is important to know what conditions\n-- are required for the CLEAN flag to be set. The imaging pipeline sets the\n-- CLEAN flag based on the values of other flags; these necessary values are\n-- different for stars and galaxies. The version of this sample query for stars\n-- can be found in the Clean photometry - Stars sample query.\n-- For galaxies (i.e. not using PSF mags): Again use only PRIMARY objects. Other\n-- cuts are nearly the same, but remove the cut on EDGE. Possibly also remove\n-- the cut on INTERP flags.\n-- In this query, the human-readable flag names (through calls to the flag\n-- functions have been replaced with explicit values. Using explicit values for flags\n-- makes the queries run much faster.\n\nSELECT TOP 10 u,g,r,i,z,ra,dec, flags_r\nFROM Galaxy\nWHERE\nra BETWEEN 180 and 181 AND dec BETWEEN -0.5 and 0.5\nAND ((flags_r & 0x10000000) != 0)\n-- detected in BINNED1\nAND ((flags_r & 0x8100000c00a0) = 0)\n-- not NOPROFILE, PEAKCENTER, NOTCHECKED, PSF_FLUX_INTERP, SATURATED,\n-- or BAD_COUNTS_ERROR.\n-- if you want to accept objects with interpolation problems for PSF mags,\n-- change this to: AND ((flags_r & 0x800a0) = 0)\nAND (((flags_r & 0x400000000000) = 0) or (psfmagerr_r <= 0.2))\n-- not DEBLEND_NOPEAK or small PSF error\n-- (substitute psfmagerr in other band as appropriate)\nAND (((flags_r & 0x100000000000) = 0) or (flags_r & 0x1000) = 0)\n-- not INTERP_CENTER or not COSMIC_RAY - omit this AND clause if you want to\n-- accept objects with interpolation problems for PSF mags.\n"
+    },
+    "Galaxies_with_blue_centers": {
+      "title": "Galaxies with blue centers",
+      "cmd": "-- Galaxies with bluer centers, by Michael Strauss. For all galaxies with r_Petro < 18,\n-- not saturated, not bright, and not edge, give me those with centers appreciably bluer\n-- than their outer parts, i.e., define the center color as: u_psf - g_psf and define\n-- the outer color as: u_model - g_model; give me all objs which have\n--     (u_model - g_model) - (u_psf - g_psf) < -0.4\n--\n-- Another flags-based query.\n-- NOTE: This query takes a long time to run without the \"TOP 1000\".\n\nSELECT TOP 1000\nmodelMag_u, modelMag_g, objID\nFROM Galaxy\nWHERE\n( Flags & (dbo.fPhotoFlags('SATURATED') +\ndbo.fPhotoFlags('BRIGHT') +\ndbo.fPhotoFlags('EDGE')) ) = 0\nand petroRad_r < 18\nand ((modelMag_u - modelMag_g) - (psfMag_u - psfMag_g)) < -0.4\n"
+    },
+    "Diameter_limited_sample": {
+      "title": "Diameter limited sample",
+      "cmd": "-- Diameter-limited sample of galaxies from James Annis.\n-- Another query showing the use of flags, now using the bitwise '|' (or).\n-- NOTE: This query takes a long time to run without the \"TOP 10\", please see below for a faster version.\n\nSELECT TOP 10\nrun,\ncamCol,\nrerun,\nfield,\nobjID,\nra,\ndec\nFROM Galaxy\nWHERE ( flags & (dbo.fPhotoFlags('BINNED1')\n| dbo.fPhotoFlags('BINNED2')\n| dbo.fPhotoFlags('BINNED4')) ) > 0\nand ( flags & (dbo.fPhotoFlags('BLENDED')\n| dbo.fPhotoFlags('NODEBLEND')\n| dbo.fPhotoFlags('CHILD')) ) != dbo.fPhotoFlags('BLENDED')\nand ( (flags & dbo.fPhotoFlags('NOPETRO') = 0)\nand petroR50_i >-- A much faster way to do this query is to substitute the actual flag values rather\n-- than calling the dbo.fPhotoFlags functions for each row selected by the query.\n-- Invoking these functions for potentially millions of rows is quite expensive. You\n-- can avoid this by first running the 4 quick \"pre-queries\" shown below, with the\n-- indicated values returned from each query. Then use these values to substitute\n-- in the original query as shown in the last query below.\n\n1) SELECT (dbo.fPhotoFlags('BINNED1')\n| dbo.fPhotoFlags('BINNED2')\n| dbo.fPhotoFlags('BINNED4'))\n-- This returns the value 1879048192.\n\n2) SELECT (dbo.fPhotoFlags('BLENDED')\n| dbo.fPhotoFlags('NODEBLEND')\n| dbo.fPhotoFlags('CHILD'))\n-- This returns the value 88.\n\n3) SELECT dbo.fPhotoFlags('BLENDED')        -- This returns 8.\n4) SELECT dbo.fPhotoFlags('NOPETRO')        -- This returns 256.\n-- Finally, here is the original query with these values instead of the function calls.\nSELECT TOP 10\nrun,\ncamCol,\nrerun,\nfield,\nobjID,\nra,\ndec\nFROM Galaxy\nWHERE\n( flags & 1879048192 ) > 0\nand ( flags & 88 ) != 8\nand ( (flags & 256 = 0)\nand petroR50_i > 15)\n"
+    },
+    "LRG_sample_selection": {
+      "title": "LRG sample selection",
+      "cmd": "-- A version of the LRG sample, by James Annis.\n-- Not precisely the same version as that used in target selection.\n-- Another query with many conditions and flag tests.\n-- As with the previous example, this query will run much faster if\n-- the flag function calls are replaced with explicit values.\n\nSELECT TOP 10\nrun,\ncamCol,\nrerun,\nfield,\nobjID,\nra,\ndec\nFROM Galaxy\nWHERE ( ( flags & (dbo.fPhotoFlags('BINNED1')\n| dbo.fPhotoFlags('BINNED2')\n| dbo.fPhotoFlags('BINNED4')) ) > 0\nand ( flags & (dbo.fPhotoFlags('BLENDED')\n| dbo.fPhotoFlags('NODEBLEND')\n| dbo.fPhotoFlags('CHILD')) ) != dbo.fPhotoFlags('BLENDED')\nand ( flags & (dbo.fPhotoFlags('EDGE')\n| dbo.fPhotoFlags('SATURATED')) ) = 0\nand petroMag_i > 17.5\nand (petroMag_r > 15.5 or petroR50_r > 2)\nand (petroMag_r > 0 and g > 0 and r > 0 and i > 0)\nand ( (petroMag_r-extinction_r) < 19.2\nand (petroMag_r - extinction_r <\n(13.1 + (7/3) * (dered_g - dered_r) + 4 * (dered_r - dered_i)\n- 4 * 0.18) )\nand ( (dered_r - dered_i - (dered_g - dered_r)/4 - 0.18) < 0.2)\nand ( (dered_r - dered_i - (dered_g - dered_r)/4 - 0.18) > -0.2)\n-- dered_ quantities already include reddening\nand ( (petroMag_r - extinction_r +\n2.5 * LOG10(2 * 3.1415 * petroR50_r * petroR50_r)) < 24.2) )\nor ( (petroMag_r - extinction_r < 19.5)\nand ( (dered_r - dered_i - (dered_g - dered_r)/4 - 0.18) > (0.45 - 4 *\n(dered_g - dered_r)) )\nand ( (dered_g - dered_r) > (1.35 + 0.25 * (dered_r - dered_i)) ) )\nand ( (petroMag_r - extinction_r +\n2.5 * LOG10(2 * 3.1415 * petroR50_r * petroR50_r) ) < 23.3 ) )\n"
+    },
+    "Galaxy_counts_on_HTM_grid": {
+      "title": "Galaxy counts on HTM grid",
+      "cmd": "-- Create a count of galaxies for each of the HTM triangles.\n-- Galaxies should satisfy a certain color cut, like\n-- 0.7u-0.5g-0.2i<1.25 && r<21.75, output it in a form\n-- adequate for visualization.\nSELECT (htmID / power(2,24)) as htm_8 ,\n-- group by 8-deep HTMID (rshift HTM by 12)\n    avg(ra) as ra,\n    avg(dec) as [dec],\n    count(*) as pop\t-- return center point and count for display\nFROM Galaxy\t-- only look at galaxies\nWHERE (0.7*u - 0.5*g - 0.2*i) < 1.25 -- meeting this color cut\n    and r < 21.75\t-- brighter than 21.75 magnitude in red band.\ngroup by (htmID /power(2,24))\t-- group into 8-deep HTM buckets.\n"
+    },
+    "Galaxy_Zoo_classifications": {
+      "title": "Galaxy Zoo classifications",
+      "cmd": "-- DR8 includes data on visual galaxy morphologies from the\n-- Galaxy Zoo project. Galaxy Zoo is a web-based project\n-- that used the collective efforts of about 100,000 volunteer\n-- citizen scientists to classify more than one million\n-- SDSS DR7 Main Galaxy Sample (MGS) galaxies.\n-- Full details on the classification process, including the operation\n-- of the site and estimates of classification accurary, are given in\n-- Lintott et al. (2008).\n-- Galaxy Zoo data are contained in tables that begin with zoo\n-- in the DR8 schema. For each galaxy, available data includes its\n-- SDSS object ID and weighted probabilities for each of six different\n-- morphological classifications based on counts of volunteer \"votes\".\n-- Full details on what data the Galaxy Zoo catalog contains are given\n-- in Lintott et al. (2010).\n-- The first query below finds the weighted probability that a given galaxy\n-- has each of the six morphological classifications.\n-- The second query finds 100 galaxies that have clean photometry,\n-- at least 10 Galaxy Zoo volunteer votes and at least an 80% probability\n-- of being clockwise spirals.\n\nSELECT\nobjid, nvote,\np_el as elliptical,\np_cw as spiralclock, p_acw as spiralanticlock, p_edge as edgeon,\np_dk as dontknow, p_mg as merger\nFROM ZooNoSpec\nWHERE objid = 1237656495650570395\n-- Second query: find likely clockwise spirals.\n\nSELECT TOP 100\ng.objid, zns.nvote,\nzns.p_el as elliptical,\nzns.p_cw as spiralclock, zns.p_acw as spiralanticlock, zns.p_edge as edgeon,\nzns.p_dk as dontknow, zns.p_mg as merger\nFROM Galaxy as G\nJOIN ZooNoSpec AS zns\nON G.objid = zns.objid\nWHERE g.clean=1 and zns.nvote >= 10 and zns.p_cw > 0.8\n"
+    }
+  },
+
+  "Stars": {
+    "Clean_photometry_Stars": {
+      "title": "Clean photometry - Stars",
+      "cmd": "-- The Clean Photometry sample query above showed how \n-- to select only objects for which SDSS-III imaging pipeline has declared\n-- the photometry clean. Usually, it is sufficient to search only the CLEAN flag;\n-- but in some contexts, it is important to know what conditions\n-- are required for the CLEAN flag to be set. The imaging pipeline sets the\n-- CLEAN flag based on the values of other flags; these necessary values are\n-- different for stars and galaxies. The version of this sample query for galaxies\n-- can be found in the Clean photometry - Galaxies sample query.\n\n-- For queries on star objects, when you use PSF mags, use only PRIMARY objects\n-- and the flag combinations indicated below. If you use the Star view as this sample\n-- query does, you will get only primary objects; otherwise you will need to add\n-- a mode=1\" constraint. For example, if you are interested in r-band magnitudes\n-- of objects, perform the following checks (add analogous checks with AND for\n-- other bands if you are interested in multiple magnitudes or colors).\n\n-- In this query, the human-readable flag names (through calls to the flag\n-- functions have been replaced with explicit values. Using explicit values for flags\n-- makes the queries run much faster.\n\nSELECT TOP 10 u,g,r,i,z,ra,dec, flags_r\nFROM Star\nWHERE\nra BETWEEN 180 and 181 AND dec BETWEEN -0.5 and 0.5\nAND ((flags_r & 0x10000000) != 0)\n-- detected in BINNED1\nAND ((flags_r & 0x8100000c00a4) = 0)\n-- not EDGE, NOPROFILE, PEAKCENTER, NOTCHECKED, PSF_FLUX_INTERP,\n-- SATURATED, or BAD_COUNTS_ERROR\nAND (((flags_r & 0x400000000000) = 0) or (psfmagerr_r <= 0.2))\n-- not DEBLEND_NOPEAK or small PSF error\n-- (substitute psfmagerr in other band as appropriate)\nAND (((flags_r & 0x100000000000) = 0) or (flags_r & 0x1000) = 0)\n-- not INTERP_CENTER or not COSMIC_RAY\""
+    },
+    "CVs_using_colors": {
+      "title": "Cataclysmic variables (CVs) using colors",
+      "cmd": "-- Search for Cataclysmic Variables and pre-CVs with White Dwarfs and\n-- very late secondaries, using simple color cuts from Paula Szkody.\n-- This is a simple query that uses math in the WHERE clause.\n\nSELECT TOP 100 run,\ncamCol,\nrerun,\nfield,\nobjID,\nu, g, r, i, z,\nra, dec\n-- Just get some basic quantities\nFROM Star\t-- From all stellar primary detections\nWHERE u - g < 0.4\nand g - r < 0.7\nand r - i > 0.4\nand i - z > 0.4-- that meet the color criteria\n"
+    },
+    "Binary_stars_colors": {
+      "title": "Binary stars colors",
+      "cmd": "-- Find binary stars with specific colors.\n-- At least one of them should have the colors of a white dwarf.\n\nSELECT TOP 100 s1.objID as s1, s2.objID as s2\nFROM\tStar AS S1\t-- S1 is the white dwarf\nJOIN Neighbors AS N ON S1.objID = N.objID\t-- N is the precomputed neighbors lists\nJOIN Star AS S2 ON S2.objID = N.NeighborObjID\t-- S2 is the second star\nWHERE\nN.NeighborType = dbo.fPhotoType('Star')\n-- and S2 is a star\nand N.distance < .05\n-- the 3 arcsecond test\nand ((S1.u - S1.g) < 0.4 )\n-- and S1 meets Paul Szkodys color cut for\nand (S1.g - S1.r) < 0.7\n-- white dwarfs.\nand (S1.r - S1.i) > 0.4\nand (S1.i - S1.z) > 0.4\n"
+    },
+    "Using_sppLines_table": {
+      "title": "Using sppLines table",
+      "cmd": "-- Another example of using the sppLines table generated by\n-- the SEGUE Spectroscopic Parameter Pipeline. This sample query\n-- selects low metallicity stars ([Fe/H] < -3.5) where more than three\n-- different measures of feh are ok and are averaged.\n\nSELECT TOP 10 sl.plate, sl.mjd, sl.fiber,\nsl.caIIKside, sl.caIIKerr, sl.caIIKmask,\nsp.fehadop, sp.fehadopunc,sp. fehadopn,\nsp.loggadopn,sp.loggadopunc,sp.loggadopn\n\nFROM sppLines AS sl\nJOIN sppParams AS sp ON sl.specobjid = sp.specobjid\n\nWHERE\nfehadop < -3.5 and fehadopunc between 0.01 and 0.5\nAND fehadopn > 3\n"
+    },
+    "Using_sppParams_table": {
+      "title": "Using sppParams table",
+      "cmd": "-- This sample query searches the sppParams table, which contains\n-- stellar parameters calculated by the SEGUE Spectroscopic Parameter Pipeline.\n-- The sample query selects spectroscopic stars in specific ranges of metallicity,\n-- gravity and temperature (with some flag checks).\n\nSELECT top 10 so.bestobjid, so.specobjid, so.plate, so.mjd, so.fiberid,\nsp.teffadop, sp.fehadop, sp.loggadop, sp.snr, sp.flag\nFROM specobjall so\n-- get the stellar params for each spectrum.\n-- the sciencePrimary=1 guarantees no repeats in this query, but not all\n-- these spectra will be from SEGUE\nJOIN sppparams sp ON so.specobjid = sp.specobjid and so.sciencePrimary=1\n-- get the photometry info. note the dr7\" context prefix that will go\n-- away when we get the dr8 imaging\nWHERE sp.teffadop > 4500 and sp.teffadop < 5500\nand fehadop > -2 and fehadop < -1.5\nand loggadop > 2 and loggadop < 3\n-- demand that the first two letters of the sspp flags be n (see web page docs)\n-- the like and % are for sub-string comparisons\nand sp.flag like '_n%'\nand sp.snr > 30\n"
+    },
+    "Proper_motions": {
+      "title": "Proper motions",
+      "cmd": "-- Select stars surrounding the open cluster M67, include positions, color mag\n-- and propermotion and pm errors.\n\nSELECT TOP 100 s.ra, s.dec, s.psfmag_g, (s.psfmag_g - s.psfmag_r) as gmr,\npm.pmra, pm.pmdec, pm.pmraerr, pm.pmdecerr, pm.pml, pm.pmb\nFROM star s\nJOIN propermotions pm ON s.objid = pm.objid\nWHERE\ns.ra between 132.85-0.25 and 132.85+0.25\nand s.dec between 11.82-0.25 and 11.82+0.25\n"
+    }
+  },
+  "Quasars": {
+    "QSOs_by_spectroscopy": {
+      "title": "QSOs by spectroscopy",
+      "cmd": "-- The easiest way to find apogee is by finding objects whose spectra have\n-- been classified as apogee. This sample query searches the SpecObj\n-- table for the IDs and redshifts of objects with the class column equal to 'QSO'\n\nSELECT TOP 100 specObjID, z\nFROM SpecObj\nWHERE class = 'QSO' AND zWarning = 0\n"
+    },
+    "QSOs_using_colors": {
+      "title": "QSOs using colors",
+      "cmd": "-- Low-z QSO candidates using the color cuts from Gordon Richards.\n-- Also a simple query with a long WHERE clause.\n\nSELECT TOP 100\ng,\nrun,\nrerun,\ncamcol,\nfield,\nobjID\nFROM Galaxy\nWHERE ( (g <= 22)\nand (u - g >= -0.27)\nand (u - g < 0.71)\nand (g - r >= -0.24)\nand (g - r < 0.35)\nand (r - i >= -0.27)\nand (r - i < 0.57)\nand (i - z >= -0.35)\nand (i - z < 0.70) )\n"
+    },
+    "FIRST_matches_for_quasars": {
+      "title": "FIRST matches for quasars",
+      "cmd": "-- This sample query is a useful quasar query (from Sebastian Jester).\n-- Getting magnitudes for spectroscopic apogee - retrieves photometry.\n-- This query uses the SpecPhoto view of the SpecPhotoAll table, which is a pre-computed join\n-- of the important fields in the SpecObjAll and PhotoObjAll tables. It is very convenient and much\n-- faster to use this when you can instead of doing the join yourself.\n-- Getting FIRST data for spectroscopic apogee - returns only those apogee that have\n-- matches in the FIRST (Far-InfraRed Survey Telescope) table.\n\nSELECT TOP 100 sp.ra,sp.dec,sp.z,\nsp.psfmag_i-sp.extinction_i AS mag_i,\npeak,integr\nFROM SpecPhoto AS sp\nINNER JOIN FIRST AS f ON sp.objid = f.objid\nWHERE\nclass = 'QSO'\n"
+    }
+  },
+  "BOSS": {
+    "BOSS_Target_Selection_Sample": {
+      "title": "BOSS Target Selection Sample",
+      "cmd": "-- This query selects Luminous Red Galaxies between redshifts 0.4 and 0.65,\n-- in a quasi-mass limited manner. This query is very similar to part of the\n-- selection of BOSS targets (the so-called CMASS LRGs).\n\nSELECT TOP 10 *\nFROM photoprimary\nWHERE\n(dered_r-dered_i) < 2 AND\ncmodelmag_i-extinction_i BETWEEN 17.5 AND 19.9 AND\n(dered_r-dered_i) - (dered_g-dered_r)/8. > 0.55 AND\nfiber2mag_i < 21.7 AND devrad_i < 20. AND\ndered_i < 19.86 + 1.60*((dered_r-dered_i) - (dered_g-dered_r)/8. - 0.80)\n"
+    },
+    "BOSS_Galaxy_Stellar_Masses": {
+      "title": "BOSS Galaxy Stellar Masses",
+      "cmd": "-- This query does a table JOIN between the Portsmouth Passive (stellarMassPassivePort)\n-- and Portsmouth Starforming (stellarMassStarformingPort) and Wisconsin PCA (stellarMassPCAWiscBC03)\n-- tables and selects the stellar masses for a particular PLATE-MJD:\n\nSELECT TOP 10 passive.fiberid as fiberID, passive.ra, passive.dec,\npassive.z as z_noqso, passive.zerr as z_noqso_err,\npassive.logmass as passive_logmass,\nstarforming.logmass as starforming_logmass,\npca.mstellar_median as pca_logmass\nFROM stellarMassPassivePort AS passive\nJOIN stellarMassStarformingPort AS starforming ON passive.specobjid =\nstarforming.specobjid\nJOIN stellarMassPCAWiscBC03 AS pca ON passive.specobjid = pca.specobjid\nWHERE passive.plate = 3606 AND passive.mjd = 55182 AND pca.warning=0\n"
+    },
+    "BOSS_Galaxy_Stellar_Velocity_Dispersions": {
+      "title": "BOSS Galaxy Stellar Velocity Dispersions",
+      "cmd": "-- This query does a table JOIN between the Portsmouth Emission Lines (emissionLinesPort)\n-- and Wisconsin PCA (stellarmMassPCAWisc) and the SpecObj tables and selects\n-- the velocity dispersion for a particular PLATE-MJD:\n\nSELECT TOP 10 emline.fiberid as fiberID, emline.ra, emline.dec,\nemline.z as z_noqso, emline.zerr as z_noqso_err,\nemline.sigmaStars as emline_vdisp, emline.sigmaStarsErr as emline_vdisp_err,\npca.vdisp_median as pca_vdisp, pca.vdisp_err as pca_vdisp_err,\nsp.veldisp as sp_vdisp, sp.veldisperr as sp_vdisp_err\nFROM emissionLinesPort AS emline\nJOIN stellarMassPCAWisc AS pca ON emline.specobjid = pca.specobjid\nJOIN specObj as sp ON emline.specobjid = sp.specobjid\nWHERE emline.plate = 3606 AND emline.mjd = 55182 AND pca.warning=0\n"
+    }
+  },
+  "APOGEE": {
+    "Find_All_APOGEE_Plate_Visits": {
+      "title": "All APOGEE Plate Visits",
+      "cmd": "-- Get all PLATES observed for a given LOCATION_ID:\n-- The APOGEE survey is conducted along a number of different lines of\n-- sight, each referred to as as a \"field\" or \"location\"\n-- (interchangeably). Each field has a name and an id number\n-- (LOCATION_ID). The stars in each field are observed multiple times on\n-- multiple visits, on different MJDs. These may involve one or more\n-- physical plug plates.\n--\n-- To find all the plate visits, one can search as follows (for LOCATION_ID\n-- 4105):\n\nSELECT plate, mjd FROM apogeePlate WHERE location_id=4105\n-- The same field can be searched by its name (in this case 'M13'):\n\n--SELECT plate, mjd FROM apogeePlate WHERE name = 'M13'\n"
+    },
+    "Get_ASPCAP_parameters_and_errors": {
+      "title": "Get ASPCAP parameters and errors",
+      "cmd": "-- Get ASPCAP parameters and errors for all stars that were targeted as part of the main APOGEE survey:\n-- The stellar parameters are available for all stars that had ASPCAP run\n-- on them. However, this includes some spectra known to be bad as well as\n-- stars targeted as part of ancillary programs of various\n-- sorts. Restricting to the good, main survey targets requires checking on\n-- target and catalog flags, as in the examples below:\n\nSELECT TOP 100\ns.apogee_id,s.ra, s.dec, s.glon, s.glat,\ns.vhelio_avg,s.vscatter,\na.teff, a.teff_err, a.logg, a.logg_err, a.m_h, a.m_h_err,\na.alpha_m, a.alpha_m_err,\ndbo.fApogeeAspcapFlagN(a.aspcapflag),\ndbo.fApogeeStarFlagN(s.starflag)\nFROM apogeeStar s\nJOIN aspcapStar a on a.apstar_id = s.apstar_id\nWHERE (a.aspcapflag & dbo.fApogeeAspcapFlag('STAR_BAD')) = 0 and\n(s.apogee_target1 &\n(dbo.fApogeeTarget1('APOGEE_SHORT')+\ndbo.fApogeeTarget1('APOGEE_INTERMEDIATE')+\ndbo.fApogeeTarget1('APOGEE_LONG'))) != 0\n"
+    },
+    "APOGEE_Stars_and_no_BAD_Flags": {
+      "title": "APOGEE Stars no BAD Flags",
+      "cmd": "-- Get parameters for all stars with [Fe/H] < -2 with no BAD FLAGS set:\n-- You can also select a subset of the stars based on their\n-- properties. This example finds a set of metal-poor stars, without any\n-- flags set indicating that the observations or analysis is bad.\n\nSELECT TOP 100\ns.apogee_id,s.ra, s.dec, s.glon, s.glat,\ns.vhelio_avg,s.vscatter,\na.teff,a.logg, a.m_h, a.alpha_m,\ndbo.fApogeeAspcapFlagN(a.aspcapflag),\ndbo.fApogeeStarFlagN(s.starflag)\nFROM apogeeStar s\nJOIN aspcapStar a on a.apstar_id = s.apstar_id\nWHERE (a.aspcapflag & dbo.fApogeeAspcapFlag('STAR_BAD')) = 0\nand a.teff > 0 and a.m_h < -2\n"
+    },
+    "ASPCAP_Parameters_for_Cluster_Members": {
+      "title": "ASPCAP Parameters for Cluster Members",
+      "cmd": "-- Get ASPCAP parameters for stars flagged as known cluster members:\n-- In addition to selecting main survey targets, you can\n-- select other objects according how they were selected. This is\n-- an example of selecting objects chosen to be calibrator stars in\n-- clusters with known metallicities (APOGEE_CALIB_CLUSTER).\n\nSELECT TOP 100\ns.apogee_id,s.ra, s.dec, s.glon, s.glat,\ns.vhelio_avg,s.vscatter,\na.teff, a.teff_err, a.logg, a.logg_err, a.m_h, a.m_h_err,\na.alpha_m, a.alpha_m_err,\ndbo.fApogeeAspcapFlagN(a.aspcapflag),\ndbo.fApogeeStarFlagN(s.starflag)\nFROM apogeeStar s\nJOIN aspcapStar a on a.apstar_id = s.apstar_id\nWHERE (a.aspcapflag & dbo.fApogeeAspcapFlag('STAR_BAD')) = 0 and\n(s.apogee_target2 & (dbo.fApogeeTarget2('APOGEE_CALIB_CLUSTER')) != 0)\n"
+    },
+    "Proper_Motions_for_HV_APOGEE_Stars": {
+      "title": "Proper Motions for HV APOGEE Stars",
+      "cmd": "-- Get proper motions, JHK mag and errors, K-band extinction and radial\n-- velocities, for stars with RVs >-- There is photometric data associated with each target, including proper\n-- motions and other information. This example looks for such information\n-- for larger (heliocentric) radial velocity stars. It restricts to objects\n-- with good measured ASPCAP parameters. This requires joining the apogeeStar and\n-- aspcapStar tables with the apogeeObject table, which has the target information.\n\nSELECT TOP 100\nstar.apogee_id, star.ra, star.dec, star.glon, star.glat,\nstar.vhelio_avg, star.vscatter,\nobj.j, obj.h, obj.k, obj.ak_targ, obj.ak_targ_method, obj.ak_wise,\naspcap.teff, aspcap.logg, aspcap.m_h\nFROM apogeeStar star\nJOIN aspcapStar aspcap on aspcap.apstar_id = star.apstar_id\nJOIN apogeeObject obj on aspcap.target_id = obj.target_id\nWHERE (aspcap.aspcapflag & dbo.fApogeeAspcapFlag('STAR_BAD')) = 0 and aspcap.teff > 0\nand (star.vhelio_avg > 300) and (star.starflag &\ndbo.fApogeeStarFlag('SUSPECT_RV_COMBINATION')) = 0\nand star.nvisits > 2 order by aspcap.apogee_id\n"
+    },
+    "APOGEE_Stars_Near_Cluster_Center": {
+      "title": "APOGEE Stars Near Cluster Center",
+      "cmd": "-- Get ASPCAP parameters and targeting flags for all stars with 1 degree of a cluster center:\n-- CASJobs allows search for objects near any particular RA and Dec. The\n-- following example searches for ASPCAP parameters and targeting flags for\n-- the stars observed near M13.\n\nSELECT star.apstar_id,\nstar.apogee_id, star.ra, star.dec, star.glon, star.glat,\nstar.apogee_target1, star.apogee_target2,\naspcap.teff,aspcap.logg,aspcap.m_h\nFROM apogeeStar star\nJOIN dbo.fGetNearbyApogeeStarEq(250.423458,36.461306,60) near on\nstar.apstar_id=near.apstar_id\nJOIN aspcapStar aspcap on aspcap.apstar_id = star.apstar_id\n"
+    },
+    "RVs_for_Individual_APOGEE_Visits": {
+      "title": "RVs for Individual APOGEE Visits",
+      "cmd": "-- Get individual RVs from individual visits, the ASPCAP parameters for the combined\n-- spectra for stars which have more than 6 visits:\n-- Each star is visited several times, and in some case many times, in\n-- order to build up signal-to-noise and to detect radial velocity\n-- variations. The information about each visit to each star is in the\n-- apogeeVisit table. One could join this table with apogeeStar on\n-- apogee_id in order to literally find all visits to each star. However,\n-- in this example we are interested in just finding those visits that\n-- actually contributed to each combined spectrum. In this case, bad visits\n-- are excluded and commissioning data and survey data are kept separate\n-- (not combined). To find these stars, one may use the apogeeStarVisit\n-- table in CAS, or the array visit_pk which exists for each star in the\n-- allStar file. Alternatively, if you wanted to find all visits to a\n-- particular star, one could replace in the code below apogeeStarVisit\n-- with apogeeStarAllVisit and visit_pk with all_visit_pk.\n\nSELECT top 100\nvisit.*, aspcap.teff, aspcap.logg, aspcap.m_h\nFROM apogeeVisit visit\nJOIN apogeeStarVisit starvisit on visit.visit_id = starvisit.visit_id\nJOIN aspcapStar aspcap on aspcap.apstar_id = starvisit.apstar_id\nJOIN apogeeStar star on star.apstar_id = starvisit.apstar_id\nWHERE (aspcap.aspcapflag & dbo.fApogeeAspcapFlag('STAR_BAD')) = 0 and aspcap.teff > 0\nand (star.apogee_target1 & dbo.fApogeeTarget1('APOGEE_LONG')) > 0\nand star.nvisits > 6\nORDER BY visit.apogee_id\n"
+    },
+    "Stars_with_APOGEE_and_SEGUE_Spectra": {
+      "title": "Stars with APOGEE and SEGUE Spectra",
+      "cmd": "-- Get APOGEE_IDs and SDSS/BOSS plate, mjd, fiberid for all stars that have both APOGEE and SEGUE spectra:\n-- A small number of objects have been observed both in the optical with\n-- the SDSS and/or BOSS spectrographs and in the infrared with the APOGEE\n-- spectrograph. The examples below finds all matches between primary\n-- SDSS/BOSS spectra and APOGEE stars with a 3 arcsec tolerance for such\n-- cases (note that there are some cases where an entry in one catalog\n-- matches multiple entries in the other).\n\nSELECT TOP 50\nspecobj.plate as specobj_plate, specobj.mjd as specobj_mjd,\nspecobj.fiberid as specobj_fiberid,\nspecobj.ra as specobj_ra, specobj.dec as specobj_dec,\nstar.apstar_id, star.ra as star_ra, star.dec as star_dec\nFROM apogeeStar AS star\nCROSS APPLY dbo.fGetNearestSpecObjEq( star.ra, star.dec, 0.05) AS near\nJOIN specobj ON near.specobjid=specobj.specobjid\n"
+    },
+    "SDSS_Photometry_for_APOGEE_Stars": {
+      "title": "SDSS Photometry for APOGEE Stars",
+      "cmd": "-- Get SDSS ugriz photometry, errors and flags, ASPCAP parameters for the APOGEE stars with b >-- In addition to matching to the SDSS spectroscopy, you can also match to\n-- the SDSS photometric imaging data. In this case, we only give an example\n-- within CAS. To do this purely with flat files requires either\n-- downloading the full photometric catalog (about 3 Tbytes) or the\n-- datasweep\" files (about 300 Gbytes), both described in the imaging data\n-- access documentation, and constructing an efficient flat-file method to\n-- do the matching. For most purposes, CAS will be the right way to do this.\n\nSELECT TOP 50\nphotoobj.run, photoobj.camcol, photoobj.field, photoobj.obj,\nphotoobj.psfmag_u, photoobj.psfmag_g, photoobj.psfmag_r,\nphotoobj.psfmag_i, photoobj.psfmag_z,\nphotoobj.ra as photoobj_ra, photoobj.dec as photoobj_dec,\nstar.apstar_id, star.ra as star_ra, star.dec as star_dec,\naspcap.teff, aspcap.m_h, aspcap.logg\nFROM apogeeStar AS star\nCROSS APPLY dbo.fGetNearestObjEq( star.ra, star.dec, 0.05) AS near\nJOIN photoobj ON near.objid=photoobj.objid\nJOIN aspcapStar as aspcap ON star.apstar_id = aspcap.apstar_id\nWHERE star.glat > 60. and aspcap.teff > 0\n\""
+    }
+  },
+  "eBOSS": {
+    "QSO_Variability": {
+      "title": "QSO Variability",
+      "cmd": "-- An example of how to use the eBOSS QSO Variability VAC\n-- Get the structure function parameters (A,gamma) from PTF photometry for all quasar targets,\n-- except in the stripe region.\n-- The cut VAR_CHI2>2 and VAR_A>0.1 selects objects with a significantly varying lightcurve.\n\nSELECT\nTOP 100 RA, DEC, VAR_A, VAR_GAMMA, VAR_CHI2\nFROM qsoVarPTF\nWHERE qsoVarPTF.VAR_CHI2>2 AND qsoVarPTF.VAR_A>0.1\n"
+    }
+  },
+  "MaNGA": {
+    "MaNGA_Data_Cubes": {
+      "title": "MaNGA Data Cubes",
+      "cmd": "-- Find all MaNGA data cubes of galaxies in the main or ancillary target sample.\n-- Get the unique observation identifier (plateifu), object identifier (mangaid),\n-- object coordinates, primary sample targeting bit (mngtarg1) and summary data\n-- reduction quality bit (drp3qual)\n-- A basic SELECT-FROM-WHERE query.\n\nSELECT TOP 2000 plateifu, -- Get the unique object ID,\nmangaid, objra, objdec, mngtarg1, drp3qual -- and other quantities\nFROM mangadrpall -- From the drpall catalog\nWHERE\nmngtarg1 != 0 or mngtarg3 != 0 -- Require that either mngtarg1 is nonzero\n-- (galaxy in the primary, secondary, or color-enhanced sample) or that\n-- mngtarg3 is nonzero (galaxy is an ancillary program target)\n"
+    },
+    "MaNGA_Data_Cubes_of_Good_Quality": {
+      "title": "MaNGA Data Cubes of Good Quality",
+      "cmd": "-- Find all MaNGA data cubes of galaxies in the main\n-- or ancillary target sample that are of good reduction quality\n-- Use the largest 127-fiber bundles, have NSA redshift >-- and have NSA elliptical petrosian stellar mass > 10^10 Msun.\n\nSELECT TOP 2000 plateifu, -- Get the unique object ID,\nmangaid, objra, objdec, mngtarg1, drp3qual -- and other quantities\nFROM mangadrpall -- From the drpall catalog\nWHERE\n((mngtarg1 != 0 or mngtarg3 != 0)\nand (drp3qual < 10000)\nand (ifudesignsize = 127)\nand (nsa_z > 0.03)\nand (nsa_elpetro_mass >1e10))\n"
+    },
+    "MaNGA_Data_Cubes_of_Primary_Sample": {
+      "title": "MaNGA Data Cubes of Primary Sample",
+      "cmd": "-- Find all MaNGA data cubes of galaxies in the\n-- Primary+ (Primary v1_2_0 and color enhanced v1_2_0) sample\n-- that are of good reduction quality.\n\nSELECT TOP 2000 plateifu,    -- Get the unique object ID,\nmangaid, objra, objdec, mngtarg1, drp3qual -- and other quantities\nFROM mangadrpall -- From the drpall catalog\nWHERE\n(((mngtarg1 & (power(2,10)+power(2,12))) != 0) -- Either bit 10 or 12 of mngtarg1\nand ((drp3qual & power(2,30)) = 0)) -- Not bit 30 of drp3qual\n"
+    },
+    "MaNGA_Targets": {
+      "title": "MaNGA Targets",
+      "cmd": "-- Find all MaNGA targets in the Primary sample allocated to a tile\n-- Return the unique identifier (mangaID), the tile they were allocated\n-- to (manga_tileid) and the size of the IFU they were allocated\n-- (ifudesignsize)\n\nSELECT TOP 100 mangaID,manga_tileid,ifudesignsize\nFROM mangatarget\nWHERE (manga_target1 & (power(2,10)) != 0) AND manga_tileid > 0 AND IFUDESIGNSIZE > 0\n-- Find all of the MaNGA data cubes that were in the Primary+ sample\n--- match to the target catalog and return the minimum and maximum\n-- redshift each target could have been observed over (ezmin, ezmax).\n-- These can be used to calculate Vmax weights.\n\n/* ( To run second query, click 'Load Query', delete first query, uncomment this one and press Submit)\nSELECT m.plateifu,t.mangaID,t.ezmin,t.ezmax,m.mngtarg1\nFROM mangatarget as t, mangadrpall as m\nWHERE t.mangaID = m.mangaID AND ((mngtarg1 & (power(2,10)+power(2,12)))\n!= 0)\nORDER BY m.plateifu\n*/\n"
+    },
+    "MaNGA_DAP_Galaxies": {
+      "title": "MaNGA DAP Galaxies",
+      "cmd": "-- An example of using the MaNGA Data Analysis Pipeline (DAP)\n-- Find all galaxies with a star-formation rate within one effective radii >-- solar masses per year.\n\nSELECT\nTOP 100 mangaid, objra, objdec, daptype, z, sfr_1re\nFROM mangaDAPall\nWHERE sfr_1re > 5 and daptype = 'HYB10-GAU-MILESHC'\n"
+    }
+  },
+  "MaStar": {
+    "MaStar_Selecting_G_stars": {
+      "title": "MaStar Selecting G-stars",
+      "cmd": "-- Selecting G-stars from mastar_goodstars_params\n-- This query returns the stellar parameters for the first 100 G-stars in the mastar_goodstars table.\n-- G-stars are selected using a temperature criterion.\n\nSELECT \n    TOP 100 mangaid, teff_med, logg_med, feh_med, alpha_med\nFROM mastar_goodstars_params\nWHERE teff_med BETWEEN 5000 AND 6000\n"
+    },
+    "MaStar_Stars_near_cluster_center": {
+      "title": "MaStar Stars near cluster center",
+      "cmd": "-- Selecting stars near cluster center\n-- This query returns the coordinates and parameters for stars within 0.5 degrees of\n-- the open cluster M67 (central coordinates 132.83, 11.82) in the mastar_goodstars_params\n-- the mastar_goodstars_params table that have been observed more than once (nvisits).\n\nSELECT \n    mangaid, nvisits, ra, dec, teff_med, logg_med, feh_med, alpha_med\nFROM \n    mastar_goodstars_params\nWHERE\n    POWER(ra - 132.83, 2) + POWER(dec - 11.82, 2) < POWER(0.5, 2)\n    AND nvisits >= 2\n"
+    },
+    "MaStar_High_velocity_stars": {
+      "title": "MaStar High-velocity stars",
+      "cmd": "-- Selecting High Velocity Stars in mastar_goodvisits\n-- This query returns radial velocities, uncertainties, and Gaia photometry\n-- for stars with velocities > 300 km/s. It restricts to stars with good velocity\n-- measurements through the v_errcode selection criteria.\n\nSELECT\n    TOP 100 v.mangaid, v.plate, v.ifudesign, v.mjd, v.ra, v.dec, v.heliov, v.verr, g.m_g, g.bprpc\nFROM mastar_goodvisits AS v\n    JOIN mastar_goodstars_xmatch_gaiaedr3 AS g ON g.mangaid = v.mangaid\nWHERE v.heliov > 300 AND v_errcode=0\n"
+    },
+    "MaStar_K_type_dwarfs_using_colors": {
+      "title": "MaStar K-type dwarfs using colors",
+      "cmd": "-- Search for K-type dwarfs using color criteria\n-- This query searches for K-type dwarfs using color cuts from SEGUE.\n-- Returns the gri magnitudes, plate ID and fiber bundle.\n-- Uses the mngtarg2 flag to select stars from the same photometry\n-- source catalog. Bit 8 is set for stars from the APASS system.\n--- Bit 11 is set for stars from the SDSS system. Both APASS and SDSS\n--- uses the SDSS filter bands.\n\nSELECT\n    TOP 100 mangaid, psfmag_2, psfmag_3, psfmag_4, plate, ifudesign, mjd, photocat\nFROM mastar_goodvisits\nWHERE\n    ( (mngtarg2 & POWER(2, 8)) <> 0 OR (mngtarg2 & POWER(2,11)) <>0 )\n     AND psfmag_3 BETWEEN 14.5 AND 19.0\n     AND (psfmag_2 - psfmag_3) BETWEEN 0.55 AND 0.75\n"
+    },
+    "MaStar_Info_from_stars_near_cluster_center": {
+      "title": "MaStar Info from stars near cluster center",
+      "cmd": "-- Retrieve MaStar parameters and Gaia photomery for stars near cluster center\n-- This query joins the mastar_goodvisits_params and mastar_goodstars_xmatch_gaiaedr3 tables\n-- to retrieve the parameters, Gaia photometry (G-band magnitude and BP-RP color), \n-- and reddening estimates from a 3D dust map\n-- for stars within 0.5 degrees of the open cluster M67 (central coordinates 132.833, 11.82)\n\nSELECT\n    v.mangaid, v.plate, v.ifudesign, v.mjd, v.teff_med, v.logg_med, v.feh_med, v.alpha_med,\n    g.m_g, g.bp_rp, g.ebv, g.bprpc\nFROM mastar_goodvisits_params AS v\n    JOIN mastar_goodstars_xmatch_gaiaedr3 AS g ON g.mangaid = v.mangaid\nWHERE\n    POWER(v.ra - 132.83, 2) + POWER(v.dec - 11.82, 2) < POWER(0.5, 2)\n"
+    }
+  },
+  "Black Hole Mapper": {
+    "SDSS_V_BOSS_pipeline_CLASS_QSO_likely_quasars": {
+      "title": "SDSS-V BOSS pipeline CLASS=QSO (likely) quasars",
+      "cmd": "-- Select SDSS-V BOSS pipeline CLASS=QSO (likely) quasars having \n-- pipeline z >= 3 with SDSS-V spectra in eFEDS plate program.\n\nSELECT plug_ra, plug_dec, z, zwarning, field, mjd, catalogid \nFROM spAll\nWHERE run2d='v6_0_4' \nAND class='QSO' \nAND z >= 3\n"
+    },
+    "SDSS_V_BOSS_Pipeline_objects": {
+      "title": "SDSS-V BOSS Pipeline objects with bitmasks 24 – 27 matching BHM SPIDERS CLUSTERS eFEDS objects",
+      "cmd": "-- Select SDSS-V BOSS Pipeline results that include bitmasks 24 - 27 \n-- to match all BHM SPIDERS CLUSTERS eFEDS objects.\n-- The SDSSV_BOSS_TARGET0 bitmasks for BHM_SPIDERS_CLUSTERS-EFEDS-SDSS-REDMAPPER, \n-- BHM_SPIDERS_CLUSTERS-EFEDS-HSC-REDMAPPER, BHM_SPIDERS_CLUSTERS-EFEDS-LS-REDMAPPER, \n-- BHM_SPIDERS_CLUSTERS-EFEDS-EROSITA sum to 2^24+2^25+2^26+2^27=251658240\n\nSELECT run2d, plate, mjd, fiberid \nFROM spAll \nWHERE run2d='v6_0_4' \nAND sdssv_boss_target0 & 251658240 != 0\n                "
+    },
+    "Get_eFEDS_spectra": {
+      "title": "Get eFEDS spectra (combined visits)",
+      "cmd": "-- Select the combined eFEDS spectrum with a particular catalogid:\n\nSELECT * \nFROM spAll_eFEDS \nWHERE catalogid=6746969473\n"
+    },
+    "All_visits_for_an_eFEDS_spectra": {
+      "title": "All visits for an eFEDS spectra",
+      "cmd": "-- Select all visits with a particular catalogid:\n\nSELECT * \nFROM spAll \nWHERE catalogid=6746969473\n"
+    },
+    "Number_of_eFEDS_spectra_visits": {
+      "title": "Number of eFEDS spectra visits",
+      "cmd": "-- Count the number of visits with a particular catalogid:\n\nSELECT count(*) AS counts\nFROM spAll \nWHERE catalogid=6746969473\n"
+    },
+    "URLs_pointing_to_the_SDSS_V_eFEDS_spectrum_viewer_web_app": {
+      "title": "URLs pointing to the SDSS-V/eFEDS spectrum viewer web app",
+      "cmd": "-- Select a sample of SDSS-V/eFEDS spectra from the DR18 spAll table,\n-- filtering on their spectroscopic properties. Return a list of\n-- URLs pointing to the spectrum viewer web app, which can e.g. be\n-- pasted into a web browser.\n \nSELECT CONCAT('<a target=\"_blank\" href=\"',\n                'https://dr18.sdss.org/optical/spectrum/view',\n                '?run2d=', run2d,\n                '&plateid=', plate,\n                '&mjd=', mjd,\n                '&fiberid=', fiberid,\n                '&action=search','\">',\n                'https://dr18.sdss.org/optical/spectrum/view',\n                '?run2d=', run2d,\n                '&plateid=', plate,\n                '&mjd=', mjd,\n                '&fiberid=', fiberid,\n                '&action=search','</a>') AS url\nFROM spAll\nWHERE z BETWEEN 0.2 AND 1.0\nAND class = 'QSO'\nAND subclass = 'STARFORMING'\n"
+    }
+  },
+  "Milky Way Mapper": {
+    "List_of_targets_ordered_by_priority": {
+      "title": "List of targets ordered by priority",
+      "cmd": "SELECT TOP 100\n    STRING_AGG(CONVERT(NVARCHAR(max), mos_carton.carton), ',') WITHIN GROUP (ORDER BY mos_carton_to_target.priority ASC) as cartons,\n    mos_tic_v8.id, mos_target.catalogid\nFROM mos_tic_v8\nJOIN mos_catalog_to_tic_v8 on mos_tic_v8.id = mos_catalog_to_tic_v8.target_id\nJOIN mos_target on mos_target.catalogid = mos_catalog_to_tic_v8.catalogid\nJOIN mos_carton_to_target on mos_carton_to_target.target_pk = mos_target.target_pk\nLEFT OUTER JOIN mos_carton on mos_carton_to_target.carton_pk = mos_carton.carton_pk\nWHERE mos_catalog_to_tic_v8.best > 0\nGROUP BY mos_tic_v8.id, mos_target.catalogid\n"
+    },
+    "Targets_with_catalogid_and_Gaia_magnitudes": {
+      "title": "Targets with catalogid and Gaia magnitudes",
+      "cmd": "SELECT TOP 100 mc.carton,tic.id, c2tic.catalogid, tic.gaiamag\nFROM mos_carton mc\nJOIN mos_carton_to_target mctt ON mc.carton_pk=mctt.carton_pk\nJOIN mos_target mt ON mt.target_pk=mctt.target_pk\nJOIN mos_catalog_to_tic_v8 c2tic ON c2tic.catalogid = mt.catalogid\nJOIN mos_tic_v8 tic on tic.id = c2tic.target_id\nWHERE c2tic.best > 0 \nAND tic.gaiamag < 15\n"
+    }
+  }
+}

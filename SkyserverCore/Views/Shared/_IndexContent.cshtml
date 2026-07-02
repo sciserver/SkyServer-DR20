@@ -1,0 +1,560 @@
+﻿<div class="container-fluid index-background" id="indexcards">
+    @Html.Raw(ViewData["motdContent"])
+    @{
+        Html.RenderPartial("_Header");
+    }
+    <div class="row mx-5">
+        <div class="h2 text-center mx-auto text-white">
+            or a question...
+        </div>
+    </div>
+    <div class="row mx-5">
+        <div class="col-lg-4">
+            <!--SDSS-->
+            <div class="card index-card outer" id="sdss">
+                <div class="card-header collapsed card-sdss-purple" data-toggle="collapse" href="#sdssAccordion"
+                     aria-expanded="false" aria-controls="sdssAccordion">
+                    <div class="row">
+                        <div class="col">About the Sloan Digital Sky Survey</div>
+                        <div class="col-auto plus-minus"></div>
+                    </div>
+                </div>
+                <div class="card-body bg-gray collapse" id="sdssAccordion" data-parent="#sdss">
+                    <!--About SDSS content-->
+                    <div>
+                        <a href="https://www.sdss.org" target="_blank"><img src="~/images/sdssIVlogo.png" class="sdss-thumbnail d-block mx-auto mb-2" alt="SDSS IV logo" /></a>
+                    </div>
+                    <p>
+                        The <a href="https://www.sdss.org" target="_blank">Sloan Digital Sky Survey</a>, or
+                        <a href="https://www.sdss.org" target="_blank">SDSS</a>,
+                        is an international collaboration of scientists gathering data
+                        from two telescopes in North and South America to build the most detailed
+                        <a href="https://www.sdss.org/science/" target="_blank">Three-Dimensional Imagery</a> of the Universe ever made.
+                        The SDSS has produced deep multi-color images of one third of the sky, and created spectra of more than three million
+                        astronomical objects.
+                    </p>
+                </div>
+            </div>
+            <!--SciServer Card-->
+            <div class="card index-card outer" id="sciserver">
+                <div class="card-header collapsed card-blue" data-toggle="collapse" href="#sciserverList" aria-expanded="false" aria-controls="sciserverList">
+                    <div class="row">
+                        <div class="col">About SciServer</div>
+                        <div class="col-auto plus-minus"></div>
+                    </div>
+                </div>
+                <div class="card-body collapse bg-gray" id="sciserverList" data-parent="#sciserver">
+                    <div>
+                        <a href="https://www.sciserver.org" target="_blank">
+                            <img src="~/images/sciserverlogo.png" class="sciserverlogo-thumbnail d-block mx-auto mb-2" alt="SDSS IV logo" />
+                        </a>
+                    </div>
+                    <p>
+                        <a href="https://www.sciserver.org" target="_blank">SciServer</a>
+                        is an NSF-supported project to build a big data platform that brings the computing to the data for
+                        extremely large datasets. Using SkyServer with your free SciServer account unlocks additional features.
+                    </p>
+                    <p>
+                        SciServer hosts the following web-based apps that allow you to query and analyze your data in the cloud.
+                    </p>
+                    <div class="row">
+                        <div class="col text-center">
+                            <a href="http://skyserver.sdss.org/CasJobs/" target="_blank">
+                                <img src="~/images/casjobs.png" class="sciserver-thumbnail" alt="Casjobs icon" />
+                                <div class="caption">
+                                    <p>CasJobs</p>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col text-center">
+                            <a href="http://compute.sciserver.org/dashboard/" target="_blank">
+                                <img src="~/images/sciserver_compute.png" class="sciserver-thumbnail" alt="Sciserver Compute icon" />
+                                <div class="caption">
+                                    <p>Compute</p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col text-center">
+                            <a href="http://scidrive.org/scidrive/" target="_blank">
+                                <img src="~/images/sciserver_icons_SciDrive.png" class="sciserver-thumbnail" alt="SciDrive icon" />
+                                <div class="caption">
+                                    <p>SciDrive</p>
+                                </div>
+                            </a>
+                        </div>
+                        <!--
+                            <div class="col text-center">
+                                <a>
+                                    <img src="~/images/skyquery.png" class="sciserver-thumbnail" alt="SkyQuery icon" />
+                                    <div class="caption">
+                                        <a href="http://voservices.net/skyquery/">SkyQuery</a>
+                                    </div>
+                                </a>
+                            </div>
+                        -->
+                    </div>
+                </div>
+            </div>
+            <!--Education-->
+            <div class="card index-card outer mb-lg-3" id="education">
+                <div class="card-header collapsed card-sdss-purple" data-toggle="collapse" href="#eduAccordion" aria-expanded="false" aria-controls="eduAccordion">
+                    <div class="row">
+                        <div class="col">Educational Resources</div>
+                        <div class="col-auto plus-minus"></div>
+                    </div>
+                </div>
+                <div id="eduAccordion" class="card-body bg-gray collapse" data-parent="#education">
+                    <!--Voyages content-->
+                    <img src="~/images/sdssvoyages-icon.png" class="sdss-thumbnail d-block mx-auto mb-2" alt="Voyages Icon" />
+                    <p>
+                        <a href="http://voyages.sdss.org/" target="_blank">Voyages</a> is the educational website for the SDSS.
+                        Voyages serves up projects, activities, resources, and research experiences for students of all ages
+                        that build on data from the Sloan Digital Sky Survey.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <!--How Card-->
+            <div class="card index-card outer" id="how">
+                <div class="card-header collapsed card-adjacent1" data-toggle="collapse" href="#howAccordion" aria-expanded="false" aria-controls="howAccordion">
+                    <div class="row">
+                        <div class="col">How do I get data?</div>
+                        <div class="col-auto plus-minus"></div>
+                    </div>
+                </div>
+                <div id="howAccordion" class="card-body collapse" data-parent="#how">
+                    <div class="card index-card inner">
+                        <div class="card-header collapsed card-gray" data-toggle="collapse" href="#visualToolAccordion" aria-expanded="false" aria-controls="visualToolAccordion">
+                            <div class="row">
+                                <div class="col">Use a Visual Tool</div>
+                                <div class="col-auto plus-minus"></div>
+                            </div>
+                        </div>
+                        <div id="visualToolAccordion" class="collapse" data-parent="#howAccordion">
+                            <div class="card-body bg-gray">
+                                <p>
+                                    SkyServer's @Html.ActionLink("Visual Tools", "Index", "VisualTools") make it easy to visualize and explore detailed
+                                    astronomical data in regions of the sky covered by the Sloan Digital Sky Survey.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Nested Search Card-->
+                    <div class="card index-card inner">
+                        <div class="card-header collapsed card-gray" data-toggle="collapse" href="#search" aria-expanded="false" aria-controls="search">
+                            <div class="row">
+                                <div class="col">Search for an object with...</div>
+                                <div class="col-auto plus-minus"></div>
+                            </div>
+                        </div>
+                        <div id="search" class="collapse" data-parent="#howAccordion">
+                            <div class="card-body bg-gray">
+                                <ul class="styled-list fa-ul">
+                                    <li>
+                                        <span class="fa-li"><i class="fa fa-arrow-right"></i></span>
+                                        @Html.ActionLink("Image List", "list", "VisualTools"): Generate image cutouts from object positions
+                                    </li>
+                                    <li>
+                                        <span class="fa-li"><i class="fa fa-arrow-right"></i></span>
+                                        @Html.ActionLink("Imaging Search", "IQS", "SearchTools"): Form-based query for imaging data
+                                    </li>
+                                    <li>
+                                        <span class="fa-li"><i class="fa fa-arrow-right"></i></span>
+                                        @Html.ActionLink("IR Spectroscopic Search", "IRQS", "SearchTools"): Form-based query for infrared spectroscopic data
+                                    </li>
+                                    <li>
+                                        <span class="fa-li"><i class="fa fa-arrow-right"></i></span>
+                                        @Html.ActionLink("Spectroscopic Search", "SQS", "SearchTools"): Form-based query for spectroscopic data
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Nested Location Card-->
+                    <div class="card index-card inner">
+                        <div class="card-header collapsed card-gray" data-toggle="collapse" href="#location" aria-expanded="false" aria-controls="location">
+                            <div class="row">
+                                <div class="col">Search for an object by location</div>
+                                <div class="col-auto plus-minus"></div>
+                            </div>
+                        </div>
+                        <div id="location" class="collapse" data-parent="#howAccordion">
+                            <div class="card-body bg-gray">
+                                <ul class="styled-list fa-ul">
+                                    <li>
+                                        <span class="fa-li"><i class="fa fa-arrow-right"></i></span>
+                                        @Html.ActionLink("Radial Search", "radial", "SearchTools"): Search the sky around a given point
+                                    </li>
+                                    <li>
+                                        <span class="fa-li"><i class="fa fa-arrow-right"></i></span>
+                                        @Html.ActionLink("Rectangular Search", "rect", "SearchTools"): Search the sky in a rectangular region
+                                    </li>
+                                    <!--
+                                        <li>
+                                            <span class="fa-li"><i class="fa fa-arrow-right"></i></span>
+                                            @Html.ActionLink("EZ Search", "ezsearch", "SearchTools"): Easy search form
+                                        </li>
+                                    -->
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- What Card-->
+            <div class="card index-card outer" id="what">
+                <div class="card-header collapsed card-adjacent1" data-toggle="collapse" href="#whatAccordion" aria-expanded="false" aria-controls="whatAccordion">
+                    <div class="row">
+                        <div class="col">What can I do with my data?</div>
+                        <div class="col-auto plus-minus"></div>
+                    </div>
+                </div>
+                <div id="whatAccordion" class="card-body collapse" data-parent="#what">
+                    <div class="card index-card inner">
+                        <div class="card-body bg-gray">
+                            Although you don't need to be logged in to SciServer to use SkyServer, logging in gives you greater ability to integrate with other SciServer web apps.
+                        </div>
+                    </div>
+                    <!--Nested Visual Search Results Card-->
+                    <div class="card index-card inner">
+                        <div class="card-header collapsed card-gray" data-toggle="collapse" href="#visualSearch" aria-expanded="false" aria-controls="visualSearch">
+                            <div class="row">
+                                <div class="col">Save your visual search results</div>
+                                <div class="col-auto plus-minus"></div>
+                            </div>
+                        </div>
+                        <div id="visualSearch" class="collapse" data-parent="#whatAccordion">
+                            <div class="card-body bg-gray">
+                                <div class="row">
+                                    <img class="col img-fluid icon" src="~/images/sdsslogo.png" alt="Skyserver logo" />
+                                    <div class="col">
+                                        <p>
+                                            Navigate, Explore, and Quick Look let you save your results to an online Workbook. Just click Save in Workbook to save your results, and Show Workbook to view your results.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!--Nested Search Results Card-->
+                    <div class="card index-card inner">
+                        <div class="card-header collapsed card-gray" data-toggle="collapse" href="#searchResults" aria-expanded="false" aria-controls="searchResults">
+                            <div class="row">
+                                <div class="col">Save your search results</div>
+                                <div class="col-auto plus-minus"></div>
+                            </div>
+                        </div>
+                        <div id="searchResults" class="collapse" data-parent="#whatAccordion">
+                            <div class="card-body bg-gray">
+                                <div class="row">
+                                    <img class="col img-fluid icon" src="~/images/sciserver_logo_logo.png" alt="SciServer logo" />
+                                    <div class="col">
+                                        <p>
+                                            While you are logged into SciServer search forms allow you to save your data to MyDB, your own personal database. From there, your data is available in any SciServer app.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!--Nested CasJobs MyDB Card-->
+                    <div class="card index-card inner">
+                        <div class="card-header collapsed card-gray" data-toggle="collapse" href="#myDB" aria-expanded="false" aria-controls="myDB">
+                            <div class="row">
+                                <div class="col">Download your MyDB data from CasJobs</div>
+                                <div class="col-auto plus-minus"></div>
+                            </div>
+                        </div>
+                        <div id="myDB" class="collapse" data-parent="#whatAccordion">
+                            <div class="card-body bg-gray">
+                                <div class="row">
+                                    <img class="col img-fluid icon" src="~/images/casjobs.png" alt="Casjobs logo" />
+                                    <div class="col">
+                                        <p>
+                                            Your MyDB tables can be viewed and downloaded from <a href="http://skyserver.sdss.org/CasJobs/MyDB.aspx">CasJobs</a>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!--Nested Compute Card-->
+                    <div class="card index-card inner">
+                        <div class="card-header collapsed card-gray" data-toggle="collapse" href="#compute" aria-expanded="false" aria-controls="compute">
+                            <div class="row">
+                                <div class="col">Analyze your data with SciServer Compute</div>
+                                <div class="col-auto plus-minus"></div>
+                            </div>
+                        </div>
+                        <div id="compute" class="collapse" data-parent="#whatAccordion">
+                            <div class="card-body bg-gray">
+                                <div class="row">
+                                    <img class="col img-fluid icon" src="~/images/sciserver_compute.png" alt="Sciserver Compute logo" />
+                                    <div class="col">
+                                        <p>
+                                            <a href="http://compute.sciserver.org/dashboard/">Compute's Jupyter Notebooks</a> enable cloud-based analysis next to your data in the cloud, no downloading required. Use Python, R, and MATLAB to analyze your data in the cloud.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!--Nested Compare Easy Card-->
+                    <div class="card index-card inner">
+                        <div class="card-header collapsed card-gray" data-toggle="collapse" href="#compareEasy" aria-expanded="false" aria-controls="compareEasy">
+                            <div class="row">
+                                <div class="col">Compare multiple databases (easy)</div>
+                                <div class="col-auto plus-minus"></div>
+                            </div>
+                        </div>
+                        <div id="compareEasy" class="collapse" data-parent="#whatAccordion">
+                            <div class="card-body bg-gray">
+                                <div class="row">
+                                    <img class="col img-fluid icon" src="~/images/cross-id-icon.png" alt="Cross ID icon" />
+                                    <div class="col">
+                                        <p>
+                                            <a href="http://compute.sciserver.org/dashboard/">Cross-ID</a> is a simple tool that enables you to perform dynamic cross identifications of SDSS objects against a user defined list.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!--Nested Compare Hard Card-->
+                    <div class="card index-card inner">
+                        <div class="card-header collapsed card-gray" data-toggle="collapse" href="#compareHard" aria-expanded="false" aria-controls="compareHard">
+                            <div class="row">
+                                <div class="col">Compare multiple databases (advanced)</div>
+                                <div class="col-auto plus-minus"></div>
+                            </div>
+                        </div>
+                        <!--
+                            <div id="compareHard" class="collapse" data-parent="#whatAccordion">
+                                <div class="card-body bg-white">
+                                    <div class="row">
+                                        <img class="col img-fluid icon" src="~/images/skyquery.png" alt="SkyQuery icon" />
+                                        <div class="col">
+                                            <a href="http://voservices.net/skyquery/">SkyQuery</a> is a scalable database system for cross-matching astronomical source catalogs.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        -->
+                    </div>
+                </div>
+            </div>
+            <!--Help Card-->
+            <div class="card index-card outer mb-lg-3" id="help">
+                <div class="card-header collapsed card-adjacent1" data-toggle="collapse" href="#helpList" aria-expanded="false" aria-controls="helpList">
+                    <div class="row">
+                        <div class="col">How do I find help?</div>
+                        <div class="col-auto plus-minus"></div>
+                    </div>
+                </div>
+                <div id="helpList" class="card-body collapse bg-gray" data-parent="#help">
+                    <ul class="styled-list fa-ul">
+                        <li>
+                            <span class="fa-li"><i class="fa fa-arrow-right"></i></span>
+                            Read the <a href="http://www.sciserver.org/support/help/">documentation</a> on SciServer.
+                        </li>
+                        <li>
+                            <span class="fa-li"><i class="fa fa-arrow-right"></i></span>
+                            Report a bug or ask a technical question on the <a href="http://www.sciserver.org/support/bug-report-and-suggestion-form/">SciServer helpdesk.</a>
+                        </li>
+                        <li>
+                            <span class="fa-li"><i class="fa fa-arrow-right"></i></span>
+                            Contact the SDSS helpdesk with science questions: <a href="mailto:@ViewData["helpdesk"]">@ViewData["helpdesk"]</a>
+                        </li>
+                        <li>
+                            <span class="fa-li"><i class="fa fa-arrow-right"></i></span>
+                            Read the SDSS scientific documentation for the latest Data Release at <a href="https://www.sdss.org/">sdss.org</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <!--Visual Tools Card-->
+    <div class="card index-card outer"> 
+        <div class="card-header collapsed card-adjacent2" data-toggle="collapse" href="#visaulList" aria-expanded="false" aria-controls="visaulList">
+            <div class="row">
+                <div class="col">Visual Tools</div>
+                <div class="col-auto plus-minus"></div>
+            </div>
+        </div>
+        <div id="visaulList" class="card-body collapse bg-gray">
+            <ul class="styled-list fa-ul">
+                <li>
+                    <span class="fa-li"><i class="fa fa-arrow-right"></i></span>
+                    @Html.ActionLink("Navigate", "navi", "VisualTools") - Look through the sky and view data for stars and galaxies
+                </li>
+                <li>
+                    <span class="fa-li"><i class="fa fa-arrow-right"></i></span>
+                    @Html.ActionLink("Quick Look", "quickobj", "VisualTools") - Get basic data about a single star or galaxy
+                </li>
+                <li>
+                    <span class="fa-li"><i class="fa fa-arrow-right"></i></span>
+                    @Html.ActionLink("Explore", "obj", "VisualTools") - Get complete data about a single star or galaxy
+                </li>
+                </li>
+                <li>
+                    <span class="fa-li"><i class="fa fa-arrow-right"></i></span>
+                    @Html.ActionLink("Finding Chart", "chartinfo", "VisualTools") - Create an image of the sky as seen through our telescope
+                </li>
+                <li>
+                    <span class="fa-li"><i class="fa fa-arrow-right"></i></span>
+                    @Html.ActionLink("Image List", "list", "VisualTools") - View thumbnail images for many stars and galaxies at once
+                </li>
+            </ul>
+        </div>
+    </div>
+    <!--Search Tools Card-->
+    <div class="card index-card outer">
+        <div class="card-header collapsed card-adjacent2" data-toggle="collapse" href="#searchList" aria-expanded="false" aria-controls="searchList">
+            <div class="row">
+                <div class="col">Search Tools</div>
+                <div class="col-auto plus-minus"></div>
+            </div>
+        </div>
+        <div id="searchList" class="card-body collapse bg-gray" data-parent="#search">
+            <ul class="styled-list fa-ul">
+                <li>
+                    <span class="fa-li"><i class="fa fa-arrow-right"></i></span>
+                    @Html.ActionLink("SQL Search", "sql", "SearchTools") - Submit a freeform SQL (Structured Query Language) query
+                </li>
+                <!--
+                    <li>
+                        <span class="fa-li"><i class="fa fa-arrow-right"></i></span>
+                        <a href="http://skyserver.sdss.org/dr14/en/tools/search/form/default.aspx">EZ Search</a> - Easy search form
+                    </li>
+                -->
+                <li>
+                    <span class="fa-li"><i class="fa fa-arrow-right"></i></span>
+                    @Html.ActionLink("Rectangular Search", "rect", "SearchTools") - Search the sky in a rectangular region
+                </li>
+                <li>
+                    <span class="fa-li"><i class="fa fa-arrow-right"></i></span>
+                    @Html.ActionLink("Radial Search", "radial", "SearchTools") - Search the sky around a given point
+                </li>
+                </li>
+                <li>
+                    <span class="fa-li"><i class="fa fa-arrow-right"></i></span>
+                    @Html.ActionLink("Imaging Search", "IQS", "SearchTools") - Form-based query on imaging data
+                </li>
+                <li>
+                    <span class="fa-li"><i class="fa fa-arrow-right"></i></span>
+                    @Html.ActionLink("Spectroscopic Search", "SQS", "SearchTools") - Form-based query on spectroscopic data
+                </li>
+                <li>
+                    <span class="fa-li"><i class="fa fa-arrow-right"></i></span>
+                    @Html.ActionLink("IR Spectroscopic Search", "IRQS", "SearchTools") - Form-based query on infrared spectroscopic data
+                </li>
+                <li>
+                    <span class="fa-li"><i class="fa fa-arrow-right"></i></span>
+                    <a href="https://skyserver.sdss.org/casjobs">CasJobs</a> - Asynchronous database tool for long, complex queries
+                </li>
+            </ul>
+        </div>
+    </div>
+    <!--More Tools Card-->
+    <div class="card index-card outer mb-3" id="other">
+        <div class="card-header collapsed card-adjacent2" data-toggle="collapse" href="#otherList" aria-expanded="false" aria-controls="otherList">
+            <div class="row">
+                <div class="col">Other Tools</div>
+                <div class="col-auto plus-minus"></div>
+            </div>
+        </div>
+        <div id="otherList" class="card-body collapse" data-parent="#other">
+            <!--Nested More Tools-->
+            <div class="card index-card inner">
+                <div class="card-header collapsed card-gray" data-toggle="collapse" href="#moretools" aria-expanded="false" aria-controls="moretools">
+                    <div class="row">
+                        <div class="col">More Tools</div>
+                        <div class="col-auto plus-minus"></div>
+                    </div>
+                </div>
+                <div id="moretools" class="collapse" data-parent="#otherList">
+                    <div class="card-body bg-gray">
+                        <ul class="styled-list fa-ul">
+                            @if ((bool)ViewData["doShowSignIn"])
+                            { 
+                            <li>
+                                <span class="fa-li"><i class="fa fa-arrow-right"></i></span>
+                                @Html.ActionLink("History", "UserHistory", "MoreTools") - Review the results from SkyServer tools you have used in the past.
+                            </li>
+                            }
+                            <li>
+                                <span class="fa-li"><i class="fa fa-arrow-right"></i></span>
+                                @Html.ActionLink("Schema Browser", "browser", "MoreTools") - Browse database tables, columns, views, and stored procedures in the SDSS and other databases.
+                            </li>
+                            <li>
+                                @Html.ActionLink("Scrolling Sky", "scrollhome", "MoreTools") -Watch the sky scroll past the SDSS camera during an observation.
+                            </li>
+                            <li>
+                                @Html.ActionLink("Get Fields", "fields", "MoreTools") - Get SDSS images from the run, camcol, field, and image size.
+                            </li>
+                            <li>
+                                @Html.ActionLink("Get Spectra", "spectra", "MoreTools") - Get SDSS images of spectra by plate and fiber number.
+                            </li>
+                            <li>
+                                @Html.ActionLink("Get Plates", "plate", "MoreTools") - Get images of spectra by Plate ID.
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <!--Nested XMatch Tools-->
+            <div class="card index-card inner">
+                <div class="card-header collapsed card-gray" data-toggle="collapse" href="#xmatchtools" aria-expanded="false" aria-controls="xmatchtools">
+                    <div class="row">
+                        <div class="col">CrossMatch Tools</div>
+                        <div class="col-auto plus-minus"></div>
+                    </div>
+                </div>
+                <div id="xmatchtools" class="collapse" data-parent="#otherList">
+                    <div class="card-body bg-gray">
+                        <!--CrossMatch Tools Card-->
+                        <ul class="styled-list fa-ul">
+                            <li>
+                                <span class="fa-li"><i class="fa fa-arrow-right"></i></span>
+                                        @Html.ActionLink("CrossMatch ID", "ObjectCrossID", "CrossMatchTools") - For running a dynamic cross identifications of SDSS objects.
+                            </li>
+                            <!--
+                                <li>
+                                    <span class="fa-li"><i class="fa fa-arrow-right"></i></span>
+                                    @Html.ActionLink("SkyQuery CrossMatch", "SkyQueryCrossMatch", "CrossMatchTools") - For running a statistical crossmatch against big catalogs with SkyQuery.
+                                </li>
+                            -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <!-- Nested Cas Jobs Card-->
+            <div class="card index-card inner">
+                <div class="card-header collapsed card-gray" data-toggle="collapse" href="#cas" aria-expanded="false" aria-controls="cas">
+                    <div class="row">
+                        <div class="col">CasJobs</div>
+                        <div class="col-auto plus-minus"></div>
+                    </div>
+                </div>
+                <div id="cas" class="collapse" data-parent="#otherList">
+                    <div class="card-body bg-gray">
+                        <div class="row">
+                            <img class="col img-fluid icon" src="~/images/casjobs.png" alt="Cas Jobs icon" />
+                            <div class="col">
+                                <a target="_blank" href="http://skyserver.sdss.org/CasJobs/">CasJobs</a> is an online workbench for large
+                                scientific catalogs that allows you to perform synchronous and asynchronous free-form queries in your browser.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+    </div>
+</div> <!--container-fluid-->

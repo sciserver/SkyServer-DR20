@@ -1,0 +1,93 @@
+﻿@model SkyserverCore.Models.ScrollSkyModel
+
+@{ Layout = "/Views/Shared/_MoreToolsLayout.cshtml";
+    ViewData["Title"] = "Scrolling Sky"; }
+@section Styles {
+    <link rel="stylesheet" type="text/css" href="~/css/skyserver.css" />
+}
+<div class="scrollhome">
+    <h1>@ViewData["Title"]</h1>
+    @section Scripts {
+    }
+
+    <div class="row">
+        <div class="col-auto">
+            <p>
+                This page allows you to see how the sky is scrolling past our camera
+                during an observation. By clicking on any of the run/camcol
+                combinations, you can watch the sky at a resolution of approximately
+                1 arcseconds per pixel. You can stop the scrolling any time, by clicking on the small
+                stop sign below the SDSS icon in the top left of the page (this may take a few seconds
+                to respond).
+            </p>
+        </div>
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex">
+                        <div class="p-2 flex-fill">
+                            <img src="~/images/sdss-globe.gif" max-width="160" class="card-img-right">
+                        </div>
+                        <div class="p-2 flex-fill">
+                            The images from the SDSS project are organized into <b>stripes</b>.
+                            These are long images, 24,000 pixels wide (2.5 degrees), and typically
+                            over 1 million pixels long (120 degrees). The SDSS covers the northern
+                            sky with 45 overlapping stripes. The stripes try to avoid the dust in
+                            the plane of the Milky Way, as shown by the red areas on the celestial
+                            sphere.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex">
+                        <div class="p-2 flex-fill">
+                            <img src="~/images/sdss-camera.jpg" max-width="91" class="card-img-right">
+                        </div>
+                        <div class="p-2 flex-fill">
+                            Each stripe is merged from two <b>runs</b>, taken on separate nights.
+                            The telescope can complete only a single run in any given night: it takes
+                            about 8 hours to complete one. Each run consists of 6 <b>camcols</b>
+                            (camera columns), one corresponds to each array of CCD detectors of our
+                            camera. Each camcol takes images in five colors.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row justify-content-center">
+        <div class="col-auto">
+            <table class="table table-striped table-bordered mt-4" id="stripeRunTable">
+                <thead>
+                    <tr>
+                        <th>Stripe</th>
+                        <th colspan="6">Run/Camcol</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int i = 0; i < Model.ScrollSkyRow.Count; i++)
+                    {
+                        @for (int j = 0; j < Model.ScrollSkyRow[i].Count; j++)
+                        {
+                            <tr>
+                                @if (j == 0)
+                                {
+                                    <td rowspan="@Model.ScrollSkyRow[i].Count" class="align-middle"><b>@i</b></td>
+                                }
+                                @for (int camcol = 1; camcol <= 6; camcol++)
+                                {
+                            <td>
+                                @Html.ActionLink(@Model.ScrollSkyRow[i][j].run.ToString() + " /" + @camcol.ToString(), "ViewCamcol", new { R = Model.ScrollSkyRow[i][j].run, C = camcol, Z = 50 }, null)
+                            </td>
+                                }
+                            </tr>
+                        }}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+</div>

@@ -1,0 +1,28 @@
+@* Consider adding this a location on the night sky indicator: https://openlayers.org/en/latest/examples/overviewmap-custom.html *@
+
+
+@model SkyserverCore.Models.NavigateVisualModel
+
+@{
+    Layout = "/Views/Shared/_NavigateLayout2.cshtml";
+    ViewData["Title"] = "Navigate";
+    ViewData["URLBASE"] = "navi";
+}
+@section Styles {
+    <link rel="stylesheet" type="text/css" href="~/css/skyserver.css" />
+}
+<div class="row">
+    <div id="aladin-lite-div" style="width: 500px; height: 400px"></div>
+</div>
+
+
+@section Scripts {
+
+    <script type="text/javascript" src="https://aladin.cds.unistra.fr/AladinLite/api/v3/latest/aladin.js" charset="utf-8"></script>
+    <script type="text/javascript">
+        let aladin;
+        A.init.then(() => {
+            aladin = A.aladin('#aladin-lite-div', { fov: 360, projection: "AIT", cooFrame: 'equatorial', showCooGridControl: true, showSimbadPointerControl: true, showCooGrid: true });
+        });
+    </script>
+}

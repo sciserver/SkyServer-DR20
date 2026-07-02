@@ -1,0 +1,45 @@
+﻿@model SkyserverCore.Models.FitsSpecModel
+
+@{ Layout = "/Views/Shared/_VisualToolsLayout.cshtml";
+    ViewData["Title"] = "FITS Spectra (Optical)"; }
+@section Styles {
+    <link rel="stylesheet" type="text/css" href="~/css/skyserver.css" />
+}
+
+<h1>@ViewData["Title"]</h1>
+<div class="row justify-content-start">
+    <div class="col-auto">
+        <p>
+            Astronomers store their data in a generally agreed format, called
+            <a class="content" href="http://heasarc.gsfc.nasa.gov/docs/heasarc/fits.html">FITS</a>.
+            The acronym FITS stands for Flexible Image Transport System.
+            FITS is much more than an image format (such as JPG or GIF) and is primarily
+            designed to store scientific data sets consisting of multi-dimensional arrays
+            (1-D spectra, 2-D images or 3-D data cubes) and 2-dimensional tables containing
+            rows and columns of data.
+        </p>
+        <p>
+            The low level data from the SDSS project (like spectra and our basic images,
+            called corrected frames) are stored as gzip-compressed FITS files, accessible
+            through a URL from our Data Archive. We have also built several functions in the
+            database to compose the URLs of the FITS files directly from the object catalog.
+        </p>
+
+        <p>
+            Spectrum FITS file:
+            <a class="content" href='@ViewData["FitsSpecURL"]' download><span class="badge badge-primary">Download</span></a>
+        </p>
+
+        <p>
+            Search for more spectra to Download on the Science Archive Webapp (SAW):
+            <a class="content" href='http://@(ViewData["Release"]).sdss.org/optical/spectrum/search'><span class="badge badge-warning">Search @(ViewData["Release"]) Optical Spectrum </span></a>
+            <a class="content" href="http://@(ViewData["Release"]).sdss.org/optical/plate/search"><span class="badge badge-warning">Search @(ViewData["Release"]) Optical Plate </span></a>
+        </p>
+    </div>
+</div>
+
+
+        @section Scripts {
+
+            @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+        }

@@ -1,0 +1,37 @@
+@* Consider adding this a location on the night sky indicator: https://openlayers.org/en/latest/examples/overviewmap-custom.html *@
+
+
+@model SkyserverCore.Models.NavigateVisualModel
+
+@{
+    Layout = "/Views/Shared/_NavigateLayout2.cshtml";
+    ViewData["Title"] = "Navigate";
+    ViewData["URLBASE"] = "navi";
+}
+@section Styles {
+    <link rel="stylesheet" type="text/css" href="~/css/skyserver.css" />
+}
+<div class="row">
+    <iframe id="naviframe" scrolling="no" allow="clipboard-write" style="width: 100%; overflow: hidden; overflow-y: hidden; overflow-x: hidden;" :src=""></iframe>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script src="~/js/navi2helpers.js"></script>
+    <script src="~/js/navi2Layers.js"></script>
+    <script>
+        let NavigateUrl = '@Html.Raw(@ViewData["NavigateUrl"])'
+
+        console.log(NavigateUrl);
+
+        let vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+        let navbarheight = document.getElementById("indexnavigationbar").clientHeight;
+        document.getElementById('naviframe').height = vh - navbarheight;
+        document.getElementById('naviframe').src = NavigateUrl;
+
+    </script>
+    @* <script src="~/js/navigateVisual.js"></script> *@
+    <script src="~/js/wz_tooltip.js"></script>
+}

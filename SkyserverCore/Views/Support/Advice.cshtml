@@ -1,0 +1,110 @@
+﻿@{ Layout = "/Views/Shared/_SupportLayout.cshtml";
+    ViewData["Title"] = "Query Advice";
+    ViewData["countQuery"] = "SELECT count(*)\nFROM galaxy\nWHERE g < 18";
+    ViewData["invalidDataValuesQuery"] = "SELECT ra, dec, u, err_u\nFROM PhotoObj\nWHERE ra BETWEEN 180 and 181\n\tAND u > -9999 AND u< 20.0-- instead of just \"u < 20.0\"\n\tAND err_u > -1000 AND err_u< 0.1-- instead of just \"err_u < 0.1\"";
+    ViewData["imageListQuery"] = "SELECT z as name, ra, dec\nFROM specPhoto\nWHERE z BETWEEN 0.01 and 0.05";
+    ViewData["specPhotoQuery"] = "SELECT top 100 modelmag_u, modelmag_g, modelmag_r, modelmag_i, modelmag_z, z\nFROM SpecPhoto\nWHERE zWarning = 0";
+
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/skyserver.css" />
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<p class="lead">This page contains some general advice about how to search Sloan Digital Sky Survey data with SkyServer.
+</p>
+
+<p>Here are some things to keep in mind while searching SkyServer:</p>
+<ol>
+
+    <li>
+        An excellent way to learn SQL is to modify pre-existing SQL queries. Look at the <a href="@Url.Action("realquery", "Support")">Sample SQL Queries</a>
+        on SkyServer. There is a link to them under the Help menu.
+    </li>
+
+    <li>
+        If you're not sure how many objects a query is going to return, it's always a good idea to first do a "count" query first. A count
+        query will return only the number of objects that match the query, and will not return the actual data. This will give you an idea
+        of how long the query will take, so you don't find yourself waiting a lot longer than you expected to. Here is an example of
+        such a query - click <strong>Load Query</strong> to load it into the SQL Search tool:
+
+        <div class="card">
+            <div class="card-body">
+                <h3 class="card-title">Using count</h3>
+                <h4 class="card-subtitle mb-2 text-muted">How many galaxies have g < 18?</h4>
+                <pre>@ViewData["countQuery"]</pre>
+                <a href="@Url.Action("sql", "SearchTools", new { cmd = ViewData["countQuery"] })" class="btn btn-outline-primary" role="button" target="_blank">Load Query</a>
+            </div>
+        </div>
+    </li>
+
+    <li>If a query takes much longer to run than you think it should,
+        you should try it again later to see if the problem is the load on the
+        server. If it still runs slowly, look at the <strong>Optimizing Queries</strong> section of SkyServer's guide
+        <a href="@Url.Action("sql_help", "Support")">SQL in SkyServer</a>.
+    </li>
+
+    <li>
+        Be sure to exclude invalid values (unset or uncalculated quantities) as described in the 
+        <strong>Excluding Invalid Data Values</strong> section of SkyServer's 
+        <a href="@Url.Action("sql_help", "Support")">SQL in SkyServer</a>. For example, the following query will exclude
+        invalid magnitude data for the u magnitude - click <strong>Load Query</strong> to load it into the SQL Search tool:
+        <div class="card">
+            <div class="card-body">
+                <h3 class="card-title">Excluding invalid data values</h3>
+                <h4 class="card-subtitle mb-2 text-muted">How many faint galaxies are there between ra = 180 and ra = 181?</h4>
+                <pre>@ViewData["invalidDataValuesQuery"]</pre>
+                <a href="@Url.Action("sql", "SearchTools", new { cmd = ViewData["invalidDataValuesQuery"] })" class="btn btn-outline-primary" role="button" target="_blank">Load Query</a>
+            </div>
+        </div>
+    </li>
+    <li>
+        Use the <a href="@Url.Action("list", "VisualTools")" target="tools">Image List</a> tool as a sanity check on your
+        queries. Click on <b>Use query to fill form</b> in the left panel, then enter your query and click <b>Submit</b>. A table of results will appear;
+        click <b>Send to List</b>. You will see thumbnail images of all the objects that matched your query. You can
+        click on the thumbnails to go to the Navigate tool, or on the object names to go to the Explore tool. Remember that Image List
+        queries are limited to 1,000 objects, and that the SELECT block must have the form <b>SELECT <i>name</i>, ra, dec</b>, where
+        <i>name</i> can be anything you want. For example, this query uses the SDSS redshift as a name:
+        <div class="card">
+            <div class="card-body">
+                <h3 class="card-title">Using the Image List tool</h3>
+                <h4 class="card-subtitle mb-2 text-muted">How many galaxies have g < 18?</h4>
+                <pre>@ViewData["imageListQuery"]</pre>
+            </div>
+        </div>
+    </li>
+    <li>
+        If you are running a query for photometric data, and you are searching for common parameters, consider using the <em>PhotoTag</em> view
+        instead of the <em>PhotoObj</em> view. <span class="sml">PhotoTag</span> contains all the objects that <span class="sml">PhotoObj</span>
+        contains, but has many fewer parameters for each object. Your query will run much faster. But remember that in <span class="sml">PhotoTag</span>,
+        magnitudes are not referred to as [u, g, r, i, z], but as modelMag_[u, g, r, i, z].
+    </li>
+    <li>
+        If your query returns a lot of output (more than a few thousand objects), it is generally not a good idea to
+        let the browser render the output by selecting the <i>HTML</i> output format (default). You can try using
+        one of the other output formats that save results to a file,
+        e.g., <i>CSV</i>, <i>JSON</i> or <i>FITS</i>. However, in
+        general, for queries that take a long time (more than a few
+        minutes) to complete and that return large output data sets,
+        you're much better off using an asynchronous service like the
+        <strong>CasJobs batch query system</strong> to run such queries and
+        fetch large numbers of objects.
+    </li>
+
+    <li>
+        If you know you want to search for both photometric and spectroscopic objects, search on the
+        <em>SpecPhoto</em> view. In <span class="sml">SpecPhoto</span>, the redshift is referred to as
+        <i>z</i> and the magnitudes are referred to as <i>modelmag_x</i> (where x is the waveband). Here
+        is a query to get magnitudes and redshifts from specPhoto:
+        <div class="card">
+            <div class="card-body">
+                <h3 class="card-title">Searching the specPhoto table</h3>
+                <h4 class="card-subtitle mb-2 text-muted">Get magnitudes for 100 objects with quality redshifts</h4>
+                <pre>@ViewData["specPhotoQuery"]</pre>
+                <a href="@Url.Action("sql", "SearchTools", new { cmd = ViewData["specPhotoQuery"] })" class="btn btn-outline-primary" role="button" target="_blank">Load Query</a>
+            </div>
+        </div>
+    </li>
+</ol>

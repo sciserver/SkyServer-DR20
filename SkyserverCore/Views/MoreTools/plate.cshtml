@@ -1,0 +1,139 @@
+﻿@model SkyserverCore.Models.PlateModel
+
+@{ Layout = "/Views/Shared/_MoreToolsLayout.cshtml";
+    ViewData["Title"] = "Get Plates"; }
+
+@section Scripts {
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+    <script type="text/javascript" language="javascript">
+
+        function setSelectedPlate() {
+            $('#plateSelected').val(platesSelect.value);
+        }
+
+        $(document).ready(function () {
+
+            var plateOptions = JSON.parse($('#plateOptions').val());
+            let survey = $("#survey option:selected").val();
+            let platesSelect = document.getElementById('platesSelect');
+            let plates = plateOptions.filter(x => x.value.startsWith(survey));
+            platesSelect.innerHTML = plates.map(plate => `<option value=${plate.value}>${plate.label}</option>`).join('\n');
+            $('#plateSelected').val(plates[0].value);
+            $('#platesSelect').val(plates[0].value);
+
+            $('#survey').on("change", function () {
+                let survey = $("#survey option:selected").val()
+                let plates = plateOptions.filter(x => x.value.startsWith(survey));
+                platesSelect.innerHTML = plates.map(plate => `<option value=${plate.value}>${plate.label}</option>`).join('\n');
+            });
+        });
+
+    </script>
+}
+
+@section Styles {
+    <link rel="stylesheet" type="text/css" href="~/css/skyserver.css" />
+    <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+
+    <style>
+
+        #plateInputTable {
+            width: 250px
+        }
+
+        #plateList {
+            margin: 15px 0px 20px 0px;
+        }
+
+            #plateList a {
+                font-family: inherit;
+                color: #CCD6E0;
+            }
+
+            #plateList td {
+                text-align: start !important;
+            }
+
+            #plateList tr:nth-child(even) {
+                background-color: #333366;
+            }
+
+            #plateList tr:nth-child(odd) {
+                background-color: #003466;
+            }
+
+        .ui-autocomplete {
+            max-height: 200px;
+            overflow-x: hidden;
+            overflow-y: scroll;
+            z-index: 3000 !important;
+        }
+    </style>
+}
+<h1>@ViewData["Title"]</h1>
+
+<div class="row">
+    <div class="col-xs-12 col-sm-8">
+        <p>
+            Each spectroscopic plate has multiple spectra observed simultaneously (e.g., 640 for SDSS, 1000 for BOSS/eBOSS or 300 for APOGEE). The plate
+            itself is made of aluminum, with a tiny hole at the position of each object
+            to be observed. We plug an optical fiber into each hole. The other end of the
+            fibers leads the light into the spectrograph. The figure below shows where
+            each fiber has plugged in to the plate. The table below gives a list of all the objects in
+            the plate by fiber number, type, and redshift. Clicking on any entry
+            will bring up a picture of the corresponding object's spectrum.
+        </p>
+        <p>
+            This page gives you easy access to GIF images of individual spectra on a given
+            plate. Select a plate on the form below, then click on an entry to see the object's
+            spectrum. For each spectrum, there is also a
+            <a href="/VisualTools/explore/summary">
+                <img src="~/images/img_link.jpg" style="vertical-align:initial;">
+            </a> link
+            to its corresponding object in the image catalog (PhotoObj) that takes you to the
+            Explorer page (see Visual Tools) for that object. If you want to use these images on
+            your website, please feel free to do so, but give us an acknowledgement.
+        </p>
+    </div>
+    <div class="col-xs-12 col-sm-4">
+        <img border="0" src="~/images/plate_browser.gif">
+    </div>
+
+    <div class="col-xs-12 col-sm-12">
+        <form asp-controller="MoreTools" asp-action="GetPlate"
+              method="post"
+              data-ajax="true"
+              data-ajax-method="POST"
+              data-ajax-mode="replace"
+              data-ajax-update="#plateSurveyTable">
+
+            <table cellspacing="3" cellpadding="3" id="plateInputTable" class="input-table-blue">
+                <tr>
+                    <td class="b">Survey</td>
+                    <td class="b">Plate / MJD</td>
+                </tr>
+                <tr>
+                    <td class="b">
+                        <select id="survey" asp-for="surveySelected">
+                            <option value="sdss-i" selected>SDSS</option>
+                            <option value="segue">SEGUE</option>
+                            <option value="boss">BOSS</option>
+                            <option value="eboss">EBOSS</option>
+                            <option value="apogee">APOGEE</option>
+                            <option value="manga">MANGA</option>
+                        </select>
+                    </td>
+                    <td class="b">
+                        <select id="platesSelect" onchange="setSelectedPlate();"></select>
+                        <input type="hidden" asp-for="plateSelected" value="">
+                    </td>
+                </tr>
+            </table>
+
+            <button id="submit" type="submit" onclick="setSelectedPlate();" class="btn btn-primary" style="margin: 10px">Get Plate</button>
+            <div id="plateSurveyTable">
+            </div>
+        </form>
+    </div>
+</div>
+<input type="hidden" id="plateOptions" value="@Model.plateOptionsJson">

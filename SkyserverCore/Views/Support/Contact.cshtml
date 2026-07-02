@@ -1,0 +1,32 @@
+﻿@{
+    Layout = "/Views/Shared/_SupportLayout.cshtml";
+    ViewData["Title"] = "Contact";
+}
+<h1>@ViewData["Title"]</h1>
+@section Styles {
+    <link rel="stylesheet" href="~/css/skyserver.css" />
+}
+@model SkyserverCore.Models.ContactModel
+<h5>
+    <br>
+    Please send an email to <b><a href="mailto:helpdesk@sdss.org">helpdesk@sdss.org</a></b>. Someone will contact you shortly with an answer to your question.
+    We request that you observe the following guidelines when communicating with the SDSS Help Desk:
+    <br>
+    <br>
+    <ul>
+        <li>
+            Please remember to copy the help desk email account on all email related to this problem, so that we have a record of how the problem was resolved.
+        </li>
+        <li>
+            Please do not contact the help desk respondents directly by email,
+            because help desk support is handled by a pool of SDSS scientists with expertise in different areas and as time permits, and the best response time to your problem will usually be obtained if you direct your question to the help desk account rather than individual SDSS scientists.
+        </li>
+        <li>
+            If your problem is related to the student and teacher materials under <a href="http://voyages.sdss.org">voyages.sdss.org</a>, please specify so in the email message.
+        </li>
+    </ul>
+</h5>
+
+
+
+

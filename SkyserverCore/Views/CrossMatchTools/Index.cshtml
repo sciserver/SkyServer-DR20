@@ -1,0 +1,28 @@
+﻿
+@{
+    Layout = "/Views/Shared/_CrossMatchToolsLayout.cshtml";
+    ViewData["Title"] = "CrossMatch Tools";
+
+}
+@section Styles {
+    <link rel="stylesheet" type="text/css" href="~/css/skyserver.css" />
+}
+<div class="main-text">
+    <h1>@ViewData["Title"]</h1>
+</div>
+@section Scripts {
+}
+
+<p class="lead">These CrossID tools let you match a list of your own sky objects to objects in SDSS data.</p>
+
+<p>
+    The @Html.ActionLink("Cross-Match tool", "CrossMatch", "CrossMatchTools") allows cross-matching SDSS or your own your list of objects in MyDB with other 50+ astronomical catalogs.
+</p>
+
+<p>
+    @Html.ActionLink("Object CrossID", "ObjectCrossID", "CrossMatchTools") allows you to upload search the database for sky
+    positions and objects with a list of object positions, and returns the SDSS objects which are within a certain
+    radius of those positions. A few simple upload formats are supported. This @Html.ActionLink("Schema Browser", "browser", "MoreTools") shows you what data you can find in the database.
+</p>
+
+

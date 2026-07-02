@@ -1,0 +1,429 @@
+﻿@model SkyserverCore.Models.SQLModel
+
+@{ ViewData["Title"] = "EZSearch";
+    Layout = "/Views/Shared/_SearchToolsLayout.cshtml"; }
+<h1>@ViewData["Title"]</h1>
+@section Scripts {
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.4.3/ace.js"></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.4.1/ext-language_tools.js"></script>
+    <script src="~/js/sqlsearch.js"></script>
+    <script src="~/js/ezSearch.js"></script>
+}
+<hr />
+
+<div class="card form-card">
+    <div class="card-body bg-purple">
+        <form id="ezsearch" asp-action="ezsearch" class="searchForm" enctype="multipart/form-data" target="_ezsearch">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="searchTool" name="searchtool" id="searchtool" value="SearchForm" />
+            <input type="hidden" asp-for="TaskName" name="TaskName" id="TaskName" value="Skyserver.Search.SearchForm" />
+            <input type="hidden" asp-for="ReturnHtml" name="ReturnHtml" id="ReturnHtml" value="true" />
+
+
+            <div class="card my-1">
+                <div class="card-header">
+                    <div class="row">
+                        <div class="col-sm align-self-center">
+                            Show Me and Region
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col text-center">
+                            <div class="bg-blue rounded">
+                                <label class="control-label">Show Me</label>
+                            </div>
+                            <select class="mt-2" id="objecttype" multiple="multiple" size="3" data-live-search="true">
+                                <option value="any objects" selected="">any objects</option>
+                                <option value="stars">stars</option>
+                                <option value="galaxies">galaxies</option>
+                                <option value="quasars">quasars</option>
+                            </select>
+                        </div>
+
+
+                        <div class="col text-center">
+                            <div class="bg-blue rounded">
+                                <label class="control-label">Region</label>
+                            </div>
+                            <select class="mt-2" id="region" multiple="multiple" size="3" data-live-search="true" onchange="showRegionDetail()">
+                                <option value="anywhere" selected="">anywhere</option>
+                                <option value="around:">around</option>
+                            </select>
+                        </div>
+                    </div>
+
+
+                    <div id="regionDetail1" class="row my-1">
+                        <div class="col text-center">
+                            ra :
+                        </div>
+                        <div class="col">
+                            <input id="centerRA" class="form-control" />
+                        </div>
+
+                        <div class="col text-center">
+                            dec :
+                        </div>
+                        <div class="col">
+                            <input id="centerDec" class="form-control" />
+                        </div>
+
+                        <div class="col-4 text-center">
+                            radius (arcmin) :
+                        </div>
+                        <div class="col">
+                            <input id="radius" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div id="regionDetail2" class="row my-1">
+                        <div class="col-8 text-center" colspan="3">
+                            <a href="https://skyserver.sdss.org/dr16/en/tools/search/form/guide.aspx#region" target="guide" onmouseover="return escape('Click this button to check whether the region you specified overlaps with the area covered by the SDSS.');">
+                                <span class="formLabelSmall">Check if this area overlaps with SDSS footprint:&nbsp;&nbsp;</span>
+                            </a>
+
+                        </div>
+                        <div class="col">
+                            <input id=Button6 type=button onclick="runfootprint();" value="Check SDSS Footprint">
+                            <span class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="card my-1">
+                <div class="card-header">
+                    <div class="row">
+                        <div class="col-sm align-self-center">
+                            Position Constraints
+                        </div>
+                    </div>
+                </div>
+                <div id="positionConstraints" class="card-body">
+
+                    <div class="row my-1">
+                        <div class="col-5 bg-blue rounded">
+                            <label class="control-label">u Range</label>
+                        </div>
+                        <div class="col">
+                            <input id="u_low" class="form-control" />
+                        </div>
+                        <div class="col-1 text-center">
+                            -
+                        </div>
+                        <div class="col">
+                            <input id="u_high" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="row my-1">
+                        <div class="col-5 bg-blue rounded">
+                            <label class="control-label">g Range</label>
+                        </div>
+                        <div class="col">
+                            <input id="g_low" class="form-control" />
+                        </div>
+                        <div class="col-1 text-center">
+                            -
+                        </div>
+                        <div class="col">
+                            <input id="g_high" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="row my-1">
+                        <div class="col-5 bg-blue rounded">
+                            <label class="control-label">r Range</label>
+                        </div>
+                        <div class="col">
+                            <input id="r_low" class="form-control" />
+                        </div>
+                        <div class="col-1 text-center">
+                            -
+                        </div>
+                        <div class="col">
+                            <input id="r_high" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="row my-1">
+                        <div class="col-5 bg-blue rounded">
+                            <label class="control-label">i Range</label>
+                        </div>
+                        <div class="col">
+                            <input id="i_low" class="form-control" />
+                        </div>
+                        <div class="col-1 text-center">
+                            -
+                        </div>
+                        <div class="col">
+                            <input id="i_high" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="row my-1">
+                        <div class="col-5 bg-blue rounded">
+                            <label class="control-label">z Range</label>
+                        </div>
+                        <div class="col">
+                            <input id="z_low" class="form-control" />
+                        </div>
+                        <div class="col-1 text-center">
+                            -
+                        </div>
+                        <div class="col">
+                            <input id="z_high" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="row my-1">
+                        <div class="col-5 bg-blue rounded">
+                            <label class="control-label">u-g Range</label>
+                        </div>
+                        <div class="col">
+                            <input id="ug_low" class="form-control" />
+                        </div>
+                        <div class="col-1 text-center">
+                            -
+                        </div>
+                        <div class="col">
+                            <input id="ug_high" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="row my-1">
+                        <div class="col-5 bg-blue rounded">
+                            <label class="control-label">g-r Range</label>
+                        </div>
+                        <div class="col">
+                            <input id="gr_low" class="form-control" />
+                        </div>
+                        <div class="col-1 text-center">
+                            -
+                        </div>
+                        <div class="col">
+                            <input id="gr_high" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="row my-1">
+                        <div class="col-5 bg-blue rounded">
+                            <label class="control-label">r-i Range</label>
+                        </div>
+                        <div class="col">
+                            <input id="ri_low" class="form-control" />
+                        </div>
+                        <div class="col-1 text-center">
+                            -
+                        </div>
+                        <div class="col">
+                            <input id="ri_high" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="row my-1">
+                        <div class="col-5 bg-blue rounded">
+                            <label class="control-label">i-z Range</label>
+                        </div>
+                        <div class="col">
+                            <input id="iz_low" class="form-control" />
+                        </div>
+                        <div class="col-1 text-center">
+                            -
+                        </div>
+                        <div class="col">
+                            <input id="iz_high" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="row my-1">
+                        <div class="col-5 bg-blue rounded">
+                            <label class="control-label">u-r Range</label>
+                        </div>
+                        <div class="col">
+                            <input id="ur_low" class="form-control" />
+                        </div>
+                        <div class="col-1 text-center">
+                            -
+                        </div>
+                        <div class="col">
+                            <input id="ur_high" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card my-1">
+                <div class="card-header">
+                    <div class="row">
+                        <div class="col-sm align-self-center">
+                            Object
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row my-1">
+                        <div class="col bg-blue rounded">
+                            <label class="control-label">For</label>
+                        </div>
+
+                        <div class="col-7 text-center">
+                        </div>
+                    </div>
+
+                    <div class="row my-1">
+                        <div class="col">
+                            <select class="mt-2" id="allorspectra" multiple="multiple" data-live-search="true" onchange="onallorspectraChanged()">
+                                <option value="all objects" selected="">all objects</option>
+                                <option value="only objects with spectra">only objects with spectra</option>
+                            </select>
+                        </div>
+
+                        <div class="col-7 text-center">
+
+                        </div>
+                    </div>
+
+                    <div id="redshifts" class="row my-1">
+                        <div class="col bg-blue rounded">
+                            <label class="control-label">With redshifts</label>
+                        </div>
+                        <div class="col-7">
+                            <div class="row">
+                                <div class="col text-center">
+                                    between
+                                </div>
+                                <div class="col text-center">
+                                    <input id="redshiftmin" class="form-control" />
+                                </div>
+                                <div class="col text-center">
+                                    and
+                                </div>
+                                <div class="col text-center">
+                                    <input id="redshiftmax" class="form-control" />
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="row my-1">
+                        <div class="col bg-blue rounded">
+                            <label class="control-label">Num. of Objects</label>
+                        </div>
+                        <div class="col-7">
+
+                            <input type="radio" id="countonly" name="NumObjs" value="count"> Count only
+                            <input type="radio" id="10" name="NumObjs" value="10">10
+                            <input type="radio" id="100" name="NumObjs" value="100">100
+                            <input type="radio" id="1000" name="NumObjs" value="1000">1000
+                            <input type="radio" id="all" name="NumObjs" value="all">All
+                        </div>
+                    </div>
+
+                    <div class="row my-1">
+                        <div class="col bg-blue rounded">
+                            <label class="control-label">Image Data</label>
+                        </div>
+                        <div class="col-7">
+
+                            <input id=Objids name=Objids type=checkbox class="box">
+                            Object ID
+
+                            <input id=radec name=radec type=checkbox class="box">
+                            RA and Dec
+
+                            <input id=Magnitudes name=Magnitudes type=checkbox class="box">
+                            Magnitudes
+                        </div>
+                    </div>
+
+                    <div id="spectralData" class="row my-1">
+
+                        <div class="col bg-blue rounded">
+                            <label class="control-label">Spectral Data</label>
+                        </div>
+                        <div class="col-7">
+                            <input id=redshift name=redshift type=checkbox class="box">
+                            redshift
+
+                            <input id=specobjid name=specobjid type=checkbox class="box">
+                            Spectrum ID
+
+                            <input id=platefiber name=platefiber type=checkbox class="box">
+                            Plate/mjd/fiber
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="row">
+                        <div class="col align-self-center">
+                            SQL Query
+                        </div>
+
+                        <div class="col-10 text-right">
+                            <input id="GenerateQuery" type="button" value="Generate Query" class="btn btn-success" onclick="buildSql()" />
+                            <input id="EditQuery" type="button" value="Edit Query" class="btn btn-success" onclick="makeQueryEditable()" />
+                            <input id="syntax" type="submit" value="Syntax" class="btn btn-info" formaction=@Url.Action("checkezsearchQuery") formmethod="post" />
+                            <input type="button" value="Clear" class="btn btn-warning" onclick="clearEditor()" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="form-group">
+                <div id="editor" name="editor" class="editor" style="height:400px"></div>
+                <textarea name="cmd" id="cmd" style="display:none;" readonly></textarea>
+            </div>
+
+            <div class="row my-1">
+                <div class="col-4">
+                    <div class="text-center bg-blue rounded">
+                        <label asp-for="format" class="control-label">Output Format</label>
+                    </div>
+                </div>
+                <div class="col radio-button-group">
+                    <label class="radio-label" for="HTML"> @Html.RadioButtonFor(m => m.format, "HTML")<span>HTML</span></label>
+                    <label class="radio-label" for="CSV"> @Html.RadioButtonFor(m => m.format, "CSV")<span>CSV</span></label>
+                </div>
+                <span asp-validation-for="format" class="text-danger"></span>
+            </div>
+
+            <div class="row my-1">
+                <div class="col text-center">
+                    <input type="submit" value="Submit to SkyServer" class="btn btn-success" />
+                    <a id="anchorSubmitImageList" href="" target="_imagList">
+                        <button type="button" class="btn btn-success">Submit to Image List</button>
+                    </a>
+                    <input type="button" value="Reset" class="btn btn-danger" onclick="resetControls()" />
+
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="row my-1">
+        <div class="col" id="queryResults" name="queryResults">
+            <div id="cmd_div">
+                <div class="sample-query-text d-none">
+                    @Html.Raw(@Model.cmd)
+                </div>
+            </div>
+            <div class="query-results">
+                @Html.Raw(@Model.queryResults)
+            </div>
+        </div>
+    </div>
+</div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/skyserver.css" />
+}

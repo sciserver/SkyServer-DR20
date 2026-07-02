@@ -1,0 +1,80 @@
+﻿@model SkyserverCore.Models.OtherObservationsModel
+
+@{ Layout = "/Views/Shared/_VisualToolsLayout.cshtml";
+    ViewData["Title"] = "Other photometric observations (detections)"; }
+@section Styles {
+    <link rel="stylesheet" type="text/css" href="~/css/skyserver.css" />
+}
+<h1>@ViewData["Title"]</h1>
+
+<p>
+    Due to overlaps in imaging stripes, the SDSS sometimes observes the same
+    object more than once. In such cases, we select one observation as PRIMARY (mode=1). Each
+    astronomical object is assigned a thingID, and each time that "thing" is observed (detected
+    in SDSS imaging), it assigned a separate objID.
+</p>
+
+<p>
+    Information about each astronomical "thing" is stored in the
+    @Html.ActionLink("thingIndex", "browser", "MoreTools", new { table = "thingIndex" })
+    table; thingIndex is a thin coupling table designed only to connect repeat observations.
+    Information about each individual observation (detection) is in the
+    @Html.ActionLink("photoObjAll", "browser", "MoreTools", new { table = "photoObjAll" })
+    table. (Note that
+    @Html.ActionLink("photoObj", "browser", "MoreTools", new { table = "photoObj" })
+    contains only the primary [mode=1] and secondary [mode=2] observations of each "thing.")
+    The @Html.ActionLink("detectionIndex", "browser", "MoreTools", new { table = "detectionIndex" })
+    table connects each objID to the thingID it corresponds with.
+</p>
+
+<h2>This detected object and its associated "Thing" (Primary observation)</h2>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>IAU name</th>
+            <th>objid</th>
+            <th>thingid</th>
+            <th>mode description</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var thiObject in Model.OtherObservationsTable["matches1"])
+        {
+            <tr>
+                <td>@thiObject.IAUname</td>
+                <td>@thiObject.objid</td>
+                <td>@thiObject.thingid</td>
+                <td>@thiObject.modedescription</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+<br />
+<h2>Other Observations of this "Thing"</h2>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>objid</th>
+            <th>thingid</th>
+            <th>mode</th>
+            <th>mode description</th>
+        </tr>
+        </thead>
+    <tbody>
+        @foreach (var thiObject in Model.OtherObservationsTable["matches2"])
+        {
+            <tr>
+                <td>@thiObject.objid</td>
+                <td>@thiObject.thingid</td>
+                <td>@thiObject.mode</td>
+                <td>@thiObject.modedescription</td>
+            </tr>
+        }
+    </tbody>        
+</table>
+
+        @section Scripts {
+
+            @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+        }

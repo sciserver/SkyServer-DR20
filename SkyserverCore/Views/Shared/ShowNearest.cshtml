@@ -1,0 +1,87 @@
+﻿<div class="shownearest" id="shownearest">
+    <div class="selectedobj" data-toggle="collapse" href="#selected" aria-expanded="false" aria-controls="selected">
+        <div class="row">
+            <div class="col">
+                <b>
+                    Selected Object<br />
+                    SDSS ID: <br />
+                    <span id="objIdLabel"></span>
+                </b>
+            </div>
+            <div class="col-auto plus-minus"></div>
+        </div>
+    </div>
+    <div id="selected" class="collapse show">
+        <table class="table table-bordered table-sm" id="neartable">
+            <tbody>
+                <tr onmouseover="Tip('Right ascension (ra) is like longitude in the sky')" onmouseout="UnTip()"><td width="20" align="left">ra</td><td align="right" id="raNear">179.71819</td></tr>
+                <tr onmouseover="Tip('Declination (dec) is like latitude in the sky')" onmouseout="UnTip()"><td width="20" align="left">dec</td><td align="right" id="decNear">-0.45674</td></tr>
+                <tr onmouseover="Tip('STAR or GALAXY (but some bright stars are misclassified as galaxies)')" onmouseout="UnTip()"><td width="20" align="left">type</td><td align="right" id="typeNear">STAR</td></tr>
+                <tr onmouseover="Tip('Magnitude (brightness) in the ultraviolet (u) wavelength')" onmouseout="UnTip()"><td width="20" align="left">u</td><td align="right" id="uNear">15.51</td></tr>
+                <tr onmouseover="Tip('Magnitude (brightness) in the green (g) wavelength')" onmouseout="UnTip()"><td width="20" align="left">g</td><td align="right" id="gNear">13.51</td></tr>
+                <tr onmouseover="Tip('Magnitude (brightness) in the red (r) wavelength')" onmouseout="UnTip()"><td width="20" align="left">r</td><td align="right" id="rNear">12.88</td></tr>
+                <tr onmouseover="Tip('Magnitude (brightness) in the shorter infrared (i) wavelength')" onmouseout="UnTip()"><td width="20" align="left">i</td><td align="right" id="iNear">12.69</td></tr>
+                <tr onmouseover="Tip('Magnitude (brightness) in the farther infrared (z) wavelength')" onmouseout="UnTip()"><td width="20" align="left">z</td><td align="right" id="zNear">13.76</td></tr>
+            </tbody>
+        </table>
+        <img class="py-1" id="near" src="" width="128" height="128" onmouseover="Tip('Close-up image of selected object')" onmouseout="UnTip()" />
+        <br>
+        <a id="quicklooklink" href="#" target="_blank" onmouseover="Tip('See this object\'s basic data in the Quick Look tool')" onmouseout="UnTip()">Quick Look</a>
+        <br>
+        <a id="explorelink" href="#" target="_blank" onmouseover="Tip('See this object\’s complete data in the Object Explorer')" onmouseout="UnTip()">Explore</a>
+        <br>
+        <a href="javascript:reCenter();" onmouseover="Tip('Redraw the image with this object in the center')" onmouseout="UnTip()">Recenter</a>
+        <br>
+        <a id="saveBookLink" href="javascript:saveBook();" onmouseover="Tip('Save this object to your online notebook')" onmouseout="UnTip()">Add to notes</a> &nbsp;/&nbsp;
+        <a id="showBookLink" href='@ViewData["notebookUrl"]' target="_blank" onmouseover="Tip('Show your online notebook')" onmouseout="UnTip()">Show notes</a>
+        <div class="alert alert-success" id="add-object-to-notes">
+            <strong>Object was added</strong>
+        </div>
+        <br>
+        <div id="printobj">
+            <a href="javascript:void(0);" onclick="return popup();">Print Image...</a>
+            <a class="float-right" href="javascript:void(0);" onclick="return popup();"><i onmouseover="Tip('Print inverted image...')" onmouseout="UnTip()" class="fas fa-print"></i></a>
+        </div>
+
+        <button type="button" style="padding:0; border:0;" data-toggle="modal" data-target="#imgModal">
+            <img class="py-1" id="spec" src="" width="128" height="128" onmouseover="Tip('Spectrum of selected object')" onmouseout="UnTip()" />
+        </button>
+        <br>
+        <a id="specdashLink" href="#" target="_blank" onmouseover="Tip('Analyze this object\’s spectrum with the SpecDash tool')" onmouseout="UnTip()">Analyze Spectrum</a>
+
+
+        <div id="imgModal" class="modal" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-body">
+                        <img id="specModal" style="width:100%;" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script type="text/javascript" defer>
+        function closeModal() {
+            $('#imgModal').hide();
+        }
+        function saveBook() {
+            $.ajax({
+                url: SAVETONOTEBOOKLINK,
+                success: function success(response, status, xhr) {
+                    $("#add-object-to-notes").fadeTo(2500, 500).slideUp(500, function () {
+                        $("#add-object-to-notes").slideUp(500);
+                    });
+                },
+                error: function error(XMLHttpRequest, textStatus, errorThrown) {
+                    alert("Unable to add object to notes.");
+                }
+            });
+        }
+
+        window.addEventListener('load', (event) => {
+          $("#add-object-to-notes").hide();
+        });
+
+
+    </script>
+</div>

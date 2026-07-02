@@ -1,0 +1,261 @@
+﻿@model SkyserverCore.Models.GalaxyZooModel
+
+@{ Layout = "/Views/Shared/_VisualToolsLayout.cshtml";
+    ViewData["Title"] = "Galaxy Zoo"; }
+@section Styles {
+    <link rel="stylesheet" type="text/css" href="~/css/skyserver.css" />
+}
+
+@{ void RenderNoDataFound() { <p class="badge badge-danger">No data found for this object </p> } }
+
+<h1>@ViewData["Title"]</h1>
+<div class="row">
+    <div class="col-auto">
+        <p>
+            SDSS photometric data also includes morphological classifications of galaxies from the Galaxy Zoo project. More than 200,000
+            online volunteer citizen scientists.
+            <a href="http://zoo1.galaxyzoo.org" class="content">
+                Galaxy Zoo 1 <i class="bi bi-box-arrow-up-right"></i>
+            </a> data consists of simple morphological type classification
+            (spiral vs. elliptical) for 893,212 galaxies. Galaxy Zoo 1 data are described in
+            <a href="http://adsabs.harvard.edu/abs/2011MNRAS.410..166L" class="content">
+                Lintott et al. 2011 <i class="bi bi-box-arrow-up-right"></i>
+            </a>, and details of the project are available
+            in <a href="http://adsabs.harvard.edu/abs/2008MNRAS.389.1179L" class="content">
+                Linott et al. 2008 <i class="bi bi-box-arrow-up-right"></i>
+            </a>.
+        </p>
+        <p>
+            New in SDSS Data Release 10 are more detailed classifications of internal structure of the brightest 25% of the Main Galaxy
+            Sample from <a href="http://zoo2.galaxyzoo.org" class="content">Galaxy Zoo 2 <i class="bi bi-box-arrow-up-right"></i></a>.
+            Full details of the processes used to combine the votes (from a median of ~40 people per galaxy) and construct debiased classification
+            likelihoods are described in Willett et al. (in press at <i>MNRAS</i>).
+        </p>
+        <p>
+            If this object has matches in any of the Galaxy Zoo tables, the most commonly accessed columns in those tables are
+            displayed below. For full data, click on the table names. To return to this page, click "Galaxy Zoo" in the left-hand column.
+        </p>
+    </div>
+    <div class="col-lg-6 col-md-12">
+        <h2>Galaxy Zoo 1</h2>
+        <h3>
+            <a href="@Model.zooSpec">zooSpec</a>
+        </h3>
+        @if (Model.GalaxyZooTables["zooSpec1"]?.Length > 0)
+        {
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th> objid </th>
+                        <th> Votes </th>
+                        <th> Elliptical probability (debiased) </th>
+                        <th> Spiral probability (debiased) </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var thiObject in Model.GalaxyZooTables["zooSpec1"])
+                    {
+                        <tr>
+                            <td>@thiObject.objid</td>
+                            <td>@thiObject.Votes</td>
+                            <td>@thiObject.Ellipticalproababilitydebiased</td>
+                            <td>@thiObject.Spiralprobabilitydebiased</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>}
+        else
+        {
+            RenderNoDataFound();
+        }
+
+
+        @if (Model.GalaxyZooTables["zooSpec2"]?.Length > 0)
+        {
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th> Clockwise spiral probability </th>
+                        <th> Anticlockwise spiral probability </th>
+                        <th> Edge-on spiral probablity </th>
+                        <th> Merger system probability </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var thiObject in Model.GalaxyZooTables["zooSpec2"])
+                    {
+                        <tr>
+                            <td>@thiObject.Clockwisespiralprobability</td>
+                            <td>@thiObject.Anticlockwisespiralprobability</td>
+                            <td>@thiObject.Edgeonspiralprobablity</td>
+                            <td>@thiObject.Mergersystemprobability</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            RenderNoDataFound();
+        }
+
+        <h3>
+            <a href="@Model.zooNoSpec">zooNoSpec</a>
+        </h3>
+
+        @{ RenderNoDataFound(); }
+
+        <h3>
+            <a href="@Model.zooConfidence">zooConfidence</a>
+        </h3>
+
+        @if (Model.GalaxyZooTables["zooConfidence2"]?.Length > 0)
+        {
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th> objid </th>
+                        <th> f_unclass_clean </th>
+                        <th> f_misclass_clean </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var thiObject in Model.GalaxyZooTables["zooConfidence2"])
+                    {
+                        <tr>
+                            <td>@thiObject.objid</td>
+                            <td>@thiObject.f_unclass_clean</td>
+                            <td>@thiObject.f_misclass_clean</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            RenderNoDataFound();
+        }
+
+        <h3>
+            <a href="@Model.zooMirrorBias">zooMirrorBias</a>
+        </h3>
+        @if (Model.GalaxyZooTables["zooMirrorBias2"]?.Length > 0)
+        {
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th> objid </th>
+                        <th> nvote_mr1 </th>
+                        <th> nvote_mr2 </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var thiObject in Model.GalaxyZooTables["zooMirrorBias2"])
+                    {
+                        <tr>
+                            <td>@thiObject.objid</td>
+                            <td>@thiObject.nvote_mr1</td>
+                            <td>@thiObject.nvote_mr2</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            RenderNoDataFound();
+        }
+
+        <h3>
+            <a href="@Model.zooMonochromeBias">zooMonochromeBias</a>
+        </h3>
+
+        @if (Model.GalaxyZooTables["zooMonochromeBias2"]?.Length > 0)
+        {
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th> objid </th>
+                        <th> nvote_mon </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var thiObject in Model.GalaxyZooTables["zooMonochromeBias2"])
+                    {
+                        <tr>
+                            <td>@thiObject.objid</td>
+                            <td>@thiObject.nvote_mon</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            RenderNoDataFound();
+        }
+    </div>
+    <div class="col-lg-6 col-md-12">
+        <h2>Galaxy Zoo 2</h2>
+
+        <h3>
+            <a href="@Model.zoo2MainSpecz">zoo2MainSpecz</a>
+        </h3>
+        @if (Model.GalaxyZooTables["zoo2MainSpecz2"]?.Length > 0)
+        {
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th> dr8objid </th>
+                        <th> total_classifications </th>
+                        <th> total_votes </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var thiObject in Model.GalaxyZooTables["zoo2MainSpecz2"])
+                    {
+                        <tr>
+                            <td>@thiObject.dr8objid</td>
+                            <td>@thiObject.total_classifications</td>
+                            <td>@thiObject.total_votes</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            RenderNoDataFound();
+        }
+
+        <h3>
+            <a href="@Model.zoo2MainPhotoz">zoo2MainPhotoz</a>
+        </h3>
+
+        @{ RenderNoDataFound(); }
+
+        <h3>
+            <a href="@Model.zoo2Stripe82Normal">zoo2Stripe82Normal</a>
+        </h3>
+
+        @{ RenderNoDataFound(); }
+
+        <h3>
+            <a href="@Model.zoo2Stripe82Coadd1">zoo2Stripe82Coadd1</a>
+        </h3>
+
+        @{ RenderNoDataFound(); }
+
+        <h3>
+            <a href="@Model.zoo2Stripe82Coadd2">zoo2Stripe82Coadd2</a>
+        </h3>
+
+        @{ RenderNoDataFound(); }
+
+    </div>
+</div>
+
+@section Scripts {
+
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

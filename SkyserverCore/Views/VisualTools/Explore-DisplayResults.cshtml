@@ -1,0 +1,36 @@
+﻿@model SkyserverCore.Models.DisplayResultsModel
+
+@{ Layout = "/Views/Shared/_VisualToolsLayout.cshtml";
+    ViewData["Title"] = "Object Explorer";
+}
+@section Styles {
+    <link rel="stylesheet" type="text/css" href="~/css/skyserver.css" />
+}
+<h1>
+    <a href="@Model.logoHref">@Model.name</a>
+</h1>
+<div class="row justify-content-start">
+    <div class="col-auto">
+        @if(Model.Table == null)
+        {
+        <p class="nodatafound">No data found for this object</p>
+        }
+        else
+        { 
+        <table class="table table-bordered">
+            <tbody>
+                @foreach (var keyPair in Model.Table)
+                {
+                <tr>
+                    <th><span>@keyPair.Key</span></th>
+                    <td style="max-width: @Model.max_width" >@keyPair.Value</td>
+                </tr>}
+            </tbody>
+        </table>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

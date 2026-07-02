@@ -1,0 +1,309 @@
+@model SkyserverCore.Models.ObjectCrossIDModel
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script src="~/js/objectCrossId.js"></script>
+}
+@{
+    Layout = "/Views/Shared/_CrossMatchToolsLayout.cshtml";
+    ViewData["Title"] = "Object CrossID";
+}
+@section Styles {
+    <link rel="stylesheet" type="text/css" href="~/css/skyserver.css" />
+}
+<h1>@ViewData["Title"]</h1>
+<hr />
+<div>
+    <div class="card form-card">
+        <div class="card-body bg-purple">
+
+            <form asp-action="ObjectCrossID" enctype="multipart/form-data" id="crossid" name="crossid">
+                <input type="hidden" name="searchtool" id="searchtool" value="CrossID" />
+                <input type="hidden" name="TaskName" id="TaskName" value="Skyserver.CrossId" />
+                <input type="hidden" name="ReturnHtml" id="ReturnHtml" value="true" />
+
+                <div class="card my-1">
+                    <div class="card-header">
+                        <a class="qtitle" href="#" onmouseover="return escape('What type of objects do you want to search for - mages or spectra?');">Search type</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col">
+                                <div class="form-group">
+                                    <label>
+                                        <input id="searchType1" name="searchType" value="photo" type=radio onclick="changeSearchType('images');disableFields(false,true,true);" CHECKED>
+                                        Images<br>(PhotoObj)
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="form-group">
+                                    <label>
+                                        <input id="searchType2" name="searchType" value="spectro" type="radio" onclick="changeSearchType('spectra');disableFields(true,false,true);">Spectra <br> (SpecObj)
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="form-group">
+                                    <label>
+                                        <input id="searchType3" name="searchType" value="apogee" type="radio" onclick="changeSearchType('infrared');disableFields(true,true,false);"> Infrared Spectra <br> (apogeeStar)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <hr />
+                        <div class="row">
+                            <div class="col">
+                                <label>
+                                    <a class="qtitle" href="#" onmouseover="return escape('Do you want to get the nearest object or all nearby objects, and primary observations only or all?');">Search scope </a>
+                                </label>
+                                <br />
+                                <div class="form-group images-group">
+                                    <label><input id="photoScope1" name="photoScope" value="nearPrim" type=radio CHECKED />Nearest Primary Object</label><br>
+                                    <label><input id="photoScope2" name="photoScope" value="nearObj" type=radio />Nearest Object</label><br>
+                                    <label><input id="photoScope4" name="photoScope" value="allObj" type=radio />All Nearby Objects</label><br>
+                                    <label><input id="photoScope3" name="photoScope" value="allPrim" type=radio />All Nearby Primary Objects</label><br>
+                                </div>
+                                <div class="form-group spectra-group">
+                                    <label><input id="spectroScope1" name="spectroScope" value="nearPrim" type=radio CHECKED>Nearest Primary Spectrum</label><br>
+                                    <label><input id="spectroScope2" name="spectroScope" value="nearObj" type=radio>Nearest Spectrum</label><br>
+                                    <label><input id="spectroScope4" name="spectroScope" value="allObj" type=radio>All Nearby Spectra</label><br>
+                                    <label><input id="spectroScope3" name="spectroScope" value="allPrim" type=radio>All Nearby Primary Spectra</label><br>
+                                </div>
+                                <div class="form-group infrared-group">
+                                    <label><input id="apogeeScope1" name="apogeeScope" value="nearPrim" type=radio CHECKED>Nearest</label>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <label>
+                                    <a class="qtitle" href="#" onmouseover="return escape('Are you uploading positions or SDSS IDs?');">Upload type </a>
+                                </label>
+                                <br />
+                                <div class="form-group images-group">
+                                    <label><input id="photoUpType1" name="photoUpType" value="ra-dec" type=radio onclick="doRaDecSample(15.5,0.5,14.5,0.6,13.9,0.8,197.614,18.438);" CHECKED />RA, dec</label><br>
+                                    <label><input id="photoUpType2" name="photoUpType" value="run-rerun" type=radio onclick="doSdssIdSample();" />run-rerun-camcol-field-obj</label>
+                                </div>
+                                <div class="form-group spectra-group">
+                                    <label><input id="spectroUpType1" name="spectroUpType" value="ra-dec" type=radio onclick="doRaDecSample(15.5,0.5,14.5,0.6,13.9,0.8,197.614,18.438);" CHECKED>RA, dec</label> <br>
+                                    <label><input id="spectroUpType2" name="spectroUpType" value="plate-mjd-fiber" type=radio onclick="doPmfSample();">plate-MJD-fiberID</label>
+                                </div>
+                                <div class="form-group infrared-group">
+                                    <label><input id="apogeeUpType1" name="apogeeUpType" value="ra-dec" type=radio onclick="doRaDecSample(15.5,0.5,14.5,0.6,13.9,0.8,197.614,18.438);" CHECKED>Equatorial (RA/dec)</label>
+                                    <label><input id="apogeeUpType2" name="apogeeUpType" value="l-b" type=radio onclick="doLBSample();">Galactic (L/B)</label>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <label>
+                                    <a class="qtitle" href="#" onmouseover="return escape('Do you want to find spectra matching images, and vice-versa?');">JOIN with</a>
+                                </label>
+                                <br />
+                                <div class="form-group images-group">
+                                    <label><input id="joinSpec" name="joinSpec" type="checkbox" onclick="photoQuery()" />Spectra</label>
+                                </div>
+                                <div class="form-group spectra-group">
+                                    <label><input id="joinPhoto" name="joinPhoto" type="checkbox" onclick="specQuery()">Images<br></label>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+
+
+
+                <div class="card my-1">
+                    <div class="card-header">
+                        Catalog Upload
+                    </div>
+
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="">
+                                    <label class="control-label">Cut and paste your upload list here:</label>
+                                    <br />
+                                    <TEXTAREA name='paste' id='paste' style="overflow-x: scroll" cols='40' rows='4'>  name  ra       dec
+  A1   15.5    0.5
+  A2   14.5    0.6
+  A3   13.9    0.8
+  A4   197.614    18.438
+</TEXTAREA>
+                                </div>
+
+                            </div>
+                            <div class="col">
+                                <div class="">
+                                    <label class="control-label">Or upload it as text file:</label>
+                                    <br />
+                                    <input type="file" name="upload" asp-for="upload">
+                                </div>
+                            </div>
+                        </div>
+                        <hr />
+                        <div class="row">
+                            <div class="col-7">
+                                <label class="control-label">Search radius [arcmin] Max 3.0 arcmin</label>
+                            </div>
+                            <div class="col-5">
+                                <input id=radius name=radius VALUE="0.5" SIZE="3">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-7">
+                                <label class="control-label">Number of preceding non-data columns</label>
+                            </div>
+                            <div class="col-5">
+                                <input id=firstcol name=firstcol VALUE="1" SIZE="1">
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="card my-1">
+                    <div class="card-header">
+                        Crossmatch SQL Query
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-12">
+                                <label class="control-label">Type your SQL query here (see below for help):</label>
+                                <br />
+                                <TEXTAREA cols='85' name='uquery' style="overflow-x: scroll" rows='6'>
+SELECT 
+p.objID, p.ra, p.dec, p.run, p.rerun, p.camcol, p.field,
+dbo.fPhotoTypeN(p.type) as type,
+p.modelMag_u, p.modelMag_g, p.modelMag_r, p.modelMag_i, p.modelMag_z 
+FROM #upload u
+JOIN #x x ON x.up_id = u.up_id
+JOIN PhotoTag p ON p.objID = x.objID 
+ORDER BY x.up_id
+</TEXTAREA>
+
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-3">
+                            <label asp-for="format" class="control-label">Output Format</label>
+                    </div>
+                    <div class="col radio-button-group">
+                        <label class="radio-label" for="HTML"> @Html.RadioButtonFor(m => m.format, "HTML")<span>HTML</span></label>
+                        <label class="radio-label" for="CSV"> @Html.RadioButtonFor(m => m.format, "CSV")<span>CSV</span></label>
+                        <label class="radio-label" for="XML"> @Html.RadioButtonFor(m => m.format, "XML")<span>XML</span></label>
+                        <label class="radio-label" for="JSON"> @Html.RadioButtonFor(m => m.format, "JSON")<span>JSON</span></label>
+                        <label class="radio-label" for="VOTable"> @Html.RadioButtonFor(m => m.format, "VOTable")<span>VOTable</span></label>
+                        <label class="radio-label" for="FITS"> @Html.RadioButtonFor(m => m.format, "FITS")<span>FITS</span></label>
+                        <label class="radio-label" for="MyDB"> @Html.RadioButtonFor(m => m.format, "MyDB")<span>MyDB</span></label>
+                    </div>
+                    <span asp-validation-for="format" class="text-danger"></span>
+                </div>
+                <div class="row">
+                    <div class="col-3">
+                        <label asp-for="TableName" class="control-label"> Table Name</label>
+                    </div>
+                    <div class="col">
+                        <input type="text" asp-for="TableName" name="TableName" class="form-control" id="TableName" value="" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <input type="submit" formtarget="_crossid" value="Submit" class="btn btn-success" />
+                    <input type="reset" value="Reset" class="btn btn-danger" />
+                </div>
+            </form>
+
+            <br />
+
+            
+            <h3> CrossID Help</h3>
+            <p>
+                This page is for dynamic cross identifications of SDSS objects with a
+                user defined list of object positions, 5-part SDSS object ID (consisting of
+                <i>run</i>,<i>rerun</i>,<i>camcol</i>,<i>field</i>,<i>obj</i>) for photometric objects,
+                or 3-part SDSS spectroscopic object ID (consisting of <i>plate</i>, <i>MJD</i> and <i>fiber</i>.
+                You can even join a photometric object list with matching spectra (SpecObj) if you want
+                spectroscopic information, or join a spectroscopic object list with matching photometric objects.
+                Just check the appropriate "JOIN with" box to return the matching objects.   You will see the default
+                query in the query window changing accordingly.
+            </p>
+            <p>
+                For this browser-based synchronous cross-ID service, the upload file is limited to <u>1000 rows</u> and
+                the output is limited to 500,000 rows</u> to ensure that the results are returned in a timely
+                manner. For larger uploads, please use the asynchronous CasJobs service (see the Help page for Advanced
+                Queries under Nearest Neighbor Searches (Cross-ID)).
+            </p>
+
+            <h4>Upload list format:</h4>
+            <p>
+                You have the following choices:
+                <ol>
+                    <li>
+                        <b>List of (ra,dec) pairs or list of objIDs (run,rerun,camcol,field,obj)</b><br>
+                        Always <i>ra</i> comes first, followed by <i>dec</i>. Both ra and dec must be in
+                        degrees. The separator can be any white space or a comma.
+                        The objIDs must be the 5-part SDSS identifiers, i.e. <i>run</i>, <i>rerun</i>,
+                        <i>camcol</i>, <i>field</i> and <i>obj</i> numbers, <u>not</u> the long 64-bit objIDs.
+                    <li>
+                        <b>List of preceding non-data fields followed by (ra,dec) or (run,rerun,camcol,field,obj) data fields</b><br>
+                        The fields must always be in this order. The preceding columns can be any fields that
+                        you want repeated in the output.  The number of preceding columns must be specified in
+                        the second parameter above.  The default example shows one preceding column ("name").
+                        Both ra and dec must be in degrees. The separator can be any white space or a comma.
+                    <li>
+                        <b>Same as above, with a single header line</b><br>
+                        The formats (1) and (2) can also contain a single header line,
+                        containing the column names. The header must use the same separator as the data.
+                        The names <i>ra</i> and <i>dec</i> or <i>run</i>,<i>rerun</i>,<i>camcol</i>,<i>field</i> and
+                        <i>obj</i> are mandatory.
+                    <li>
+                        <b> Lists in the IRSA <i>Gator</i> format</b><br>
+                        For details see the IRSA website.
+                </ol>
+            </p>
+            <p>
+                You need to either cut/paste the list into the textbox, or upload a text file. Various
+                extensions (.txt, .dat, .csv, .tbl) are allowed, as long as the MIME type does not get confused.
+                Binary files are not accepted.
+                <br />
+                If both the paste buffer and file upload are specified, the file upload takes precedence.
+            </p>
+
+            <h4>Setting up query in the query window:</h4>
+            <p>
+                Add or remove fields that you want returned from the SELECT list, and add more constraints to the WHERE
+                clause if you desire (preceded with a boolean operator).  If your query does not include a p.objID field in
+                the SELECT for a photometric object list, it will be added for you, because the matching with the upload
+                list is done based on objID.  You may also replace PhotoTag with Galaxy, Star, 
+                or any other photo view or table.
+                if you want to restrict the kind of object that is matched.  Remember that PhotoTag
+                will be the fastest usually because it is a thin table (more rows fit in the cache), so unless you need the
+                fields from larger tables, use PhotoTag (with a mode or type constraint if necessary).  Make sure the photo
+                table/view is aliased as 'p'. Similarly you can replace SpecObjAll with SpecObj as applicable.
+                <br />
+                <u>
+                    Do not modify the #x and #upload parts of the FROM clause otherwise your upload will
+                    not work
+                </u>.
+            </p>
+            <p>
+                If you have a header row with the column names, the #upload temp table created for you on the server will
+                have the corresponding column names with a "up_" prefix, e.g., <i>up_name</i>, <i>up_ra</i>, etc.   You can
+                then refer to these columns as "u.<column-name>" in your modified query.
+            </p>
+
+            <h5>Getting FITS files from the SAS</h5>
+            <p>
+                If <i>run</i>, <i>rerun</i>, <i>camcol</i> and <i>field</i> columns are included in the imaging columns list, a button will be included on the
+                query results page to upload the list of fields to the SAS for FITS file retrieval.  If spectra are included and
+                the SELECT list includes the columns <i>plate</i>, <i>mjd</i> and <i>fiber</i>, a button will also be included on the results page to upload
+                the spectra list to the SAS to retrieve FITS spectra. The default queries include these columns for your convenience.
+            </p>
+
+        </div>
+    </div>
+</div>

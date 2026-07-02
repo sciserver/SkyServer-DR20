@@ -1,0 +1,313 @@
+﻿@model SkyserverCore.Models.QuickObjModel
+
+@{ Layout = "/Views/Shared/_VisualToolsLayout.cshtml";
+    ViewData["Title"] = "Quick Look"; }
+
+@section Styles {
+    <link rel="stylesheet" type="text/css" href="~/css/skyserver.css" />
+}
+<div class="row page-contentb" id="quickobj">
+
+    <div id="metadata" class="col">
+
+        <div class="row">
+            <div class="col">
+                <h1>@ViewData["Title"]</h1>
+                <hr />
+            </div>
+        </div>
+
+        <div id="searchcard" class="col-xs-12 col-lg-6 col-xl-4 card card-complement">
+            <div class="card-header collapsed" data-toggle="collapse" href="#searchby" aria-expanded="false"
+                 aria-controls="searchby">
+                <div class="row">
+                    <div id="searchLabel" class="col h3 mb-0">Search by...</div>
+                    <div class="col-auto plus-minus py-2"></div>
+                </div>
+            </div>
+            <div id="searchby" class="card-body collapse bg-light text-dark" data-parent="#searchcard">
+                <form>
+                    <div class="form-group row">
+                        <label for="searchName" class="col-2 col-form-label px-1">Name</label>
+                        <div class="col-8 px-1">
+                            <input type="text" class="form-control" id="searchName" name="searchName" value="ACO 2255" />
+                        </div>
+                        <div class="col-2 px-1">
+                            <input type="submit" class="form-control btn btn-dark" onclick="javascript:QuickLookSearch('name');" value="Find" />
+                        </div>
+                    </div>
+                </form>
+                <form action="javascript:QuickLookSearch('radec')">
+                    <div class="form-group row">
+                        <label for="searchRa" class="col-2 col-form-label px-1">RA/Dec</label>
+                        <div class="col-4 px-1">
+                            <input type="text" class="form-control" id="searchRa" name="searchRa" value="197.614455635" />
+                        </div>
+                        <div class="col-4 px-1">
+                            <input type="text" class="form-control" id="searchDec" name="searchDec" value="18.438168849" />
+                        </div>
+                        <div class="col-2 px-1">
+                            <input type="submit" class="form-control btn btn-dark" onclick="javascript:QuickLookSearch('radec');" value="Go" />
+                        </div>
+                    </div>
+                </form>
+                <form action="javascript:QuickLookSearch('objid')">
+                    <div class="form-group row">
+                        <label for="exploreId" class="col-2 col-form-label px-1">ObjID</label>
+                        <div class="col-8 px-1">
+                            <input type="text" class="form-control" id="exploreId" name="exploreId" value="1237668296598749280" />
+                        </div>
+                        <div class="col-2 px-1">
+                            <input type="submit" class="form-control btn btn-dark" onclick="javascript:QuickLookSearch('objid');" value="Go" />
+                        </div>
+                    </div>
+                </form>
+                <form action="javascript:QuickLookSearch('specid')">
+                    <div class="form-group">
+                        <div class="row">
+                            <label for="searchSpecID" class="col-12 col-form-label px-1">SpecObjID, apstar_id or apogee_id</label>
+                        </div>
+                        <div class="row">
+                            <div class="col-8 offset-2 px-1">
+                                <input type="text" class="form-control" id="searchSpecID" name="searchSpecID" value="2947691243863304192" />
+                            </div>
+                            <div class="col-2 px-1">
+                                <input type="submit" class="form-control btn btn-dark" onclick="javascript:QuickLookSearch('specid');" value="Go" />
+                                <input type="hidden" id="searchSid" name="searchSid">
+                                <input type="hidden" id="searchApid" name="searchApid">
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                <form action="javascript:QuickLookSearch('sdss')">
+                    <div class="form-group row">
+                        <label for="searchSDSS" class="col-12 col-form-label px-1">5-part SDSS</label>
+                        <div class="col-8 offset-2 px-1">
+                            <input type="text" class="form-control" id="searchSDSS" name="searchSDSS" value="5314-301-1-136-96" />
+                            <input type="hidden" id="searchRun" name="searchRun">
+                            <input type="hidden" id="searchRerun" name="searchRerun">
+                            <input type="hidden" id="searchCamcol" name="searchCamcol">
+                            <input type="hidden" id="searchField" name="searchField">
+                            <input type="hidden" id="searchObj" name="searchObj">
+                        </div>
+                        <div class="col-2 px-1">
+                            <input type="submit" class="form-control btn btn-dark" onclick="javascript:QuickLookSearch('sdss');" value="Go" />
+                        </div>
+                    </div>
+                </form>
+                <form action="javascript:QuickLookSearch('plfib')">
+                    <div class="form-group row">
+                        <label for="searchPlate" class="col-12 col-form-label px-1">Plate-MJD-Fiber</label>
+                        <div class="col-3 offset-2 px-1">
+                            <input type="text" class="form-control" id="searchPlate" name="searchPlate" value="2618" />
+                        </div>
+                        <div class="col-3 px-1">
+                            <input type="text" class="form-control" id="searchMjd" name="searchMjd" value="54506" />
+                        </div>
+                        <div class="col-2 px-1">
+                            <input type="text" class="form-control" id="searchFiber" name="searchFiber" value="310" />
+                        </div>
+                        <div class="col-2 px-1">
+                            <input type="submit" class="form-control btn btn-dark" onclick="javascript:QuickLookSearch('plfib');" value="Go" />
+                        </div>
+                    </div>
+                </form>
+                <form action="javascript:QuickLookSearch('mangaid')">
+                    <div class="form-group row">
+                        <label for="searchMangaid" class="col-2 col-form-label px-1">MangaID</label>
+                        <div class="col-8 px-1">
+                            <input type="text" class="form-control" id="searchMangaid" name="searchMangaid" value="27-1021" />
+                        </div>
+                        <div class="col-2 px-1">
+                            <input type="submit" class="form-control btn btn-dark" onclick="javascript:QuickLookSearch('mangaid');" value="Go" />
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.objId))
+        {
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <h1>Summary data for:&nbsp;&nbsp;@Model.name</h1>
+                <a href='javascript:saveBook();'> Add to Notes</a> &nbsp;/&nbsp;
+                <a href='@Model.notebookLink' target="_blank">Show Notes</a>
+                <div class="alert alert-success" id="add-object-to-notes">
+                    <strong>Object was added.</strong>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <h2>Position Data, or <span class="badge badge-primary">How do I find it?</span></h2>
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>
+                                Object ID&nbsp;&nbsp;(objID):
+                            </th>
+                            <th>
+                                Right ascension&nbsp;&nbsp;(ra):
+                            </th>
+                            <th>
+                                Declination&nbsp;&nbsp;(dec):
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>@Model.id</td>
+                            <td>@Model.ra</td>
+                            <td>@Model.dec</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-4 offset-lg-1">
+                <div class="">
+                    <h3>Image Data, or <span class="badge badge-primary">What does it look like?</span></h3>
+                    <p><em>Click image to open in Navigate</em></p>
+                    @{ var naviLink = "javascript:showNavi(" + Model.ra + "," + Model.dec + "," + 0.2 + ");"; }
+                    <a href="@naviLink">
+                        @{ var getJpegLink = Model.WSGetJpegUrl + "?TaskName=Skyserver.Explore.Image&ra=" + @Model.ra + " &dec=" + @Model.dec + "&scale=0.2&width=200&height=200&opt=G"; }
+                        <img src="@getJpegLink" class="img-thumbnail mx-auto d-block" alt="" />
+                    </a>
+                    <p><b>Object Type (type):</b> @Model.otype</p>
+                    <p><b>&nbsp;Magnitudes:</b></p>
+                    <table class="table table-bordered">
+                        <tr>
+                            <th>Ultraviolet (u): </th>
+                            <td>
+                                @Model.u &plusmn; @Model.err_u
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Green (g): </th>
+                            <td>
+                                @Model.g &plusmn; @Model.err_g
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Red (r): </th>
+                            <td>
+                                @Model.r &plusmn; @Model.err_r
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Infrared - 7600 &Aring; (i): </th>
+                            <td>
+                                @Model.i &plusmn; @Model.err_i
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Infrared - 9100 &Aring; (z): </th>
+                            <td>
+                                @Model.z &plusmn; @Model.err_z
+                            </td>
+                        </tr>
+                        @if (Model.badPhotometry)
+                            {
+                        <caption>
+                            <b>Caution:</b> Magnitudes and other data for this object may be unreliable.
+                            See the <b>flags</b> in the <a href="@Model.flagsLink" target="explore">Explore</a> tool summary page for more information.
+                        </caption>
+                            }
+                    </table>
+                </div>
+            </div>
+            <div class="col-lg-4 offset-lg-2">
+                <div class="">
+                    <h3>Spectrum Data, or <span class="badge badge-primary">What does its spectrum look like?</span></h3>
+
+                    @if (!String.IsNullOrEmpty(Model.specObjId))
+                        {
+                    <p><em>Click to open larger version of spectrum</em></p>
+                    <button type="button" data-toggle="modal" data-target="#ModalSpecObjIdImg">
+                        <img alt="" src="~/en/get/SpecById.ashx?id=@Model.specObjId" class="img-thumbnail" />
+                    </button>
+                    <div class="modal fade" id="ModalSpecObjIdImg" tabindex="-1" role="dialog">
+                        <div class="modal-dialog modal-lg" role="document">
+                            <div class="modal-content">
+                                <div class="modal-body">
+                                    <img alt="" src="~/en/get/SpecById.ashx?id=@Model.specObjId" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                        }
+                        else
+                        {
+                    <p>
+                        <b>The SDSS has not measured a spectrum for this object.</b><br />
+                        See its <a href="~/en/explore/obj.aspx?id=@Model.id" target="_blank">Explore</a> entry if you think it should have a spectrum.
+                    </p>
+                        }
+                    @if (!String.IsNullOrEmpty(Model.specObjId))
+                        {
+                    <h3>
+                        <a href="@Model.spectrumLink" target="_blank" class="content">
+                            Interactive spectrum
+                            <i class="bi bi-box-arrow-in-up-right" alt="Open in new window"></i>
+
+                        </a>
+                        <br />
+                        <a href="http://specdash.idies.jhu.edu/?catalog=sdss&specid=@Model.specObjId" target="_blank" class="content">
+                            Analyze spectrum
+                            <i class="bi bi-box-arrow-in-up-right" alt="Open in new window"></i>
+                        </a>
+
+
+                    </h3>
+                    <p><b>Spectral classification (Class):</b> @Model.spectralClass</p>
+                    <b>Redshift Data:</b>
+                    <table class="table table-bordered">
+                        <tr>
+                            <th>Redshift (z):</th>
+                            <td>@Model.redshift</td>
+                        </tr>
+                        <caption>
+                            <a href="@Model.csvLink" class="content" download><span class="badge rounded-pill badge-warning">Get spectrum as CSV</span></a>
+                            <a href="@Model.fitsLink" class="content" download><span class="badge rounded-pill badge-warning">Get spectrum as FITS</span></a>
+                        </caption>
+                    </table>
+                        }
+                </div>
+            </div>
+        </div><!-- end of row div -->
+        }
+        else
+        {
+        @if (String.IsNullOrEmpty(Model.apid) && String.IsNullOrEmpty(Model.specObjId))
+            {
+        <p class="nodatafound">
+            The object corresponding to the specified input does not exist in the database or does not have SDSS imaging.<br>
+            Please try another object.
+        </p>
+            }
+            else
+            {
+        <p class="nodatafound">
+            There is no image corresponding to the specified id in the SDSS imaging data.
+        </p>
+            }
+        }
+    </div> <!-- end of metadata div -->
+
+</div>
+@section Scripts {
+<script>
+    const SAVETONOTEBOOKLINK = '@Model.saveToNotebookLink'
+    $(document).ready(function() {
+      $("#add-object-to-notes").hide();
+    });
+
+</script>
+<script src="~/js/explore.js"></script>
+
+
+}

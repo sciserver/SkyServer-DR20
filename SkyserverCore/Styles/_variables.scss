@@ -1,0 +1,99 @@
+﻿// SDSS COLORS
+// ---------------------------------------------------
+$sdss-purple2: #6600ff; // sdss purple
+$sdss-purple: #6256a3; // sdss purple
+$sdss-light-10: lighten( $sdss-purple, 10% ); // lighter
+$sdss-light-50: lighten( $sdss-purple, 50% ); // lighter
+$sdss-light-90: lighten( $sdss-purple, 90% ); // lighter
+$sdss-dark-10: darken( $sdss-purple, 10% ); // darker
+$sdss-dark-15: darken( $sdss-purple, 15% ); // darker
+$sdss-dark-20: darken( $sdss-purple, 20% ); // darker
+$sdss-dark-50: darken( $sdss-purple, 50% ); // darker
+$sdss-gray: #434F5B; //steel gray
+$color-complement: spin( $sdss-purple, 180 );
+
+// SCISERVER COLORS
+// ---------------------------------------------------
+$sciserver-blue: #003466; // SciServer blue
+$sciserver-light-05: lighten($sciserver-blue, 5%); // lighter
+$sciserver-light-10: lighten($sciserver-blue, 10%); // lighter
+$sciserver-light-20: lighten($sciserver-blue, 20%); // lighter
+$sciserver-light-30: lighten($sciserver-blue, 30%); // lighter
+$sciserver-light-60: lighten($sciserver-blue, 60%); // lighter
+$sciserver-dark-20: darken($sciserver-blue, 20%); // darken
+$sciserver-dark-40: darken($sciserver-blue, 40%); // darken
+$sciserver-dark-60: darken($sciserver-blue, 60%); // darken
+
+$sciserver-pale: lighten($sciserver-blue, 60%); // lighter
+$sciserver-paler: lighten($sciserver-blue, 65%); // lighter
+$sciserver-palest: lighten($sciserver-blue, 70%); // lighter
+$sciserver-dark: darken($sciserver-blue, 10%); // lighter
+$sciserver-darker: darken($sciserver-blue, 15%); // lighter
+$sciserver-darkest: darken($sciserver-blue, 20%); // lighter
+
+// COMPLEMENTARY COLOR
+// ---------------------------------------------------
+$complementary: adjust-hue( $sciserver-blue , 180deg);
+$complementary-05: lighten($complementary, 5%); // lighter
+$complementary-10: lighten($complementary, 10%); // lighter
+$complementary-20: lighten($complementary, 20%); // lighter
+$complementary-40: lighten($complementary, 40%); // lighter
+
+// ADJACENT COLOR 1
+// ---------------------------------------------------
+$adjacent1: adjust-hue( $sciserver-blue , -40deg);
+$adjacent1-05: lighten($adjacent1, 5%); // lighter
+$adjacent1-10: lighten($adjacent1, 10%); // lighter
+$adjacent1-70: lighten($adjacent1, 70%); // lighter
+$adjacent1-80: lighten($adjacent1, 80%); // lighter
+
+// ADJACENT COLOR 2
+// ---------------------------------------------------
+$adjacent2: adjust-hue( $sciserver-blue, 40deg);
+$adjacent2-05: lighten($adjacent2, 5%); // lighter
+$adjacent2-10: lighten($adjacent2, 10%); // lighter
+$adjacent2-70: lighten($adjacent2, 70%); // lighter
+$adjacent2-80: lighten($adjacent2, 80%); // lighter
+
+$adjacent3: adjust-hue( $sciserver-blue, -140deg);
+$adjacent4: adjust-hue( $sciserver-blue, 140deg);
+
+//SEMANTIC COLORS
+$color-search: $complementary-40;
+
+$color-meta: adjust-hue( $sciserver-blue, 40deg);
+$color-imaging: adjust-hue( $sciserver-blue, 80deg);
+$color-crosstop: adjust-hue( $sciserver-blue, 120deg);
+$color-spectro: adjust-hue( $sciserver-blue, 160deg);
+$color-fitparam: adjust-hue( $sciserver-blue, 200deg);
+$color-irspec: adjust-hue( $sciserver-blue, 240deg);
+$color-visits: lighten( $color-irspec, 10% );
+$color-manga: adjust-hue( $sciserver-blue, 280deg);
+$color-mastar: adjust-hue( $sciserver-blue, 320deg);
+
+// SEMI TRANSPARENT COLORS
+//
+$white-10: rgba(255, 255, 255, 0.1);
+$white-50: rgba(255, 255, 255, 0.5);
+$white-80: rgba(255, 255, 255, 0.8);
+
+// transparentize(color, x) --> reduces alpha by 100x%
+$purple-50: transparentize($sdss-purple, 0.5);
+$purple-90: transparentize($sdss-purple, 0.1);
+$purple-20: transparentize($sdss-purple, 0.8);
+$purple-30: transparentize($sdss-purple, 0.7);
+$purple-40: transparentize($sdss-purple, 0.6);
+
+$dropdown-link-hover-bg: $sciserver-blue;
+
+// SIDEBAR DIMENSIONS
+//
+$sidebarw: 220px;   // width of sidebar menu
+$navbarh: 56px;     // height of top navbar
+
+// Z-INDICES
+//
+$z-header: 1010;
+$z-sidebar: 1000;
+$z-footer: 1020;
+$z-search: 1030;

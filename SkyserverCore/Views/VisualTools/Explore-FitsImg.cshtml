@@ -1,0 +1,98 @@
+﻿@{ Layout = "/Views/Shared/_VisualToolsLayout.cshtml";
+    ViewData["Title"] = "FITS Images"; }
+@section Styles {
+    <link rel="stylesheet" type="text/css" href="~/css/skyserver.css" />
+}
+<h1>@ViewData["Title"]</h1>
+<div class="row justify-content-start">
+    <div class="col-lg-6 col-md-12">
+        <p>
+            These links allow you to directly download FITS images
+            (<a href="http://fits.gsfc.nasa.gov/" target="_blank">Flexbile Image Transport System <i class="bi bi-box-arrow-up-right"></i>
+            </a>)
+            of the SDSS field that contains this object.
+        </p>
+        <p>
+            Several different types of FITS files are available from SDSS imaging.
+            <em>Corrected Frames</em> are the final step of processing for each field; these should
+            be the correct files to use for most purposes. Click on the labels below to go to the
+            SDSS data model page for more information about each image type.
+        </p>
+        <p>
+            Click on one of the filter links below (<i>u/g/r/i/z/all</i>) to
+            download a FITS image. The image is compressed as a .bz2 file, which can be uncompressed
+            with programs like
+            <a href="http://www.bzip.org/" target="_blank">bzip2 <i class="bi bi-box-arrow-up-right"></i></a>.
+            Note that in some older browsers, you may need to right-click (or CTRL-click) on the link
+            to download the file.
+        </p>
+    </div>
+    <div class="col-lg-6 col-md-12">
+        <table class="table table-bordered" id="fits">
+            <tbody>
+                <tr>
+                    <th>
+                        <a href="@(ViewData["DasUrl"])/datamodel/files/BOSS_PHOTOOBJ/frames/RERUN/RUN/CAMCOL/frame.html">
+                            Corrected Frames:
+                        </a>
+                    </th>
+                    <td><a href="@(((List<String>)ViewData["hrefsCf"])[0])" download>u</a></td>
+                    <td><a href="@(((List<String>)ViewData["hrefsCf"])[1])" download>g</a></td>
+                    <td><a href="@(((List<String>)ViewData["hrefsCf"])[2])" download>r</a></td>
+                    <td><a href="@(((List<String>)ViewData["hrefsCf"])[3])" download>i</a></td>
+                    <td><a href="@(((List<String>)ViewData["hrefsCf"])[4])" download>z</a></td>
+                </tr>
+                <tr>
+                    <th>
+                        <a href="@(ViewData["DasUrl"])/datamodel/files/PHOTO_REDUX/RERUN/RUN/objcs/CAMCOL/fpBIN.html">
+                            Binned Frames:
+                        </a>
+                    </th>
+                    <td><a href="@(((List<String>)ViewData["hrefsCf"])[5])" download>u</a></td>
+                    <td><a href="@(((List<String>)ViewData["hrefsCf"])[6])" download>g</a></td>
+                    <td><a href="@(((List<String>)ViewData["hrefsCf"])[7])" download>r</a></td>
+                    <td><a href="@(((List<String>)ViewData["hrefsCf"])[8])" download>i</a></td>
+                    <td><a href="@(((List<String>)ViewData["hrefsCf"])[9])" download>z</a></td>
+                </tr>
+                <tr>
+                    <th>
+                        <a href="@(ViewData["DasUrl"])/datamodel/files/PHOTO_REDUX/RERUN/RUN/objcs/CAMCOL/fpM.html">
+                            Mask Frames:
+                        </a>
+                    </th>
+                    <td><a href="@(((List<String>)ViewData["hrefsCf"])[10])" download>u</a></td>
+                    <td><a href="@(((List<String>)ViewData["hrefsCf"])[11])" download>g</a></td>
+                    <td><a href="@(((List<String>)ViewData["hrefsCf"])[12])" download>r</a></td>
+                    <td><a href="@(((List<String>)ViewData["hrefsCf"])[13])" download>i</a></td>
+                    <td><a href="@(((List<String>)ViewData["hrefsCf"])[14])" download>z</a></td>
+                </tr>
+                <tr>
+                    <th>
+                        <a href="@(ViewData["DasUrl"])/datamodel/files/PHOTO_REDUX/RERUN/RUN/objcs/CAMCOL/fpAtlas.html">
+                            Atlas Image Frame:
+                        </a>
+                    </th>
+                    <td colspan="5"><a href="@(((List<String>)ViewData["hrefsCf"])[15])" download>all</a></td>
+                </tr>
+                <tr>
+                    <th>
+                        <a href="@(ViewData["DasUrl"])/datamodel/files/BOSS_PHOTOOBJ/RERUN/RUN/CAMCOL/photoObj.html">
+                            Objects in Field:
+                        </a>
+                    </th>
+                    <td colspan="5"><a href="@(((List<String>)ViewData["hrefsCf"])[16])" download>all</a></td>
+                </tr>
+                <tr>
+                    <td colspan="6"><b>Download More Images: </b>
+                        <a href="@(ViewData["DasUrl"])/fields">@(ViewData["Release"]) Science Archive Server (SAS) Image Download</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

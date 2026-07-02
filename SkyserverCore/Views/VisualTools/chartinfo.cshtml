@@ -1,0 +1,201 @@
+﻿@model SkyserverCore.Models.chartinfoModel
+
+@{
+    Layout = "/Views/Shared/_FindingChartLayout.cshtml";
+    ViewData["Title"] = "Finding Chart";
+}
+
+@section Styles {
+    <link rel="stylesheet" type="text/css" href="~/css/skyserver.css" />
+}
+<div class="row" id="findingchart">
+    <div class="col-xl-2 col-lg-3 col-xs-12">
+        <h1>
+            @ViewData["Title"]
+        </h1>
+        <hr />
+        <div id="printobj" class="m-1">
+            <a href="javascript:void(0);" onclick="return popup();" class="text-decoration-none"><b>Print Image...</b></a>
+            <a class="float-right" href="javascript:void(0);" onclick="return popup();"><i onmouseover="Tip('Print inverted image...')" onmouseout="UnTip()" class="fas fa-print"></i></a>
+        </div>
+        <div id="optCards">
+            <form>
+                <div id="imgCard" class="card card-collapse-lg chart-card bg-purple">
+                    <div class="card-header card-blue" data-toggle="collapse" href="#img" aria-expanded="false" aria-controls="img">
+                        <div class="row">
+                            <div class="col">
+                                Image Options
+                            </div>
+                            <div class="col-auto plus-minus"></div>
+                        </div>
+                    </div>
+                    <div id="img" class="collapse show" data-parent="#imgCard">
+                        <div class="card-body p-1">
+                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                            <div class="row my-1">
+                                <div class="col-5 pr-0">
+                                    <div class="text-center bg-blue rounded">
+                                        <label class="control-label" for="ra" asp-for="ra">RA (deg)</label>
+                                    </div>
+                                </div>
+                                <div class="col pl-1">
+                                    <input type="text" class="form-control" size="3" maxlength="20" align="right" value=""
+                                           name="ra" id="ra" oninput="setRa(); resubmit();">
+                                </div>
+                            </div>
+                            <div class="row my-1">
+                                <div class="col-5 pr-0">
+                                    <div class="text-center bg-blue rounded">
+                                        <label class="control-label" asp-for="dec" for="dec">DEC (deg)</label>
+                                    </div>
+                                </div>
+                                <div class="col pl-1">
+                                    <input type="text" class="form-control" size="3" maxlength="20" align="right" value=""
+                                           name="dec" id="dec" oninput="setDec(); resubmit();">
+                                </div>
+                            </div>
+                            <div class="row my-1">
+                                <div class="col-5 pr-0">
+                                    <div class="text-center bg-blue rounded">
+                                        <label class="control-label" asp-for="scale">Scale ("/px)</label>
+                                    </div>
+                                </div>
+                                <div class="col pl-1">
+                                    <input type="number" class="form-control" size="3" maxlength="20" align="right" value=""
+                                           name="scale" id="scale" min="0.015" max="60" step="0.1" oninput="setScale(0);">
+                                </div>
+                            </div>
+                            <div class="row my-1">
+                                <div class="col-5 pr-0">
+                                    <div class="text-center bg-blue rounded">
+                                        <label class="control-label">Zoom</label>
+                                    </div>
+                                </div>
+                                <div class="col pl-1">
+                                    <div class="buttons">
+                                        <button type="button" class="zoom-in btn btn-light" onclick="return stepZoom(0.9)">
+                                            <span><i class="fa fa-plus"></i></span>
+                                        </button>
+                                        <button type="button" class="zoom-out btn btn-light" onclick="return stepZoom(1.1)">
+                                            <span><i class="fa fa-minus"></i></span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row my-1">
+                                <div class="col-5 pr-0">
+                                    <div class="text-center bg-blue rounded">
+                                        <label class="control-label" asp-for="height" for="height">Height (px)</label>
+                                    </div>
+                                </div>
+                                <div class="col pl-1">
+                                    <input type="number" class="form-control" size="3" maxlength="20" align="right" value=""
+                                           name="height" id="height" min="0" max="2096" step="1" oninput="setHeight(0); resubmit();">
+                                </div>
+                            </div>
+                            <div class="row my-1">
+                                <div class="col-5 pr-0">
+                                    <div class="text-center bg-blue rounded">
+                                        <label class="control-label" asp-for="width" for="width">Width (px)</label>
+                                    </div>
+                                </div>
+                                <div class="col pl-1">
+                                    <input type="number" class="form-control" size="3" maxlength="20" align="right" value=""
+                                           name="width" id="width" min="0" max="2096" step="1" oninput="setWidth(0); resubmit();">
+                                </div>
+                            </div>
+                            <input type="text" class="d-none" size="3" maxlength="20" align="right" value="@ViewData["opt"]" name="opt" id="opt">
+                        </div>
+                    </div>
+                </div>
+            </form>
+            <form>
+                <div class="card card-collapse-lg chart-card bg-purple" id="queryCard">
+                    <div class="card-header card-blue" data-toggle="collapse" href="#query" aria-expanded="false" aria-controls="query">
+                        <div class="row">
+                            <div class="col">Query</div>
+                            <div class="col-auto plus-minus"></div>
+                        </div>
+                    </div>
+                    <div id="query" class="collapse show" data-parent="#queryCard">
+                        <div class="card-body p-1">
+                            <div class="row my-1">
+                                <div class="col px-3">
+                                    <label for="markquery" class="form-label">Mark Objects with Query</label>
+                                    <textarea class="form-control" id="markquery" name="markquery" rows="4" cols="120"></textarea>
+                                </div>
+                            </div>
+                            <button class="btn btn-complement d-block mx-auto" type="button" onclick="resubmit();">Submit Query</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+            <div class="card card-collapse-lg chart-card bg-purple" id="drawCard">
+                <div class="card-header card-blue" data-toggle="collapse" href="#draw" aria-expanded="false" aria-controls="draw">
+                    <div class="row">
+                        <div class="col">Drawing Options</div>
+                        <div class="col-auto plus-minus"></div>
+                    </div>
+                </div>
+                <div id="draw" class="collapse show" data-parent="#drawCard">
+                    <div class="card-body p-1">
+                        <input type="checkbox" onclick="setopt(this,'G');" name="Grid" id="Grid">Grid <br />
+                        <input type="checkbox" onclick="setopt(this,'L');" name="Label" id="Label">Label <br />
+                        <input class="limitedDrawing" type="checkbox" onclick="setopt(this,'P')" name="PhotoObjs" id="PhotoObjs">Photometric objects <br />
+                        <input class="limitedDrawing" type="checkbox" onclick="setopt(this,'S')" name="SpecObjs" id="SpecObjs">Objects with spectra <br />
+                        <input type="checkbox" onclick="setopt(this,'I')" name="InvertImage" id="InvertImage">Invert Image <br />
+                    </div>
+                </div>
+            </div>
+            <div class="card card-collapse-lg chart-card bg-purple" id="advCard">
+                <div class="card-header card-blue" data-toggle="collapse" href="#adv" aria-expanded="false" aria-controls="draw">
+                    <div class="row">
+                        <div class="col">Advanced Options</div>
+                        <div class="col-auto plus-minus"></div>
+                    </div>
+                </div>
+                <div id="adv" class="collapse show" data-parent="#advCard">
+                    <div class="card-body p-1">
+                        <input type="checkbox" onclick="setopt(this,'A')" name="APOGEE" id="APOGEE">APOGEE Spectra <br />
+                        <input class="limitedDrawing" type="checkbox" onclick="setopt(this,'O')" name="Outline" id="Outline">SDSS Outlines <br />
+                        <input class="limitedDrawing" type="checkbox" onclick="setopt(this,'B')" name="BoundingBox" id="BoundingBox">SDSS Bounding Boxes <br />
+                        <input type="checkbox" onclick="setopt(this,'F')" name="Fields" id="Fields">SDSS Fields <br />
+                        <input type="checkbox" onclick="setopt(this,'M')" name="Masks" id="Masks">SDSS Masks <br />
+                        <input type="checkbox" onclick="setopt(this,'Q')" name="Plates" id="Plates">SDSS Plates <br />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-10 col-lg-9 col-xs-12">
+        <div id="chart-wrapper" class="chart-wrapper">
+            <img class="chart-image" id="chart-image" src="">
+            <div class="chart-overlay d-flex flex-column">
+                <div class="col align-content-center">
+                    <div id="spinner" class="text-warning text-left" role="status">
+                        <h3>Loading...</h3>
+                    </div>
+                    <div id="limitedDrawingAlert" style="display: none" class="spinner-border text-danger text-center">
+                        Some "Drawing Options" aren't available at this scale
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        const PRINTCHARTURL = '@Url.Action("PrintChart", "Home")';
+        const IMAGEJPEGURL = '@ViewData["jpegUrl"]';
+        const INITRA = '@ViewData["ra"]';
+        const INITDEC = '@ViewData["dec"]';
+        const INITSCALE = '@ViewData["scale"]';
+        const INITWIDTH = '@ViewData["width"]';
+        const INITHEIGHT = '@ViewData["height"]';
+
+    </script>
+    <script src="~/js/wz_tooltip.js"></script>
+    <script src="~/js/chartVisual.js"></script>
+}

@@ -1,0 +1,84 @@
+﻿@model SkyserverCore.Models.NeighborModel
+
+@{ Layout = "/Views/Shared/_VisualToolsLayout.cshtml";
+    ViewData["Title"] = "Nearby objects (neighbors)"; }
+@section Styles {
+    <link rel="stylesheet" type="text/css" href="~/css/skyserver.css" />
+}
+<h1>@ViewData["Title"]</h1>
+<div class="row justify-content-start">
+    <div class="col-lg-6 col-md-12">
+        <p>
+            Many interesting astronomical questions start with asking, "what is near this
+            object"? To enable these kinds of questions, the list below shows all SDSS objects within 0.5
+            arcminutes of the selected object.
+        </p>
+        <p>
+            Finding nearby objects is computationally intensive, so we have precomputed
+            a 0.5-arcminute neighbors search for each object in the photoObjAll table. These precomputed
+            neighbor searches are stored in the
+            @Html.ActionLink("Neighbors", "browser", "MoreTools", new { table = "neighbors" })
+            table.
+        </p>
+    </div>
+    <div class="col-lg-6 col-md-12">
+        <h2>This Object</h2>
+        <table class="table table-bordered table-responsive">
+            <thead>
+                <tr>
+                    <th>IAU name</th>
+                    <th>objid</th>
+                    <th>thingid</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var thiObject in Model.NeighborTable["neighbors1"])
+                {
+                    <tr>
+                        <td>@thiObject.IAUname</td>
+                        <td>@thiObject.objId</td>
+                        <td>@thiObject.thingid</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    </div>
+<div class="row justify-content-center">
+    <div class="col-auto">
+
+        <h2>Neighboring objects within 0.5 arcminutes</h2>
+        <table class="table table-bordered table-hover table-responsive">
+            <thead>
+                <tr>
+                    <th>objId</th>
+                    <th>ra</th>
+                    <th>dec</th>
+                    <th>distance (arcmin)</th>
+                    <th>type</th>
+                    <th>mode</th>
+                    <th>(mode description)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var thiObject in Model.NeighborTable["neighbors2"])
+                {
+                    <tr>
+                        <td>@Html.ActionLink(thiObject.objId.ToString(), "obj", "VisualTools", new { id = thiObject.objId })</td>
+                        <td>@thiObject.ra</td>
+                        <td>@thiObject.dec</td>
+                        <td>@thiObject.distancearcmin</td>
+                        <td>@thiObject.type</td>
+                        <td>@thiObject.mode</td>
+                        <td>@thiObject.modedescription</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,0 +1,41 @@
+﻿@{
+    Layout = "/Views/Shared/_MoreToolsLayout.cshtml";
+    ViewData["Title"] = "More Tools";
+
+}
+@section Styles {
+    <link rel="stylesheet" type="text/css" href="~/css/skyserver.css" />
+}
+<h1>@ViewData["Title"]</h1>
+@section Scripts {
+}
+
+<p>@Html.ActionLink("Overview", "Index", "MoreTools") leads to this page, which gives an overview of the tools in this section.</p>
+
+@if ((bool)ViewData["doShowSignIn"])
+{
+    <p>
+        @Html.ActionLink("My History", "UserHistory", "MoreTools") lets you access all the work you have done on the SkyServer web site
+        from one place.
+    </p>
+}
+
+<p>
+    @Html.ActionLink("Schema Browser", "browser", "MoreTools") shows you what data you can find in the database.
+</p>
+
+<p>
+    @Html.ActionLink("Scrolling Sky", "scrollhome", "MoreTools") watch the sky scroll past the SDSS camera during an observation.
+</p>
+
+<p>
+    @Html.ActionLink("Get Fields", "fields", "MoreTools") lets you access individual images for SDSS fields.
+</p>
+
+<p>
+    @Html.ActionLink("Get Spectra", "fields", "MoreTools") lets you access GIF images of single SDSS spectra.
+</p>
+
+<p>
+    @Html.ActionLink("Get Plates", "plate", "MoreTools") lets you access all spectra on SDSS plates together.
+</p>

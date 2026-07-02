@@ -1,0 +1,1255 @@
+﻿// Import bootstrap styles first, so that these can be overridden.
+@import "../wwwroot/lib/bootstrap-4.3.1/scss/bootstrap.scss";
+
+@import "variables";
+@import "index";
+@import "visual_tools";
+
+body html {
+    height: 100vh;
+    font-size: 0.6rem;
+}
+
+body {
+    min-height: 100vh;
+    position: relative;
+}
+// Miscellaneous
+// ---------------------------------------------------
+.wrapword {
+    word-wrap: break-word;
+    word-break: break-word;
+}
+
+.todo {
+    background-color: purple;
+    font-weight: bold;
+}
+
+.wrapper {
+    min-height: calc(100vh - 40px - 104px);
+}
+// Navbar
+.sci-nav {
+    min-height: 40px;
+
+    li, li:active, li:hover, li:focus {
+        color: initial;
+        background-color: initial;
+    }
+}
+
+.sci-footer {
+    min-height: 104px;
+    font-size: 0.9rem;
+}
+
+.main-text {
+    max-width: 100vw;
+    width: 100%;
+}
+
+.main {
+    max-width: 100vw;
+    width: 100%;
+}
+
+.sql-scroll {
+    max-height: calc(100vh - 250px);
+    overflow-y: auto;
+    border: 1px solid $gray-500;
+    padding: 5px;
+    max-width: 700px;
+}
+
+.query-results {
+    max-width: 100%;
+
+    h3, h2, h1, pre {
+        font-size: 1rem;
+    }
+}
+
+.dbintroheading {
+    /*    background-color:yellow;
+    color: red;
+    padding-top: 20px;*/
+}
+
+.totop {
+    /*   background-color: #673ab71c;
+    border: 3px solid black;
+    padding: 15px;
+    border-radius:12px; */
+    //display: none;
+    position: fixed;
+    bottom: 20px;
+    right: 30px;
+    z-index: 99;
+    font-size: 18px;
+    border: none;
+    outline: none;
+    background-color: red;
+    color: white;
+    cursor: pointer;
+    padding: 15px;
+    border-radius: 4px;
+
+    :hover {
+        background-color: #555;
+    }
+}
+
+
+// Apply this to a span inside of a link. Makes entire div clickable.
+a > span.clickdiv {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    z-index: 1;
+}
+
+// FORMS
+//----------------------------------------------------
+.form-card {
+    max-width: 700px;
+}
+
+.flex-fill {
+    flex: 1;
+}
+
+.scrollable-menu {
+    height: auto;
+    max-height: 250px;
+    overflow-x: hidden;
+}
+
+.sciserver-thumbnail {
+    max-width: 100px;
+}
+
+.editor {
+    height: 612px;
+    border: 1px solid $gray-500;
+}
+
+.form-control {
+    height: calc(1.5em + 0.5rem);
+}
+
+.control-label {
+    margin-top: 0.25rem;
+    margin-bottom: 0.25rem;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: 400px;
+    max-width: calc(100vw - $sidebarw - 45px);
+    display: inline-block
+}
+// TYPOGRAPHY
+// ---------------------------------------------------
+h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5, .h5 {
+    color: #003466;
+}
+
+h1, .h1 {
+    padding-top: 1rem;
+    font-size: 1.5rem;
+}
+
+h2, .h2 {
+    font-size: 1.25rem;
+}
+
+h3, .h3 {
+    font-size: 1.15rem;
+}
+
+h4, .h4 {
+    font-size: 1.1rem;
+    font-style: italic;
+}
+
+h5, .h5 {
+    font-size: 1.0rem;
+    font-style: italic;
+}
+
+.text-semi-transparent {
+    color: $white-80;
+}
+
+.icon {
+    max-height: calc(150px - 2rem);
+    max-width: 150px;
+    padding-right: 1rem;
+    padding-left: 1rem;
+
+    &.voyages-icon {
+        max-width: 225px;
+    }
+}
+// BACKGROUND STYLES
+// ---------------------------------------------------
+// blue
+.bg-blue {
+    color: $white-80;
+    background-color: $sciserver-blue;
+
+    a {
+        color: $white-50;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    a:hover, a:focus {
+        color: $white-80;
+        //background-color: $sciserver-blue;
+        text-decoration: none;
+        font-weight: 600;
+    }
+}
+
+.bg-adjacent1 a, .bg-adjacent2 a {
+    color: rgba(98,98,98,40);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.bg-adjacent1 a:hover, .bg-adjacent1 a:focus, .bg-adjacent1 a:active,
+.bg-adjacent2 a:hover, .bg-adjacent2 a:focus, .bg-adjacent2 a:active {
+    color: rgba(128,128,128,40);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+// adjacent1
+.bg-adjacent1 {
+    background-color: $adjacent1;
+}
+
+// adjacent2
+.bg-adjacent2 {
+    background-color: $adjacent2;
+}
+
+//purple
+.bg-purple {
+    color: $sdss-dark-10;
+    background-color: mix($white, $sdss-purple, 80);
+}
+
+.bg-gray {
+    color: black;
+    background-color: aliceblue;
+}
+
+.bg-white {
+    color: black;
+    background-color: ghostwhite;
+}
+
+.bg-purple li:hover, .bg-purple li:focus, .bg-purple li:active {
+    background-color: mix($white, $sdss-purple, 70);
+    background-image: none;
+}
+
+.bg-purple a {
+    color: $sdss-dark-20;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.bg-purple a:hover, .bg-purple a:focus {
+    color: $sdss-dark-20;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.bg-complementary {
+    background-color: $complementary;
+}
+
+// IMAGES
+// ---------------------------------------------------
+.img-thumbnail {
+    padding-bottom: 10px;
+}
+// CARDS
+// ---------------------------------------------------
+// card lists
+.card-body li:hover, li:focus, li:active {
+    background-color: initial;
+    background-image: none;
+}
+
+.card-body.bg-adjacent1 li:hover, li:focus, li:active {
+    background-color: $adjacent1-80;
+    background-image: none;
+}
+
+.card-body.bg-adjacent2 li:hover, li:focus, li:active {
+    background-color: $adjacent2-80;
+    background-image: none;
+}
+
+.card-body.bg-purple li:hover, .bg-purple li:focus, .bg-purple li:active {
+    background-color: mix($white, $sdss-purple, 70);
+    background-image: none;
+}
+// card links
+.card-body a {
+    color: $sciserver-light-10;
+    text-decoration: none;
+    font-weight: 600;
+
+    &:hover, &:focus {
+        color: $sciserver-light-20;
+    }
+}
+
+.card-body.bg-purple a {
+    color: $sdss-purple;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.card-body.bg-purple a:hover, .bg-purple a:focus {
+    color: $sdss-dark-20;
+    text-decoration: none;
+    font-weight: 600;
+}
+// card colors
+.card-gray {
+    background-color: rgba(54,54,54,40);
+    color: $white-80;
+
+    h2, .h2, h3, .h3, h4, .h4, h5, .h5 {
+        color: white;
+    }
+}
+
+.card-blue {
+    background-color: $sciserver-blue;
+    color: $white-80;
+
+    h2, .h2, h3, .h3, h4, .h4, h5, .h5 {
+        color: white;
+    }
+}
+
+.card-complement {
+    background-color: $complementary-20;
+    color: $white-80;
+
+    h2, .h2, h3, .h3, h4, .h4, h5, .h5 {
+        color: white;
+    }
+}
+
+.card-adjacent1 {
+    background-color: $adjacent1;
+    color: $white;
+
+    h2, .h2, h3, .h3, h4, .h4, h5, .h5 {
+        color: white;
+    }
+}
+
+.card-adjacent2 {
+    background-color: $adjacent2;
+    color: $white;
+
+    h2, .h2, h3, .h3, h4, .h4, h5, .h5 {
+        color: white;
+    }
+}
+
+.card-sdss-purple {
+    background-color: darken($sdss-purple,20);
+    color: $white;
+
+    h2, .h2, h3, .h3, h4, .h4, h5, .h5 {
+        color: white;
+    }
+}
+
+.card-nameobs {
+    border-left-color: $complementary-40;
+    border-left-width: 10px;
+    border-radius: 0;
+}
+
+.up-down {
+    text-indent: -9999px;
+    line-height: 0;
+    font-size: 1rem;
+    font-family: "Font Awesome 5 Free";
+    font-weight: 600;
+}
+
+.up-down:after {
+    content: "\f106";
+    text-indent: 0;
+    display: block;
+    height: 1rem;
+    line-height: 1rem;
+}
+
+.collapsed .up-down:after {
+    /* symbol for "collapsed" card */
+    content: '\f107';
+}
+
+// Controls
+// ---------------------------------------------------
+
+.dropdown-item {
+    font-weight: 200;
+    white-space: normal;
+    width: 100%;
+    padding-left: 1rem;
+    padding-right: 1rem;
+
+    a {
+        display: block;
+    }
+}
+
+.btn-blue {
+    background-color: $sciserver-blue;
+    color: $white-80;
+}
+
+.btn-blue:hover, .btn-blue:focus, .btn-blue:active, .btn-blue:active:focus, .btn-blue.active, .open > .dropdown-toggle.btn-blue {
+    color: $white;
+}
+
+.btn-complement {
+    background-color: $complementary;
+    color: $white-80;
+
+    &:hover, &:focus, &:active, &:active:focus, &.active {
+        color: $white;
+    }
+}
+
+.open > .dropdown-toggle.btn-complement {
+    color: $white;
+}
+
+[data-toggle="collapse"], [data-toggle="dropdown"] {
+    cursor: pointer
+}
+
+// SIDEBAR
+// ---------------------------------------------------
+.sidebar {
+    overflow-y: auto;
+    height: 100%;
+    padding-bottom: 110px;
+    top: 0;
+    position: fixed;
+    padding-top: $navbarh; /* Height of navbar */
+    padding-right: 1rem;
+    padding-left: 1rem;
+    box-shadow: inset -1px 0 0 rgba(0, 0, 0, .1);
+    width: $sidebarw; /* Fixed width for unity across inner pages (regardless of sidebar content) */
+    z-index: $z-sidebar; /* render behind navbar and footer */
+}
+
+.sidebar .nav-item {
+    padding-right: 0.5rem;
+    padding-left: 0.5rem;
+}
+
+.sidebar .nav-link {
+    padding-top: 0;
+    padding-right: 0.5rem;
+    padding-left: calc(1.5rem - 15px);
+}
+
+.navbar-fixed-bottom {
+    // render over sidebar
+    position: relative;
+    z-index: $z-footer;
+}
+
+.index-nav {
+    z-index: $z-header;
+    width: 100%;
+}
+
+.font-size-small {
+    font-size: small;
+    font-weight: bold;
+    padding-right: 10px;
+    vertical-align: middle;
+    text-transform: uppercase;
+}
+
+.no-margin {
+    margin: unset;
+}
+// TABLES
+// +++++++++++++++++++++++++++++++++++++++++++++++++++
+// Old Table Styles
+
+.input-table-blue > tbody {
+    background-color: #003466;
+    color: #CCD6E0;
+    font-weight: bold;
+    border: solid;
+    border-width: 5px;
+}
+
+.input-table-blue > tbody td {
+    border: solid;
+    border-width: 0px 2px 0px 2px;
+    padding: 1px 5px 4px 5px;
+}
+
+.table-default td {
+    border-style: solid;
+    border-width: thin;
+}
+
+.table-default > tbody tr:first-child, tr.headerRow, .table-left-header tr > td:first-child, .header-div {
+    background-color: #003466;
+}
+
+.table-default > tbody tr:first-child,
+tr.headerRow,
+.table-left-header tr > td:first-child,
+.table-left-header tr > td:first-child span,
+.table-left-header tr > td:first-child a,
+.header-div {
+    color: #CCD6E0;
+    font-weight: bold;
+}
+
+.table-default td, .table-left-header td {
+    min-width: 80px;
+    white-space: nowrap;
+    max-width: 700px;
+    overflow-x: auto;
+}
+// New Table Styles based on Bootstrap
+.table-center, tr > .table-center, th > .table-center, td > .table-center {
+    text-align: center !important;
+}
+
+table.table-bluer, th.table-bluer, tr.table-bluer, td.table-bluer, caption.table-bluer {
+    background-color: aliceblue;
+    color: $sciserver-light-05;
+}
+
+table.table-blue, th.table-blue, tr.table-blue, td.table-blue, caption.table-blur {
+    //background-color: aliceblue;
+    color: $sciserver-light-05;
+}
+// Explore table styles
+.table-meta, .table-meta > th, .table-meta > td {
+    border-color: $color-meta;
+    border-width: 1.5px;
+}
+
+.table-imaging, .table-imaging > th, .table-imaging > td {
+    border-color: $color-imaging;
+    border-width: 1.5px;
+}
+
+.table-crosstop, .table-crosstop > th, .table-crosstop > td {
+    border-color: $color-crosstop;
+    border-width: 1.5px;
+}
+
+.table-spectro, .table-spectro > th, .table-spectro > td {
+    border-color: $color-spectro;
+    border-width: 1.5px;
+}
+
+.table-irspec, .table-irspec > th, .table-irspec > td {
+    border-color: $color-irspec;
+    border-width: 1.5px;
+}
+
+.table-visits, .table-visits > th, .table-visits > td {
+    border-color: $color-visits;
+    border-width: 1.5px;
+}
+
+.table-manga, .table-manga > th, .table-manga > td {
+    border-color: $color-manga;
+    border-width: 1.5px;
+}
+
+.table-mastar, .table-mastar > th, .table-mastar > td {
+    border-color: $color-mastar;
+    border-width: 1.5px;
+}
+
+
+// SPECIFIC LAYOUTS
+// +++++++++++++++++++++++++++++++++++++++++++++++++++
+#splash {
+    &.jumbotron {
+        padding: 2rem;
+
+        #splash-blurb {
+            a {
+                color: #ffffff;
+            }
+
+            a:hover, a:focus {
+                text-decoration: none;
+                color: $sdss-light-10;
+                font-weight: 600;
+            }
+        }
+
+        #drdropdown {
+            a, a:active, a:hover, a:focus {
+                font-weight: normal;
+                font-size: 0.9rem;
+            }
+        }
+    }
+
+    h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5, .h5 {
+        color: inherit;
+    }
+
+    h2, .h2 {
+        color: $white-80;
+    }
+
+    #quicktools {
+        .col {
+            padding-right: 5px;
+            padding-left: 5px;
+
+            .card {
+                background-color: transparent;
+                border: none;
+
+                .card-header {
+                    padding: 4px 8px;
+                }
+
+                .card-body {
+                    background-color: $white-10;
+                    padding: 8px;
+
+                    img {
+                        width: 80px;
+                    }
+                }
+            }
+        }
+    }
+}
+
+#homelayout {
+    img.sciserverlogo-thumbnail {
+        max-width: 100%;
+        background-color: #003366;
+        border-radius: 10px;
+        padding: 10px;
+    }
+}
+// hide sidebar
+#objsidebar {
+    display: none !important; // hide sidebar
+}
+
+.main {
+    padding-left: 25px; // hide  sidebar
+    //padding-left: 225px; // show sidebar
+}
+
+#objlayout {
+    // hide sidebar
+    #objsidebar {
+        display: none !important; // hide sidebar
+    }
+
+    .main {
+        padding-left: 25px; // hide  sidebar
+        //padding-left: 225px; // show sidebar
+    }
+
+    .menu-sub {
+        text-align: right;
+    }
+
+    .menu-sub a {
+        font-size: 11px;
+        padding-top: 0px;
+        padding-right: 1rem;
+        display: block;
+        padding-left: 1.5rem;
+    }
+
+    .menu-sub-section a {
+        font-size: 14px !important;
+        text-align: initial;
+    }
+    // lines between menus
+    /*
+     .menu-sub-section::before {
+        content: "";
+        display: block;
+        height: 1px;
+        width: 60%;
+        border-top: 1px inset;
+        margin: 5px 0px 5px 20%
+    }
+*/
+    .menu-sub-section.no-hr::before {
+        display: none;
+    }
+
+
+    #accordion > .nav-link {
+        position: relative;
+    }
+
+    #accordion > .nav-link::after {
+        content: "v";
+        color: #3a3360;
+        right: 0px;
+        position: absolute;
+        font-weight: bold;
+        font-family: cursive, monospace, Arial;
+        font-size: 13.5px;
+    }
+
+    #accordion > .nav-link[aria-expanded="true"]::after {
+        -webkit-transform: rotate(180deg);
+        -moz-transform: rotate(180deg);
+        transform: rotate(180deg);
+    }
+
+    div#search {
+        background-color: #e0dded;
+    }
+
+    div#search table, div#search tr {
+        border: hidden;
+    }
+
+    #quickobj {
+        #searchcard {
+            position: static;
+            padding-bottom: 2px;
+
+            label {
+                font-weight: 600;
+            }
+
+            input.form-control.btn.btn-dark {
+                padding-top: 2px;
+                padding-bottom: 2px;
+            }
+        }
+    }
+
+
+    #explore {
+        // new styles
+        #searchcard {
+            position: static;
+            padding-bottom: 2px;
+
+            label {
+                font-weight: 600;
+            }
+
+            input.form-control.btn.btn-dark {
+                padding-top: 2px;
+                padding-bottom: 2px;
+            }
+        }
+        // Generic Explore card
+        .card.card-meta, .card.card-imaging, .card.card-crosstop,
+        .card.card-spectro, .card.card-irspec, .card.card-manga,
+        .card.card-mastar, .card.card-allspec, .card.card-fitparam, .card.card-search {
+            border-width: 2px;
+            border-radius: 0;
+
+            .card-header {
+                border-radius: 0;
+                color: $white;
+                margin: -1px;
+                padding: 4px 8px;
+                background-color: transparent;
+                border-bottom: transparent;
+
+                h2, .h2, h3, .h3, h4, .h4, h5, .h5 {
+                    color: white;
+                }
+            }
+        }
+        // The search card
+        .card.card-complement {
+            border-color: $complementary-20;
+
+            .card-header {
+                background-color: $complementary-20;
+            }
+        }
+        // The metadata card
+        .card.card-meta {
+            border-color: $color-meta;
+
+            .card-header {
+                background-color: $color-meta;
+            }
+        }
+        // The imaging card
+        .card.card-imaging {
+            border-color: $color-imaging;
+
+            .card-header {
+                background-color: $color-imaging;
+            }
+        }
+        // The crossid card
+        .card.card-crosstop {
+            border-color: $color-crosstop;
+
+            .card-header {
+                background-color: $color-crosstop;
+            }
+        }
+        // The spectro card
+        .card.card-spectro {
+            border-color: $color-spectro;
+
+            .card-header {
+                background-color: $color-spectro;
+            }
+        }
+        // The spectro card
+        .card.card-fitparam {
+            border-color: $color-fitparam;
+
+            .card-header {
+                background-color: $color-fitparam;
+            }
+        }
+        // The irspec card
+        .card.card-irspec {
+            border-color: $color-irspec;
+
+            .card-header {
+                background-color: $color-irspec;
+            }
+        }
+
+        .card.card-visits {
+            border-color: $color-visits;
+
+            .card-header {
+                background-color: $color-visits;
+            }
+        }
+        // The manga card
+        .card.card-manga {
+            border-color: $color-manga;
+
+            .card-header {
+                background-color: $color-manga;
+            }
+        }
+        // The mastar card
+        .card.card-mastar {
+            border-color: $color-mastar;
+
+            .card-header {
+                background-color: $color-mastar;
+            }
+
+            hr {
+                border-top-width: 1px;
+                border-top-style: solid;
+                border-top-color: $color-mastar;
+            }
+        }
+        // The allspec card
+        .card.card-allspec {
+            border-color: $color-mastar;
+
+            .card-header {
+                background-color: $color-mastar;
+            }
+        }
+        // sidemenu list-group styles
+        .list-group-item {
+            padding: 5px;
+
+            &:active {
+                background-color: aliceblue;
+            }
+        }
+        // old styles
+        .hide-section {
+            display: none;
+        }
+
+        .show-section {
+            display: block !important;
+        }
+
+        div.section {
+            //margin-top: 3px;
+            padding-bottom: 10px;
+        }
+
+        .image-row {
+            padding: 8px;
+        }
+
+        .image-row > div:first-child {
+            line-height: 200px;
+            height: 200px;
+        }
+
+        .image-row > div {
+            display: inline-block;
+            line-height: normal;
+            vertical-align: middle;
+        }
+    }
+}
+
+.tooltip.quicktools-tooltip, .tooltip.splash-tooltip {
+    background-color: $sciserver-light-60;
+    border-radius: 4px;
+    cursor: pointer !important;
+
+    .tooltip-inner {
+        padding: 4px;
+        cursor: pointer !important;
+    }
+
+    .arrow {
+        cursor: pointer !important;
+    }
+}
+
+.tooltip.splash-tooltip {
+    margin-left: 5px;
+}
+
+.tooltip.quicktools-tooltip {
+    margin-bottom: -10px;
+}
+
+#userdropdown {
+    .dropdown-menu {
+        right: -42px;
+        left: auto;
+    }
+}
+
+#navigate {
+    .main {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .card {
+        margin-bottom: 10px;
+    }
+
+    input[type=checkbox] {
+        margin-right: 3px;
+    }
+
+    #shownearest {
+        position: absolute;
+        top: 5px;
+        right: 20px;
+        background-color: $white-80;
+        padding: 10px;
+    }
+
+    div#optCards .card {
+        border-radius: 0;
+        margin-bottom: 0;
+    }
+
+    #map {
+        z-index: 0;
+    }
+    // Navi2 - Styles
+    /* text color inverted #330000
+        regular text #FFFF99 */
+
+    input.location-input {
+        width: 100%;
+    }
+
+    div.selectedLocation {
+        background-color: #ff000000;
+        border: 1px solid #00FF00;
+        margin-left: 0px;
+        margin-top: 0px;
+    }
+
+    p.selectedLocation {
+        color: #FFFF99;
+        font-size: 12px;
+        font-family: Arial;
+        position: absolute;
+        left: 120%;
+        bottom: -70%;
+        white-space: nowrap;
+        text-align: left;
+    }
+
+    p.label {
+        color: #FFFF99;
+        font-size: 12px;
+        font-family: Arial;
+        text-align: left;
+        margin-bottom: 0;
+    }
+
+
+    svg#displayGrid {
+        width: 100%;
+        height: 100%;
+    }
+
+    .leaflet-top.leaflet-right {
+        width: 100%;
+        height: 100%;
+        margin-top: 0;
+        margin-right: 0;
+        z-index: 999;
+    }
+
+    svg.leaflet-control {
+        margin-top: 0;
+        margin-right: 0;
+    }
+
+    line.grid {
+        stroke: rgb(0, 255, 0);
+        stroke-width: 1;
+    }
+
+    .leaflet-control-scale-line {
+        border: 1px solid #00FF00;
+        color: #FFFF99;
+        border-top: none;
+        font-family: Arial;
+        text-align: center;
+        background: rgba(0, 0, 0, 0.5);
+    }
+
+    .leaflet-grab {
+        cursor: default;
+    }
+
+    .leaflet-drag-target {
+        cursor: grabbing;
+    }
+}
+
+#famousplaces .card {
+    min-width: 250px;
+}
+
+#findingchart {
+    textarea#markquery {
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+#spectra {
+    form {
+        padding-bottom: 10px;
+    }
+}
+
+#schemabrowser {
+    //    background-color: red;
+    #schemaInformation table {
+        width: 100%;
+        //background-color: blue;
+        //overflow-wrap: anywhere;
+        //background-color: #FFFFFF;
+    }
+
+    #schemaInformation table > tbody tr:first-child {
+        //background-color: #003466;
+    }
+
+    #schemaInformation table > tbody tr:first-child font {
+        //color: #CCD6E0;
+        //font-weight: bold;
+    }
+
+    #schemaInformation table > tbody tr font {
+        //color: #000000;
+    }
+
+    #schemaInformation table td {
+        //min-width: 80px;
+    }
+
+    .schema-description {
+        //color: #ffffff;
+        //background-color: #333366;
+        //font-size: 14pt;
+    }
+
+    .schema-text {
+        //font-size: 13pt;
+    }
+}
+
+scrollhome {
+    .image-row {
+        padding: 8px;
+    }
+
+    .image-row > div:first-child {
+        line-height: 160px;
+        height: 160px;
+    }
+
+    .image-row > div > p {
+        display: inline-block;
+        line-height: normal;
+        vertical-align: middle;
+    }
+
+    #stripeRunTable {
+        background-color: #FFFFFF;
+        border-collapse: collapse;
+    }
+
+    #stripeRunTable, #stripeRunTable td {
+        border: 1px solid black;
+    }
+
+    #stripeRunTable > thead tr {
+        background-color: #003466;
+    }
+
+    #stripeRunTable > thead tr td {
+        color: #CCD6E0;
+        font-weight: bold;
+    }
+
+    #stripeRunTable > tbody td {
+        color: #000000;
+        font-size: small;
+    }
+}
+// ---------------------------------------------------
+// MEDIA
+// ---------------------------------------------------
+@include media-breakpoint-up(sm) {
+    html {
+        font-size: 1rem;
+    }
+
+    .search-bar {
+        display: none;
+    }
+}
+
+@include media-breakpoint-up(md) {
+
+    .wrapper {
+        //min-height: calc(165vh - 56px - 104px);
+        min-height: 100vh;
+    }
+
+    .main-text {
+        max-width: 580px;
+    }
+
+    #homelayout, #navilayout, #objlayout {
+        main .sci-footer {
+            padding-left: 100px;
+        }
+    }
+
+
+    #searchtools .main, #moretools .main, #crossmatch .main, #support .main {
+        padding-left: $sidebarw + 30px;
+    }
+
+    #visualtools .main {
+        padding-left: 30px;
+        //padding-left: $sidebarw + 30px;
+    }
+
+    .sci-footer {
+        margin-right: $sidebarw;
+        width: calc(100vw - $sidebarw - 30px);
+    }
+}
+
+@media (min-width: 1040px) {
+    .search-bar {
+        display: block;
+        width: 250px;
+    }
+}
+
+@include media-breakpoint-up(lg) {
+    .main-text {
+        max-width: 740px;
+    }
+
+    #objlayout #explore #searchcard {
+        position: fixed;
+        top: 58px;
+        right: 0;
+        z-index: $z-search; // must be above footer zindex
+        border-color: black;
+        border-width: 1.5px;
+    }
+
+    #visualtools #quickobj #searchcard {
+        position: fixed;
+        top: 58px;
+        right: 0;
+        z-index: $z-search; // must be above footer zindex
+        border-color: black;
+        border-width: 1.5px;
+    }
+}
+
+@include media-breakpoint-up(xl) {
+    .search-bar {
+        width: 400px;
+    }
+
+    #quicktools {
+        .col {
+            .card {
+                .card-body {
+                    img {
+                        width: 120px;
+                    }
+                }
+            }
+        }
+    }
+}

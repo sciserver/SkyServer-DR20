@@ -1,0 +1,226 @@
+﻿<!--Bootstrap 4 starter template begin-->
+<!doctype html>
+<html lang="en">
+<head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <!--Bootstrap 4 starter template end-->
+    <meta name="description" content="SciServer's SkyServer is for providing Sloan Digital Sky Survey (SDSS) data to the public" />
+    <title>@ViewData["Title"] - SkyserverSDSS</title>
+
+    <link href="https://fonts.googleapis.com/css?family=Roboto:300,400|Rokkitt|Roboto+Mono" rel="stylesheet">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.7.2/css/all.css" integrity="sha384-fnmOCqbTlWIlj8LyTjo7mOUStjsKC4pOpQbqyi7RrhN7udi9RwhKkMHpvLbHG9Sr" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+    <link rel="stylesheet" href="~/lib/icons-1.4.1/font/bootstrap-icons.css" />
+    <style>
+        .menu-sub {
+            text-align: right;
+        }
+
+            .menu-sub a {
+                font-size: 11px;
+                padding-top: 0px;
+                padding-right: 1rem;
+                display: block;
+                padding-left: 1.5rem;
+            }
+
+        .menu-sub-section a {
+            font-size: 14px !important;
+            text-align: initial;
+        }
+
+        .menu-sub-section::before {
+            content: "";
+            display: block;
+            height: 1px;
+            width: 60%;
+            border-top: 1px inset;
+            margin: 5px 0px 5px 20%
+        }
+
+        .menu-sub-section.no-hr::before {
+            display: none;
+        }
+
+
+        #accordion > .nav-link {
+            position: relative;
+        }
+
+            #accordion > .nav-link::after {
+                content: "v";
+                color: #3a3360;
+                right: 0px;
+                position: absolute;
+                font-weight: bold;
+                font-family: cursive, monospace, Arial;
+                font-size: 13.5px;
+            }
+
+            #accordion > .nav-link[aria-expanded="true"]::after {
+                -webkit-transform: rotate(180deg);
+                -moz-transform: rotate(180deg);
+                transform: rotate(180deg);
+            }
+
+        div#search {
+            background-color: #e0dded;
+        }
+
+            div#search table, div#search tr {
+                border: hidden;
+            }
+    </style>
+    <environment include="Development">
+        @RenderSection("Styles", false)
+    </environment>
+    <environment exclude="Development">
+        <link rel="stylesheet" href="~/css/skyserver.css" />
+    </environment>
+</head>
+<body id="visualtools">
+    @{ Html.RenderPartial("_IndexNav"); }
+    <div class="container-fluid wrapper">
+        <div class="row">
+            <div class="col-auto main">
+            @RenderBody()
+        </div>
+        </div>
+    </div>
+    @{ Html.RenderPartial("_Footer"); }
+    <environment include="Development">
+        <!--Bootstrap 4 starter template begin-->
+        <!-- jQuery first, then Popper.js, then Bootstrap JS  -->
+        <script src="https://code.jquery.com/jquery-3.3.1.min.js"
+                integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8="
+                crossorigin="anonymous"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
+        <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
+        <!--Bootstrap 4 starter template end-->
+        <script src="~/js/skyserver.js"></script>
+    </environment>
+    <environment exclude="Development">
+        <script src="https://ajax.aspnetcdn.com/ajax/jQuery/jquery-3.4.1.min.js"
+                asp-fallback-src="~/lib/jquery-3.4.1.min.js"
+                asp-fallback-test="window.jQuery">
+        </script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
+        <script src="https://ajax.aspnetcdn.com/ajax/bootstrap/4.3.1/bootstrap.min.js"
+                asp-fallback-src="~/lib/bootstrap-4.3.1/dist/js/bootstrap.js/bootstrap.min.js"
+                asp-fallback-test="window.jQuery && window.jQuery.fn && window.jQuery.fn.modal">
+        </script>
+        <script src="~/js/skyserver.js"></script>
+    </environment>
+    @RenderSection("Scripts", required: false)
+    <script src="~/js/Control.js"></script>
+    <script src="~/js/sharedVisual.js"></script>
+    <script>
+    function toggleSearch() {
+        if (document.getElementById("search").style.display == "none")
+            document.getElementById("search").style.display = "block";
+        else
+            document.getElementById("search").style.display = "none";
+    }
+    function toggleExploreMenu() {
+        if (document.getElementById("search").style.display == "none")
+            document.getElementById("search").style.display = "block";
+        else
+            document.getElementById("search").style.display = "none";
+    }
+
+    // Handle explore menu state
+    var menuState;
+    const value = `; ${document.cookie}`;
+    const parts = value.split("; exploremenustate=");
+    if (parts.length === 2)
+        menuState = parts.pop().split(';').shift();
+    if (menuState) {
+        let menuCollapse = () => { $('div#exploreMenu.collapse').collapse(menuState) };
+        if (window.addEventListener) {
+            window.addEventListener('load', menuCollapse);
+        } else {
+            window.attachEvent('onload', menuCollapse);
+        }
+    }
+    $('#accordion').on('shown.bs.collapse', () => {
+        document.cookie = "exploremenustate=show; path=/";
+    });
+    $('#accordion').on('hidden.bs.collapse', () => {
+        document.cookie = "exploremenustate=hide; path=/";
+    });
+
+    function QuickLookSearch(searchType) {
+        let searchUrl = '@Href("~/VisualTools/quickobj")';
+        switch (searchType) {
+            case 'name':
+                var name = $('#searchName').val();
+                return resolveName(name, "../MoreTools/Resolver", "")
+                break;
+            case 'radec':
+                let ra = $('#searchRa').val();
+                let dec = $('#searchDec').val();
+
+                if ($.isNumeric(ra)) {
+                    ra = ra % 360;
+                    if (ra < 0) ra += 360;
+                }
+
+                if ($.isNumeric(dec)) {
+                    dec = parseFloat(dec);
+                    if (isNaN(dec)) dec = 0.0;
+                    var OldRa = parseFloat(ra)
+                    if (dec < -90 || dec > 90) {
+                        dec = dec % 360; // brings dec within the circle
+                        if (dec < 0) {
+                            dec = dec + 360 // only allows positive dec values
+                        }
+                        if (90 < dec && dec < 270) { // if dec is at the other side of the poles
+                            ra = (OldRa + 180) % 360 // go 1/2 way around the globe
+                            dec = 180 - dec
+                        }
+                        if (dec >= 270) { // if dec is at this side from the south pole
+                            dec = dec - 360
+                        }
+                    }
+                }
+                searchUrl += `?ra=${ra}&dec=${dec}`;
+                break;
+            case 'sdss':
+                let sdss = $('#searchSDSS').val().toString().split('-');
+                if (sdss.length != 5) {
+                    alert('The SDSS Id has 5 parts,\n Run-Rerun-Camcol-Field-Obj');
+                    return false;
+                }
+                searchUrl += `?run=${sdss[0]}&rerun=${sdss[1]}&camcol=${sdss[2]}&field=${sdss[3]}&objData=${sdss[4]}`;
+                break;
+            case 'objid':
+                searchUrl += '?id=' + $('#exploreId').val();
+                break;
+            case 'specid':
+                searchUrl += '?';
+                var searchSpecID = $('#searchSpecID').val();
+                if (isNaN(parseFloat(searchSpecID)) || searchSpecID.indexOf("+") > -1) {
+                    searchUrl += 'apid=' + searchSpecID;
+                }
+                else {
+                    searchUrl += 'sId=' + searchSpecID;
+                }
+                break;
+            case 'plfib':
+                searchUrl += `?plate=${$('#searchPlate').val()}&mjd=${$('#searchMjd').val()}&fiber=${$('#searchFiber').val()}`;
+                break;
+            case 'mangaid':
+                searchUrl += '?mangaid=' + $('#searchMangaid').val();
+                break;
+            default:
+                alert('Search not supported.');
+                return;
+        }
+        location.href = searchUrl;
+    }
+
+    </script>
+</body>
+</html>

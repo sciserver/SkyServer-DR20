@@ -1,0 +1,147 @@
+﻿@model SkyserverCore.Models.AllSpectraModel
+
+@{ Layout = "/Views/Shared/_VisualToolsLayout.cshtml";
+    ViewData["Title"] = "Other spectra"; }
+@section Styles {
+    <link rel="stylesheet" type="text/css" href="~/css/skyserver.css" />
+}
+<h1>@ViewData["Title"]</h1>
+<div class="row justify-content-start">
+    <div class="col-auto">
+        <p>
+            The SDSS often takes repeat spectra of the same object. Each time that
+            astronomical object is spectroscopically
+            observed with any of the spectrographs connected to the SDSS telescope, it is assigned a
+            separate specObjID. We then select the best spectrum and assign it as <em>sciencePrimary</em>.
+        </p>
+        <p>
+            Information about each spectroscopic observation is stored in the
+            @Html.ActionLink("specObjAll", "browser", "MoreTools", new { table = "SpecObjAll" })
+            table.
+            The
+            @Html.ActionLink("specObj", "browser", "MoreTools", new { table = "SpecObj" })
+            view contains only data for spectra assigned as sciencePrimary.
+        </p>
+        <p>
+            The table below shows all spectra that were measured for this object.
+        </p>
+    </div>
+</div>
+<div class="row justify-content-center">
+    <div id="allspectra" class="col-auto">
+        <h2 class="text-left">All Spectra of this Object</h2>
+        <table class="table table-bordered table-responsive">
+            <thead>
+                <tr>
+                    <th scope="col">specObjId</th>
+                    <th scope="col">plate</th>
+                    <th scope="col">MJD</th>
+                    <th scope="col">fiber</th>
+                    <th scope="col">ra</th>
+                    <th scope="col">dec</th>
+                    <th scope="col">specRa</th>
+                    <th scope="col">specDec</th>
+                    <th scope="col">sciencePrimary</th>
+                    <th scope="col">distanceArcMin</th>
+                    <th scope="col">class</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var spec in Model.ObjectSpectra.Rows)
+                {
+                    <tr>
+                        <td><a href='@(Url.Action("obj", "VisualTools", new { sid = spec.specObjId }))'>@spec.specObjId</a></td>
+                        <td>@spec.plate</td>
+                        <td>@spec.MJD</td>
+                        <td>@spec.fiber</td>
+                        <td>@spec.ra</td>
+                        <td>@spec.dec</td>
+                        <td>@spec.specRa</td>
+                        <td>@spec.specDec</td>
+                        <td>@spec.sciencePrimary</td>
+                        <td>@spec.distanceArcMin</td>
+                        <td>@(spec.@class)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <br />
+        <h2 class="text-left">Flux-Matched Spectra of this Object</h2>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th scope="col">specObjId</th>
+                    <th scope="col">plate</th>
+                    <th scope="col">MJD</th>
+                    <th scope="col">fiber</th>
+                    <th scope="col">ra</th>
+                    <th scope="col">dec</th>
+                    <th scope="col">specRa</th>
+                    <th scope="col">specDec</th>
+                    <th scope="col">sciencePrimary</th>
+                    <th scope="col">distanceArcMin</th>
+                    <th scope="col">class</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var spec in Model.FluxMatchedSpectra.Rows)
+                {
+                <tr>
+                    <td><a href='@(Url.Action("obj", "VisualTools", new { sid = spec.specObjId }))'>@spec.specObjId</a></td>
+                    <td>@spec.plate</td>
+                    <td>@spec.MJD</td>
+                    <td>@spec.fiber</td>
+                    <td>@spec.ra</td>
+                    <td>@spec.dec</td>
+                    <td>@spec.specRa</td>
+                    <td>@spec.specDec</td>
+                    <td>@spec.sciencePrimary</td>
+                    <td>@spec.distanceArcMin</td>
+                    <td>@(spec.@class)</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+        <br />
+        <h2 class="text-left">Spectra from spall table</h2>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th scope="col">specObjId</th>
+                    <th scope="col">plate</th>
+                    <th scope="col">MJD</th>
+                    <th scope="col">fiber</th>
+                    <th scope="col">ra</th>
+                    <th scope="col">dec</th>
+                    <th scope="col">specRa</th>
+                    <th scope="col">specDec</th>
+                    <th scope="col">sciencePrimary</th>
+                    <th scope="col">distanceArcMin</th>
+                    <th scope="col">class</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var spec in Model.SpallSpectra.Rows)
+                {
+                    <tr>
+                        <td><a href='@(Url.Action("obj", "VisualTools", new { sid = spec.specObjId }))'>@spec.specObjId</a></td>
+                        <td>@spec.plate</td>
+                        <td>@spec.MJD</td>
+                        <td>@spec.fiber</td>
+                        <td>@spec.ra</td>
+                        <td>@spec.dec</td>
+                        <td>@spec.specRa</td>
+                        <td>@spec.specDec</td>
+                        <td>@spec.sciencePrimary</td>
+                        <td>@spec.distanceArcMin</td>
+                        <td>@(spec.@class)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+@section Scripts {
+
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

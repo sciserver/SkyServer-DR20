@@ -1,0 +1,359 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <!--Bootstrap 4 starter template end-->
+    <meta name="description" content="SciServer's SkyServer is for providing Sloan Digital Sky Survey (SDSS) data to the public" />
+    <title>@ViewData["Title"] - SkyserverSDSS</title>
+
+    <link href="https://fonts.googleapis.com/css?family=Roboto:300,400|Rokkitt|Roboto+Mono" rel="stylesheet">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.7.2/css/all.css" integrity="sha384-fnmOCqbTlWIlj8LyTjo7mOUStjsKC4pOpQbqyi7RrhN7udi9RwhKkMHpvLbHG9Sr" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+    <link rel="stylesheet" href="~/lib/icons-1.4.1/font/bootstrap-icons.css" />
+
+    <environment include="Development">
+        @RenderSection("Styles", false)
+    </environment>
+    <environment exclude="Development">
+        <link rel="stylesheet" href="~/css/skyserver.css" />
+    </environment>
+</head>
+<body id="objlayout">
+    @{ Html.RenderPartial("_IndexNav"); }
+    <div class="container-fluid wrapper">
+        <div class="row">
+            <div class="col-auto d-none d-md-block bg-purple sidebar sidebar-sticky d-none" id="objsidebar">
+                <div class="nav flex-column">
+                    <div id="accordion">
+                        <div class="nav-link" data-toggle="" data-target="#exploreMenu" aria-expanded="true" aria-controls="exploreMenu">
+                            @Html.ActionLink("Explore", "obj", "VisualTools")
+                        </div>
+                        <div id="exploreMenu" class="collapse show" aria-labelledby="headingOne" data-parent="#accordion">
+                            <div>
+                                @*@if()*@
+                                <div class="menu-sub menu-sub-section">
+                                    <p class="h2">
+                                        <a href="@ViewBag.hrefs.Summary#imaging" title="Parameters for Imaging Observations." id="imagingMenu">Imaging Summary</a>
+                                    </p>
+                                </div>
+                                <div class="menu-sub">
+                                    <a href="@ViewBag.hrefs.FITS" title="Get FITS images of the SDSS fields containing this object.">FITS</a>
+                                </div>
+                                <div class="menu-sub">
+                                    <a href="@ViewBag.hrefs.Chart" title="Link to Finding Chart for this object.">
+                                        Finding chart <img src="~/images/offsite_black.png" />
+                                    </a>
+                                </div>
+                                <div class="menu-sub">
+                                    <a href="@ViewBag.hrefs.Matches" title="Find other imaging observations for this object in the Match table.">
+                                        Other Observations
+                                    </a>
+                                </div>
+                                <div class="menu-sub">
+                                    <a href="@ViewBag.hrefs.Neighbors" title="The nearest neighbors of this object within a predetermined radius.">
+                                        Neighbors
+                                    </a>
+                                </div>
+                                <div class="menu-sub">
+                                    <a href="@ViewBag.hrefs.Galaxyzoo" title="Morphological classifications from Galaxy Zoo users">
+                                        Galaxy Zoo
+                                    </a>
+                                </div>
+                                <div style="display: block; height: 15px;"></div>
+                                <div class="menu-sub">
+                                    <a href="@ViewBag.hrefs.PhotoTag" title="Find the most popular parameters for this image.">PhotoTag</a>
+                                </div>
+                                <div class="menu-sub">
+                                    <a href="@ViewBag.hrefs.Field" title="Field table entry for the field that this object was observed in.">Field</a>
+                                </div>
+                                <div class="menu-sub">
+                                    <a href="@ViewBag.hrefs.Frame" title="Frame table entry corresponding to this Field.">Frame</a>
+                                </div>
+                                <div class="menu-sub">
+                                    <a href="@ViewBag.hrefs.PhotoObj" title="Full Parameters for Imaging Observations."> PhotoObj</a>
+                                </div>
+                                @*                                <% if (globals.ReleaseNumber> 4)*@
+                                <div class="menu-sub">
+                                    <div class="menu-sub">
+                                        <a href="@ViewBag.hrefs.PhotoZ" title="Photometric redshift for this object (from the Photoz table), if it exists.">
+                                            PhotoZ
+                                        </a>
+                                    </div>
+                                </div>
+                                <div class="menu-sub menu-sub-section">
+                                    <a href="@ViewBag.hrefs.Summary#crossidtop" title="Photometric cross-identifications with other surveys, if there are any available." id="crossidtopMenu">
+                                        Cross-ID
+                                    </a>
+                                </div>
+                                <div class="menu-sub menu-sub-section">
+                                    <a class="med" href="@ViewBag.hrefs.Summary#spectro" title="Summary of spectroscopic parameters (if a spectrum was observed)." id="spectroMenu">
+                                        Spec Summary
+                                    </a>
+                                </div>
+                                <div class="menu-sub">
+                                    <a href="@ViewBag.hrefs.AllSpec" title="Find all the spectra observed for this object in the SpecObjAll table.">
+                                        All Spectra
+                                    </a>
+                                </div>
+                                @*                                <% if (specId !=null) { %>*@
+                                <div class="menu-sub">
+                                    <a href="@ViewBag.hrefs.SpecFITS"
+                                        title="Go to the SAS for the spectrum FITS file.">FITS</a>
+                                </div>
+                                <div class="menu-sub">
+                                    <a href="@ViewBag.hrefs.Plate"
+                                        title="Browsable contents of the spectroscopic plate that this spectrum belongs to.">Plate</a>
+                                </div>
+                                <div class="menu-sub">
+                                    <a href="@ViewBag.hrefs.SpecObj"
+                                        title="Full Parameters for Spectroscopic Observations.">SpecObj</a>
+                                </div>
+                                <div class="menu-sub">
+                                    <a href="@ViewBag.hrefs.sppLines"
+                                        title="Stellar Parameter Pipeline indices for spectral lines observed for this spectrum.">sppLines</a>
+                                </div>
+                                <div class="menu-sub">
+                                    <a href="@ViewBag.hrefs.galSpecLine"
+                                        title="Emission line measurements (from MPA-JHU spectroscopic re-analysis) for this spectrum.">galSpecLine</a>
+                                </div>
+                                <div class="menu-sub">
+                                    <a href="@ViewBag.hrefs.galSpecIndx"
+                                        title="Index measurements (from the MPA-JHU spectroscopic catalogue) for this spectrum.">galSpecIndx</a>
+                                </div>
+                                <div class="menu-sub">
+                                    <a href="@ViewBag.hrefs.galSpecInfo"
+                                        title="General information (for the MPA-JHU spectroscopic re-analysis) for this spectrum.">galSpecInfo</a>
+                                </div>
+                                @*                                <% if (globals.ReleaseNumber>= 7) // display fit parameters only for DR7 or newer*@
+                                <div class="menu-sub menu-sub-section">
+                                    <a class="med" href="@ViewBag.hrefs.theParameters" title="Summary of fits to spectroscopic parameters (if a spectrum was observed).">
+                                        Fit Parameters
+                                    </a>
+                                </div>
+                                <div class="menu-sub">
+                                    <a href="@ViewBag.hrefs.sppParams"
+                                        title="Stellar Parameter Pipeline atmospheric parameters for this spectrum.">sppParams</a>
+                                </div>
+                                @*                                <% if (globals.ReleaseNumber>= 8) // display Portsmouth galaxy spectra fits only for DR8 or newer*@
+                                <div class="menu-sub">
+                                    <a target="_top"
+                                        href="@ViewBag.hrefs.stellarMassStarformingPort"
+                                        title="General information (for the Portsmouth spectroscopic re-analysis) for this spectrum, assuming a star forming model.">
+                                    StarformingPort</a>
+                                </div>
+                                <div class="menu-sub">
+                                    <a target="_top"
+                                        href="@ViewBag.hrefs.stellarMassPassivePort"
+                                        title="General information (for the (for the Portsmouth spectroscopic re-analysis) for this spectrum, assuming a passive model.">
+                                    PassivePort</a>
+                                </div>
+                                <div class="menu-sub">
+                                    <a target="_top"
+                                        href="@ViewBag.hrefs.emissionLinesPort"
+                                        title="Emission line measurements (from Portsmouth spectroscopic re-analysis)">emissionLinesPort</a>
+                                </div>
+                                <div class="menu-sub">
+                                    <a target="_top"
+                                        href="@ViewBag.hrefs.stellarMassPCAWiscBC03"
+                                        title="General information (for the Wisconsin spectroscopic re-analysis) for this spectrum, assuming BC03.">PCAWiscBC03</a>
+                                </div>
+                                <div class="menu-sub">
+                                    <a target="_top"
+                                        href="@ViewBag.hrefs.stellarMassPCAWiscM11"
+                                        title="General information (for the Wisconsin spectroscopic re-analysis) for this spectrum, assuming M11.">PCAWiscM11</a>
+                                </div>
+                                @*                                <% if (globals.ReleaseNumber>= 10) // display Wisconsin & Granada fits only for DR10 or newer*@
+                                <div class="menu-sub">
+                                    <a href="@ViewBag.hrefs.stellarMassFSPSGranEarlyDust" title="stellarMassFSPSGranEarlyDust">
+                                        FSPSGranEarlyDust
+                                    </a>
+                                </div>
+                                <div class="menu-sub">
+                                    <a target="_top"
+                                        href="@ViewBag.hrefs.stellarMassFSPSGranEarlyNoDust" title="stellarMassFSPSGranEarlyNoDust">FSPSGranEarlyNoDust</a>
+                                </div>
+                                <div class="menu-sub">
+                                    <a target="_top"
+                                        href="@ViewBag.hrefs.stellarMassFSPSGranWideDust" title="stellarMassFSPSGranWideDust">FSPSGranWideDust</a>
+                                </div>
+                                <div class="menu-sub">
+                                    <a target="_top"
+                                        href="@ViewBag.hrefs.stellarMassFSPSGranWideNoDust" title="stellarMassFSPSGranWideNoDust">FSPSGranWideNoDust</a>
+                                </div>
+
+                                <div class="menu-sub menu-sub-section">
+                                    <a target="_top"
+                                       href="http://nedwww.ipac.caltech.edu/cgi-bin/nph-objsearch?search_type=Near+Position+Search&amp;in_csys=Equatorial&amp;in_equinox=J2000.0&amp;obj_sort=Distance+to+search+center&amp;lon=229.5255758d&amp;lat=42.7458538d&amp;radius=1.0"
+                                       title="NASA Extragalactic Database matches for this RA,dec.">
+                                        NED search
+                                    </a>
+                                </div>
+                                <div class="menu-sub menu-sub-section no-hr" style="font-size:14px;">
+                                    <a target="_top"
+                                       href="http://simbad.u-strasbg.fr/simbad/sim-coo?Coord=15+18+06.1+%2B42+44+45.00&amp;NbIdent=1&amp;Radius=1.0&amp;Radius.unit=arcmin&amp;CooFrame=FK5&amp;CooEpoch=2000&amp;CooEqui=2000&amp;output.max=all&amp;o.catall=on&amp;output.mesdisp=N&amp;Bibyear1=1983&amp;Bibyear2=2005&amp;Frame1=FK5&amp;Frame2=FK4&amp;Frame3=G&amp;Equi1=2000.0&amp;Equi2=1950.0&amp;Equi3=2000.0&amp;Epoch1=2000.0&amp;Epoch2=1950.0&amp;Epoch3=2000.0"
+                                       title="SIMBAD search results for this RA,dec."> SIMBAD search</a>
+                                </div>
+                                <div class="menu-sub menu-sub-section no-hr" style="font-size:14px;">
+                                    <a target="_top"
+                                       href="http://adsabs.harvard.edu/cgi-bin/nph-abs_connect?db_key=AST&amp;sim_query=YES&amp;aut_xct=NO&amp;aut_logic=OR&amp;obj_logic=OR&amp;author=&amp;object=15+18+06.1+%2B42+44+45.00&amp;start_mon=&amp;start_year=&amp;end_mon=&amp;end_year=&amp;ttl_logic=OR&amp;title=&amp;txt_logic=OR&amp;text=&amp;nr_to_return=100&amp;start_nr=1&amp;start_entry_day=&amp;start_entry_mon=&amp;start_entry_year=&amp;min_score=&amp;jou_pick=ALL&amp;ref_stems=&amp;data_and=ALL&amp;group_and=ALL&amp;sort=SCORE&amp;aut_syn=YES&amp;ttl_syn=YES&amp;txt_syn=YES&amp;aut_wt=1.0&amp;obj_wt=1.0&amp;ttl_wt=0.3&amp;txt_wt=3.0&amp;aut_wgt=YES&amp;obj_wgt=YES&amp;ttl_wgt=YES&amp;txt_wgt=YES&amp;ttl_sco=YES&amp;txt_sco=YES&amp;version=1"
+                                       title="Astrophysical Data System literature search results for this RA,dec.">
+                                        ADS search
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-auto main">
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+    @{ Html.RenderPartial("_Footer"); }
+    <environment include="Development">
+        <!--Bootstrap 4 starter template begin-->
+        <!-- jQuery first, then Popper.js, then Bootstrap JS  -->
+        <script src="https://code.jquery.com/jquery-3.3.1.min.js"
+                integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8="
+                crossorigin="anonymous"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
+        <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
+        <!--Bootstrap 4 starter template end-->
+        <script src="~/js/skyserver.js"></script>
+    </environment>
+    <environment exclude="Development">
+        <script src="https://ajax.aspnetcdn.com/ajax/jQuery/jquery-3.4.1.min.js"
+                asp-fallback-src="~/lib/jquery-3.4.1.min.js"
+                asp-fallback-test="window.jQuery"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
+        <script src="https://ajax.aspnetcdn.com/ajax/bootstrap/4.3.1/bootstrap.min.js"
+                asp-fallback-src="~/lib/bootstrap-4.3.1/dist/js/bootstrap.js/bootstrap.min.js"
+                asp-fallback-test="window.jQuery && window.jQuery.fn && window.jQuery.fn.modal"></script>
+        <script src="~/js/skyserver.js"></script>
+    </environment>
+    @RenderSection("Scripts", required: false)
+    <script src="~/js/Control.js"></script>
+    <script src="~/js/sharedVisual.js"></script>
+    <script>
+    function toggleSearch() {
+        if (document.getElementById("search").style.display == "none")
+            document.getElementById("search").style.display = "block";
+        else
+            document.getElementById("search").style.display = "none";
+    }
+    function toggleExploreMenu() {
+        if (document.getElementById("search").style.display == "none")
+            document.getElementById("search").style.display = "block";
+        else
+            document.getElementById("search").style.display = "none";
+    }
+
+    // Handle explore menu state
+    var menuState;
+    const value = `; ${document.cookie}`;
+    const parts = value.split("; exploremenustate=");
+    if (parts.length === 2)
+        menuState = parts.pop().split(';').shift();
+    if (menuState) {
+        let menuCollapse = () => { $('div#exploreMenu.collapse').collapse(menuState) };
+        if (window.addEventListener) {
+            window.addEventListener('load', menuCollapse);
+        } else {
+            window.attachEvent('onload', menuCollapse);
+        }
+    }
+    $('#accordion').on('shown.bs.collapse', () => {
+        document.cookie = "exploremenustate=show; path=/";
+    });
+    $('#accordion').on('hidden.bs.collapse', () => {
+        document.cookie = "exploremenustate=hide; path=/";
+    });
+
+    function ExploreSearch(searchType) {
+        let searchUrl = '@Href("~/VisualTools/")';
+        switch (searchType) {
+            case 'name':
+                var name = $('#searchName').val();
+                return resolveName(name, "../../MoreTools/Resolver", "summary")
+                break;
+            case 'radec':
+                let ra = $('#searchRa').val();
+                let dec = $('#searchDec').val();
+
+                if ($.isNumeric(ra)) {
+                    ra = ra % 360;
+                    if (ra < 0) ra += 360;
+                }
+
+                if ($.isNumeric(dec)) {
+                    dec = parseFloat(dec);
+                    if (isNaN(dec)) dec = 0.0;
+                    var OldRa = parseFloat(ra)
+                    if (dec < -90 || dec > 90) {
+                        dec = dec % 360; // brings dec within the circle
+                        if (dec < 0) {
+                            dec = dec + 360 // only allows positive dec values
+                        }
+                        if (90 < dec && dec < 270) { // if dec is at the other side of the poles
+                            ra = (OldRa + 180) % 360 // go 1/2 way around the globe
+                            dec = 180 - dec
+                        }
+                        if (dec >= 270) { // if dec is at this side from the south pole
+                            dec = dec - 360
+                        }
+                    }
+                }
+                searchUrl += `explore/summary?ra=${ra}&dec=${dec}`;
+                //searchUrl += `obj?ra=${ra}&dec=${dec}`;
+                break;
+            case 'sdss':
+                let sdss = $('#searchSDSS').val().toString().split('-');
+                if (sdss.length != 5) {
+                    alert('The SDSS Id has 5 parts,\n Run-Rerun-Camcol-Field-Obj');
+                    return false;
+                }
+                searchUrl += `explore/summary?run=${sdss[0]}&rerun=${sdss[1]}&camcol=${sdss[2]}&field=${sdss[3]}&objData=${sdss[4]}`;
+                //searchUrl += `obj?run=${sdss[0]}&rerun=${sdss[1]}&camcol=${sdss[2]}&field=${sdss[3]}&objData=${sdss[4]}`;
+                break;
+            case 'objid':
+                searchUrl += 'explore/summary?id=' + $('#exploreId').val();
+                //searchUrl += 'obj?exploreId=' + $('#exploreId').val();
+                break;
+            case 'specid':
+                searchUrl += 'explore/summary?';
+                //searchUrl += 'obj?';
+                var searchSpecID = $('#searchSpecID').val();
+                if (isNaN(parseFloat(searchSpecID)) || searchSpecID.indexOf("+") > -1) {
+                    searchUrl += 'apid=' + searchSpecID;
+                }
+                else {
+                    searchUrl += 'sId=' + searchSpecID;
+                }
+                break;
+            case 'sdssId':
+                var searchSDSSID = $('#searchSDSSID').val();
+                searchUrl += 'explore/summary?sdssid=' + searchSDSSID;
+                break;
+            case 'plfib':
+                searchUrl += `explore/summary?plate=${$('#searchPlate').val()}&mjd=${$('#searchMjd').val()}&fiber=${$('#searchFiber').val()}`;
+                //searchUrl += `obj?plate=${$('#searchPlate').val()}&mjd=${$('#searchMjd').val()}&fiber=${$('#searchFiber').val()}`;
+                break;
+            case 'mangaid':
+                searchUrl += 'explore/summary?mangaid=' + $('#searchMangaid').val();
+                //searchUrl += 'obj?mangaid=' + $('#searchMangaid').val();
+                break;
+            default:
+                alert('Search not supported.');
+                return;
+        }
+        if (searchUrl != "") {
+            location.href = searchUrl;
+        }
+    }
+
+    </script>
+</body>
+</html>

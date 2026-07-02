@@ -1,0 +1,210 @@
+﻿using Newtonsoft.Json;
+
+namespace SkyserverCore.Models
+{
+    public class SummaryTable
+    {
+        public string TableName { get; set; }
+        public Summary[] Rows { get; set; }
+    }
+
+    public class Summary
+    {
+        public string objId { get; set; }
+        public string specObjId { get; set; }
+        public string apid { get; set; }
+        public string id { get; set; }
+        public string specId { get; set; }
+        public string name { get; set; }
+        public string ra { get; set; }
+        public string dec { get; set; }
+        public string clean { get; set; }
+        public string survey { get; set; }
+        public string mode { get; set; }
+        public string otype { get; set; }
+        public string mjd { get; set; }
+        public string catalogid { get; set; }
+        public string healpix_dir { get; set; }
+        public string spec_file { get; set; }
+        public string spec_field { get; set; }
+        public string spec_ra { get; set; }
+        public string spec_dec { get; set; }
+        public string spec_sdss_id { get; set; }
+        public string run { get; set; }
+        public string rerun { get; set; }
+        public string camcol { get; set; }
+        public string field { get; set; }
+        public string obj { get; set; }
+        public string objid { get; set; }
+        public string flags { get; set; }
+        public string fieldId { get; set; }
+        public double u { get; set; }
+        public double g { get; set; }
+        public double r { get; set; }
+        public double i { get; set; }
+        public double z { get; set; }
+        public double err_u { get; set; }
+        public double err_g { get; set; }
+        public double err_r { get; set; }
+        public double err_i { get; set; }
+        public double err_z { get; set; }
+        public string mjdNum { get; set; }
+        public string Otherobservations { get; set; }
+        public string parentID { get; set; }
+        public string nChild { get; set; }
+        public string extinction_r { get; set; }
+        public string petrorad_r { get; set; }
+        public string photoZ_KD { get; set; }
+        public string GalaxyZoo_Morph { get; set; }
+        public string unit { get; set; }
+        public string tablename { get; set; }
+        public string Catalog { get; set; }
+        [JsonProperty(PropertyName = "Proper motion (mas/yr)")]
+        public string Propermotionmasyr { get; set; }
+        [JsonProperty(PropertyName = "PM angle (deg E)")]
+        public string PMangledegE { get; set; }
+        [JsonProperty(PropertyName = "Peak flux (mJy)")]
+        public string PeakfluxmJy { get; set; }
+        [JsonProperty(PropertyName = "Major axis (arcsec)")]
+        public string Majoraxisarcsec { get; set; }
+        [JsonProperty(PropertyName = "Minor axis (arcsec)")]
+        public string Minoraxisarcsec { get; set; }
+        public string w1mag { get; set; }
+        public string w2mag { get; set; }
+        public string w3mag { get; set; }
+        public string w4mag { get; set; }
+        public string FullWISEdata { get; set; }
+        public string J { get; set; }
+        public string H { get; set; }
+        public string K_s { get; set; }
+        public string phQual { get; set; }
+        public string plate { get; set; }
+        public string plateId { get; set; }
+        public string fiberid { get; set; }
+        public string spectralClass { get; set; }
+        public string redshift { get; set; }
+        public string run2d { get; set; }
+        public string plateID { get; set; }
+        public string instrument { get; set; }
+        public string objclass { get; set; }
+        public string redshift_z { get; set; }
+        public string redshift_err { get; set; }
+        public string redshift_flags { get; set; }
+        public string programname { get; set; }
+        public string primary { get; set; }
+        public string otherspec { get; set; }
+        public string sourcetype { get; set; }
+        public string veldisp { get; set; }
+        public string veldisp_err { get; set; }
+        public string targeting_flags { get; set; }
+        public string plateIFU { get; set; }
+        public string mangaid { get; set; }
+        public string objra { get; set; }
+        public string objdec { get; set; }
+        public string ifura { get; set; }
+        public string ifudec { get; set; }
+        public string drp3qual { get; set; }
+        public string bluesn2 { get; set; }
+        public string redsn2 { get; set; }
+        public string mjdmax { get; set; }
+        public string mngtarg1 { get; set; }
+        public string mngtarg2 { get; set; }
+        public string mngtarg3 { get; set; }
+        public string htmID { get; set; }
+        public string ifudsgn { get; set; }
+        public string versdrp3 { get; set; }
+        public string srvymode { get; set; }
+        public string apstar_id { get; set; }
+        public string apogee_id { get; set; }
+        public string field_name { get; set; }
+        public string glon { get; set; }
+        public string glat { get; set; }
+        public string location_id { get; set; }
+        public string vhelio_avg { get; set; }
+        public string vscatter { get; set; }
+        public string teff { get; set; }
+        public string teff_err { get; set; }
+        public string logg { get; set; }
+        public string logg_err { get; set; }
+        public string param_m_h { get; set; }
+        public string param_m_h_err { get; set; }
+        public string param_alpha_m { get; set; }
+        public string param_alpha_m_err { get; set; }
+        public string j { get; set; }
+        public string h { get; set; }
+        public string k { get; set; }
+        public string j_err { get; set; }
+        public string h_err { get; set; }
+        public string k_err { get; set; }
+        public string mag_4_5 { get; set; }
+        public string mag_4_5_err { get; set; }
+        public string src_4_5 { get; set; }
+        public string apogeeTarget1N { get; set; }
+        public string apogeeTarget2N { get; set; }
+        public string apogeeStarFlagN { get; set; }
+        public string apogeeAspcapFlagN { get; set; }
+        public string apogee_file { get; set; }
+        public string apogee_sas_url { get; set; }
+        public string apred_vers { get; set; }
+        public string apogee_telescope { get; set; }
+        public string apogee_healpixgrp { get; set; }
+        public string apogee_healpix { get; set; }
+        public string apogee_sdss_id { get; set; }
+        public string visit_id { get; set; }
+        public string dateobs { get; set; }
+        public string vrel { get; set; }
+        public string apred_version { get; set; }
+        public string input_logg { get; set; }
+        public string input_teff { get; set; }
+        public string input_fe_h { get; set; }
+        public string input_alpha_m { get; set; }
+        public string input_source { get; set; }
+        public string psfmag_1 { get; set; }
+        public string psfmag_2 { get; set; }
+        public string psfmag_3 { get; set; }
+        public string psfmag_4 { get; set; }
+        public string psfmag_5 { get; set; }
+        public string photocat { get; set; }
+        public string epoch { get; set; }
+        public string minmjd { get; set; }
+        public string maxmjd { get; set; }
+        public string catalogra { get; set; }
+        public string catalogdec { get; set; }
+        public string nvisits { get; set; }
+        public string nplates { get; set; }
+        public string nexp_visit { get; set; }
+        public string ifudesign { get; set; }
+        public string heliov { get; set; }
+        public string verr { get; set; }
+        public string v_errcode { get; set; }
+        public string mjdqual { get; set; }
+        public string fps_field { get; set; }
+
+        public string allspec_sdss_id { get; set; }
+        public string allspec_specobjid { get; set; }
+        public string allspec_apogee_id { get; set; }
+        public string allspec_apstar_id { get; set; }
+        public string allspec_mangaid { get; set; }
+        public string allspec_visit_id { get; set; }
+        public string allspec_ra { get; set; }
+        public string allspec_dec { get; set; }
+        public string allspec_sas_url { get; set; }
+        public string allspec_cas_url { get; set; }
+        public string allspec_catalogid { get; set; }
+        public string allspec_sdss_phase { get; set; }
+        public string allspec_survey { get; set; }
+        public string allspec_programname { get; set; }
+        public string allspec_observatory { get; set; }
+        public string allspec_instrument { get; set; }
+        public string allspec_coadd { get; set; }
+        public string allspec_ifudsgn { get; set; }
+        public string allspec_fiberid { get; set; }
+        public string allspec_plate { get; set; }
+        public string allspec_fps_field { get; set; }
+        public string allspec_mjd { get; set; }
+        public string allspec_version { get; set; }
+        public string has_mwmStar { get; set; }
+
+
+    }
+}

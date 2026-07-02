@@ -1,0 +1,224 @@
+﻿@model SkyserverCore.Models.listModel
+
+@{ Layout = "/Views/Shared/_VisualToolsLayout.cshtml";
+                ViewData["Title"] = "Image List"; }
+@section Styles {
+    <link rel="stylesheet" type="text/css" href="~/css/skyserver.css" />
+}
+<h1>@ViewData["Title"]</h1>
+<div class="row">
+    <div class="col-md-8">
+        <div id="imageListContainer">
+            <div style="overflow-x:auto;">
+                <table class="table-bordered" id="imageListTable">
+                    <tbody style="border-style: hidden;">
+                        <tr>
+                            <td style="text-align: left;">
+                                This page is to generate image cutouts of SDSS images based upon a user defined list
+                                of object positions. In order to avoid congestion on the server, the list is currently
+                                limited to 1000 objects. If this is a problem, please submit your list in pieces.
+                                <p>
+                                    If you're new to the Image List tool, please see
+                                    the @Html.ActionLink("Visual Tools main page", "index", "VisualTools")
+                                    and @Html.ActionLink("Getting Started with Image List", "listinfo", "VisualTools", null, new { @class = "popupWindow" }).
+                                    <br>&nbsp;<br>
+                                    For the description of the other options see the Help section of the @Html.ActionLink("Finding Chart", "chartinfo", "VisualTools").
+                                    The format of the list can be from the following choices:
+                                    <br>
+                                </p>
+                                <ol>
+                                    <li>
+                                        <b>List of (ra,dec) pairs</b><br>
+                                        Always ra comes first, followed by dec. Both ra and dec can be in degrees or hh:mm:ss.s dd:mm:ss.s format.
+                                        The separator can be any white space or a comma.<br>
+                                    </li>
+                                    <li>
+                                        <b>List of (name,ra,dec) triplets</b><br>
+                                        The fields must always be in this order. The name can be any single alphanumeric string containing at most an underscore and a dot (like ABC_1234.32).
+                                        Both ra and dec can be in degrees or hh:mm:ss.s dd:mm:ss.s format. The separator can be any white space or a comma.<br>
+                                    </li>
+                                    <li>
+                                        <b>Same as above, with a single header line</b><br>
+                                        The formats (1) and (2) can also contain a single header line, containing the column names. The header must use the same separator as the data.
+                                        The names ra and dec are mandatory.
+                                    </li>
+                                    <li>
+                                        <b>Lists in the IRSA Gator format</b><br>
+                                        For details see the IRSA website.
+                                    </li>
+                                </ol>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <!--<div asp-validation-summary="ModelOnly" class="text-danger"></div>-->
+        <h3 class="form-subtitle">Cut and paste RA, Dec coordinates</h3>
+        <div class="form-group">
+            <textarea id="sqlTextArea2" class="form-control" style="white-space: pre-wrap;" name="sqlTextArea2" rows="8" cols="40">@Model.paste</textarea>
+        </div>
+        <h5 class="">
+            <a id="sql_is_shown" href="javascript:showSection('sql');javascript:showLink('sql_is_hidden');javascript:hideLink('sql_is_shown');" class="">
+                Use SQL query to fill coordinates list
+            </a>
+            <a id="sql_is_hidden" href="javascript:hideSection('sql');javascript:showLink('sql_is_shown');javascript:hideLink('sql_is_hidden');" class="">
+                Hide SQL query
+            </a>
+        </h5>
+        <h5 style="color: darkred;">@Model.errorMessage</h5>
+
+        <div id="sql">
+            <p>
+                Write a query returning 2 columns (ra, dec) or 3 (name, ra, dec).
+                <br />
+                Press <b>Get Images</b> to load the coordinates into the box.
+            </p>
+            <div class="form-group">
+                <textarea id="queryTextArea" class="form-control" style="white-space: pre-wrap;" name="queryTextArea" rows="5" cols="40">@Model.query</textarea>
+            </div>
+            <button type="button" id="expandQueryButton" class="btn btn-success" style="min-width:7rem" onclick="loadCoordinates();">Run & Load coordinates</button>
+        </div>
+
+        <div class="form-group">
+            <label class="control-label" asp-for="scale">Scale ("/pix)</label><input type="text" class="form-control" size="3" maxlength="20" align="right" value="0.4" name="scale" id="scale" onchange="scaleOnChange(this)">
+            <label class="control-label" asp-for="height">Opt</label><input type="text" class="form-control" size="3" maxlength="20" align="right" value="" name="opt" id="opt" onchange="optOnChange(this);">
+        </div>
+
+        <div class="form-group">
+            <img src="~/images/zoombar6.jpg" ALT="Zoom In"
+                 border="0" WIDTH="160" HEIGHT="32" ISMAP
+                 USEMAP="#zoom_bar_map" id="zoombar">
+            <map name="zoom_bar_map">
+                <area shape="rect" alt="zoom in" coords=" 2,8,24,28" href="javascript:void(0);" onmouseover="this.T_WIDTH='140';return escape('Zoom in')" onclick="return stepZoomScale(0.5)" />
+                <area shape="rect" alt="zoom=5" coords="25,8,30,24" href="javascript:void(0);" onclick="return setZoomScale(5)" />
+                <area shape="rect" alt="zoom=4" coords="33,8,38,24" href="javascript:void(0);" onclick="return setZoomScale(4)" />
+                <area shape="rect" alt="zoom=3" coords="41,8,46,24" href="javascript:void(0);" onclick="return setZoomScale(3)" />
+                <area shape="rect" alt="zoom=2" coords="50,8,55,24" href="javascript:void(0);" onclick="return setZoomScale(2)" />
+                <area shape="rect" alt="zoom=1" coords="58,8,63,22" href="javascript:void(0);" onclick="return setZoomScale(1)" />
+                <area shape="rect" alt="zoom=0" coords="66,8,71,24" href="javascript:void(0);" onclick="return setZoomScale(0)" />
+                <area shape="rect" alt="zoom=-1" coords="75,8,80,24" href="javascript:void(0);" onclick="return setZoomScale(-1)" />
+                <area shape="rect" alt="zoom=-2" coords="83,8,88,24" href="javascript:void(0);" onclick="return setZoomScale(-2)" />
+                <area shape="rect" alt="zoom=-3" coords="91,8,96,24" href="javascript:void(0);" onclick="return setZoomScale(-3)" />
+                <area shape="rect" alt="zoom=-4" coords="99,8,104,24" href="javascript:void(0);" onclick="return setZoomScale(-4)" />
+                <area shape="rect" alt="zoom=-5" coords="107,8,112,24" href="javascript:void(0);" onclick="return setZoomScale(-5)" />
+                <area shape="rect" alt="zoom=-6" coords="115,8,120,24" href="javascript:void(0);" onclick="return setZoomScale(-6)" />
+                <area shape="rect" alt="zoom=-7" coords="123,8,128,24" href="javascript:void(0);" onclick="return setZoomScale(-7)" />
+                <area shape="rect" alt="zoom out" coords="132,6,156,28" href="javascript:void(0);" onmouseover="this.T_WIDTH='140';return escape('Zoom out')" onclick="return stepZoomScale(2.0)">
+            </map>
+        </div>
+        <button onclick="loadImageList()" class="btn btn-primary btn-lg">Get Images</button>
+        <span href="javascript:void(0);" onclick="return popup();"><i class="glyphicon glyphicon-print" alt="Printable Image"></i></span>
+        <div class="form-group">
+            <h2 class="form-subtitle">
+                Drawing options
+            </h2>
+            <input type="checkbox" onclick="setOptInput(this,'G')" name="Grid" id="Grid"> <label for="Grid">Grid</label><br />
+            <input type="checkbox" onclick="setOptInput(this,'L')" name="Label" id="Label"> <label for="Label">Label</label><br />
+            <input type="checkbox" onclick="setOptInput(this,'P')" name="PhotoObjs" id="PhotoObjs"> <label for="PhotoObjs">Photometric objects</label><br />
+            <input type="checkbox" onclick="setOptInput(this,'S')" name="SpecObjs" id="SpecObjs"> <label for="SpecObjs">Objects with spectra</label><br />
+            <input type="checkbox" onclick="setOptInput(this,'I')" name="InvertImage" id="InvertImage"> <label for="InvertImage">Invert Image</label><br />
+            <h2 class="form-subtitle">
+                Advanced options
+            </h2>
+            <input type="checkbox" onclick="setOptInput(this,'I')" name="InvertImage" id="InvertImage"> <label for="InvertImage">APOGEE Spectra</label><br />
+            <input type="checkbox" onclick="setOptInput(this,'O')" name="Outline" id="Outline"> <label for="Outline">SDSS Outlines</label><br />
+            <input type="checkbox" onclick="setOptInput(this,'B')" name="BoundingBox" id="BoundingBox"> <label for="BoundingBox">SDSS Boundling Boxes</label><br />
+            <input type="checkbox" onclick="setOptInput(this,'F')" name="Fields" id="Fields"> <label for="Fields">SDSS Fields</label><br />
+            <input type="checkbox" onclick="setOptInput(this,'M')" name="Masks" id="Masks"> <label for="Masks">SDSS Masks</label><br />
+            <input type="checkbox" onclick="setOptInput(this,'Q')" name="Plates" id="Plates"> <label for="Plates">SDSS Plates</label><br />
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script type="text/javascript" src="https://cdn.datatables.net/1.10.12/js/jquery.dataTables.js"></script>
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.12/css/jquery.dataTables.min.css">
+    <script type="text/javascript" src="https://cdn.datatables.net/select/1.2.0/js/dataTables.select.min.js"></script>
+
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        const PRINTCHARTURL = '@Url.Action("PrintChart", "VisualTools")';
+        //const INITSCALE = '@ViewData["scale"]';
+    </script>
+    <script src="~/js/Control.js"></script>
+    <script src="~/js/chartVisual.js"></script>
+    <script src="~/js/ImageList.js"></script>
+    <script>
+        var IMAGEJPEGURL = '@Model.jpegUrl';
+        var LISTURL = '@Model.listUrl';
+
+        function loadImageList() {
+            loadImageListTable(
+                document.getElementById('sqlTextArea2').value.slice(),
+                document.getElementById('scale').value.slice(),
+                document.getElementById('opt').value,
+            );
+        }
+
+        function loadCoordinates() {
+            var paste = document.getElementById('sqlTextArea2').value;
+            var query = document.getElementById('queryTextArea').value;
+            var url = LISTURL + "?paste=" + paste + "&query=" + query;
+            window.location.href = url;
+        }
+
+
+        $('a.popupWindow').click(function () {
+            var url = $(this).attr('href');
+            window.open(url, "popup", "width=440,height=580,resizeable,scrollbars");
+            return false;
+        });
+
+
+        function showLink(thelink) {
+            document.getElementById(thelink).style.display = "inline";
+        }
+        function hideLink(thelink) {
+            document.getElementById(thelink).style.display = "none";
+        }
+
+        function showSection(thediv) {
+            document.getElementById(thediv).className += "shown ";
+            document.getElementById(thediv).className =
+                document.getElementById(thediv).className.replace
+                      (/(?:^|\s)hidden(?!\S)/g, '')
+            /* code wrapped for readability - above is all one statement */
+        }
+
+        function hideSection(thediv) {
+            document.getElementById(thediv).className += "hidden ";
+            document.getElementById(thediv).className =
+                document.getElementById(thediv).className.replace
+                    (/(?:^|\s)shown(?!\S)/g, '')
+            /* code wrapped for readability - above is all one statement */
+        }
+
+
+        showLink('sql_is_shown');
+        hideLink('sql_is_hidden');
+        if ('@Model.doShowImagesImmediately' == 'True') {
+            loadImageList()
+        }
+        
+
+    </script>
+<style>
+
+#sql
+{
+    display:none;
+}
+
+    #sql.shown {
+        display:block;
+    }
+
+    sql.hidden {
+        display:none;
+    }
+</style>
+
+}

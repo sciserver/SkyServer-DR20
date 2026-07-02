@@ -1,0 +1,544 @@
+@* Consider adding this a location on the night sky indicator: https://openlayers.org/en/latest/examples/overviewmap-custom.html *@
+
+
+@model SkyserverCore.Models.NavigateVisualModel
+
+@{
+    Layout = "/Views/Shared/_NavigateLayout2.cshtml";
+    ViewData["Title"] = "Navigate";
+    ViewData["URLBASE"] = "navi";
+}
+@section Styles {
+    <link rel="stylesheet" type="text/css" href="~/css/skyserver.css" />
+}
+<div class="row">
+    <div class="col-xl-2 col-lg-3 col-xs-12">
+        <h1>@ViewData["Title"] &nbsp;&nbsp; <small><a class="align-content-md-end" id="newversion" style="color: red;" href="">Try new version!</a></small> </h1> 
+        <hr />
+        <div id="optCards">
+            <div id="resolveCard" class="card card-collapse-lg chart-card bg-purple">
+                <div class="card-header card-blue" data-toggle="collapse" href="#resolve" aria-expanded="false" aria-(s="resolve">
+                    <div class="row">
+                        <div class="col">
+                            Find by Name
+                        </div>
+                        <div class="col-auto plus-minus"></div>
+                    </div>
+                </div>
+                <div id="resolve" class="collapse show" data-parent="#resolveCard">
+                    <div class="card-body p-1">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        <div class="row my-1">
+                            <div class="col-5 pr-0">
+                                <div class="text-center bg-blue rounded">
+                                    <label class="control-label" for="name" asp-for="name">Name</label>
+                                </div>
+                            </div>
+                            <div class="col pl-1">
+                                <input type="text" class="form-control" size="3" maxlength="20" align="right" value='@ViewData["name"]' name="name" id="name">
+                            </div>
+                        </div>
+                        <div class="row my-1">
+                            <div class="col-12 pr-0">
+                                <button type="button" class="btn btn-warning d-block mx-auto" onclick="runNameResolver();">Resolve Name</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <form>
+                <div id="imgCard" class="card card-collapse-lg chart-card bg-purple">
+                    <div class="card-header card-blue" data-toggle="collapse" href="#img" aria-expanded="false" aria-(s="img">
+                        <div class="row">
+                            <div class="col">
+                                Image Options
+                            </div>
+                            <div class="col-auto plus-minus"></div>
+                        </div>
+                    </div>
+                    <div id="img" class="collapse show" data-parent="#imgCard">
+                        <div class="card-body p-1">
+                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                            <div class="row my-1">
+                                <div class="col-5 pr-0">
+                                    <div class="text-center bg-blue rounded">
+                                        <label class="control-label" for="ra" asp-for="ra">RA (deg)</label>
+                                    </div>
+                                </div>
+                                <div class="col pl-1">
+                                    <input type="text" class="form-control" size="3" maxlength="20" align="right" value="" name="ra" id="ra" value="'@ViewData["ra"]'">
+                                </div>
+                            </div>
+                            <div class="row my-1">
+                                <div class="col-5 pr-0">
+                                    <div class="text-center bg-blue rounded">
+                                        <label class="control-label" asp-for="dec" for="dec">DEC (deg)</label>
+                                    </div>
+                                </div>
+                                <div class="col pl-1">
+                                    <input type="text" class="form-control" size="3" maxlength="20" align="right" value="" name="dec" id="dec" value="'@ViewData["dec"]'">
+                                </div>
+                            </div>
+                            <div class="row my-1">
+                                <div class="col-5 pr-0">
+                                    <div class="text-center bg-blue rounded">
+                                        <label class="control-label" asp-for="scale">Scale ("/px)</label>
+                                    </div>
+                                </div>
+                                <div class="col pl-1">
+                                    <input type="number" class="form-control" size="3" maxlength="20" align="right" value="'@ViewData["scale"]'"
+                                           name="scale" id="scale" min="0.015" max="60" step="0.1">
+                                </div>
+                            </div>
+                            @* Dropped the pr-1 from this because it makes the button off center *@
+                            <div class="col-12">
+                                <button type="button" class="btn btn-warning d-block mx-auto" onclick="update();">Update</button>
+                            </div>
+                            <input type="text" class="d-none" size="3" maxlength="20" align="right" value="@ViewData["opt"]" name="opt" id="opt">
+                        </div>
+                    </div>
+                </div>
+            </form>
+            <div class="card card-collapse-lg chart-card bg-purple" id="drawCard">
+                <div class="card-header card-blue" data-toggle="collapse" href="#draw" aria-expanded="false" aria-(s="draw">
+                    <div class="row">
+                        <div class="col">Drawing Options</div>
+                        <div class="col-auto plus-minus"></div>
+                    </div>
+                </div>
+                <div id="draw" class="collapse show" data-parent="#drawCard">
+                    <div class="card-body p-1">
+                        <input type="checkbox" onclick="toggleGrid();" name="Grid" id="Grid">Grid <br />
+                        <input type="checkbox" onclick="toggleLabel();" name="Label" id="Label">Label <br />
+                        <input class="limitedDrawing" type="checkbox" onclick="setoptions(this,'P')" name="PhotoObjs" id="PhotoObjs">Photometric objects <br />
+                        <input class="limitedDrawing" type="checkbox" onclick="setoptions(this,'S')" name="SpecObjs" id="SpecObjs">Objects with spectra <br />
+                        <input type="checkbox" onclick="setoptions(this,'I')" name="InvertImage" id="InvertImage">Invert Image <br />
+                    </div>
+                </div>
+            </div>
+            <div class="card card-collapse-lg chart-card bg-purple" id="advCard">
+                <div class="card-header card-blue" data-toggle="collapse" href="#adv" aria-expanded="false" aria-controls="draw">
+                    <div class="row">
+                        <div class="col">Advanced Options</div>
+                        <div class="col-auto plus-minus"></div>
+                    </div>
+                </div>
+                <div id="adv" class="collapse show" data-parent="#advCard">
+                    <div class="card-body p-1">
+                        <input type="checkbox" onclick="setoptions(this,'A')" name="APOGEE" id="APOGEE">APOGEE Spectra <br />
+                        <input class="limitedDrawing" type="checkbox" onclick="setoptions(this,'O')" name="Outline" id="Outline">SDSS Outlines <br />
+                        <input class="limitedDrawing" type="checkbox" onclick="setoptions(this,'B')" name="BoundingBox" id="BoundingBox">SDSS Bounding Boxes <br />
+                        <input type="checkbox" onclick="setoptions(this,'F')" name="Fields" id="Fields">SDSS Fields <br />
+                        <input type="checkbox" onclick="setoptions(this,'M')" name="Masks" id="Masks">SDSS Masks <br />
+                        <input type="checkbox" onclick="setoptions(this,'Q')" name="Plates" id="Plates">SDSS Plates <br />
+                    </div>
+                </div>
+            </div>
+            <div class="card card-collapse-lg chart-card bg-purple" id="srcCard">
+                <div class="card-header card-blue collapsed" data-toggle="collapse" href="#src" aria-expanded="false" aria-(s="src">
+                    <div class="row">
+                        <div class="col">
+                            Image Source
+                        </div>
+                        <div class="col-auto plus-minus"></div>
+                    </div>
+                </div>
+                <div id="src" class="collapse" data-parent="#srcCard">
+                    <div class="card-body p-1">
+                        <fieldset name="imgsrc">
+                            <div class="row g-0">
+                                <div class="col-auto">
+                                    <input type="radio" id="sdss" name="imgsrc" value="sdss" checked="checked" onclick="setImageSource('Z')" /><span class='s pl-2'>SDSS</span>
+                                </div>
+                                <div class="col-auto">
+                                    <input type="radio" id="twomass" name="imgsrc" value="twomass" onclick="setImageSource('X')" /><span class='s pl-2'>2MASS</span>
+                                </div>
+                            </div>
+                        </fieldset>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-10 col-lg-9 col-xs-12">
+        <input type="hidden" asp-for="SpecObjID" name="SpecObjID" id="SpecObjId" value="" />
+        <div id="navi-wrapper" class="navi-wrapper">
+            <div id="map" class="map" style="width: 100%; height: 100%"></div>
+        </div>
+        @{
+            Html.RenderPartial("ShowNearest");
+        }
+    </div>
+</div>
+@{
+    Html.RenderPartial("_FamousPlaces");
+}
+
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script src="~/js/navi2helpers.js"></script>
+    <script src="~/js/navi2Layers.js"></script>
+    <script>
+        // This builds the tiled navi viewer using leaflet.js
+
+        // View data
+        const NEARESTURL = `${'@ViewData["jpegUrl"]'}?TaskName=Skyserver.Chart.Navi&`;
+        const NEARESTINFOURL = `${'@ViewData["WSMetadataUrl"]'}?query=nearestobj&`;
+        const PRINTCHARTURL = '@Url.Action("PrintChart", "Home")';
+        const IMAGEJPEGURL = '@ViewData["jpegUrl"]';
+        const SPECOBJURL = '@ViewData["specImgUrl"]';
+        const INITRA = '@ViewData["ra"]';
+        const INITDEC = '@ViewData["dec"]';
+        const INITSCALE = '@ViewData["scale"]';
+        const MINSCALE = '@ViewData["minscale"]';
+        const MAXSCALE = '@ViewData["maxscale"]';
+        const SPECIMGURL = '@Url.Action("SpecImage", "Home")';
+        const METADATAURL = '@ViewData["WSMetadataUrl"]';
+        const OBJECTURL = '@ViewData["ExploreWS"]';
+        const RELEASE = '@ViewData["Release"]';
+        const NOTEBOOKURL = '@ViewData["notebookUrl"]';
+        const OBJECTNAME = '@ViewData["name"]';
+        const EXPLOREBASEURL = '@ViewData["exploreBaseUrl"]';
+        const QUICKLOOKBASEURL = '@ViewData["quickLookBaseUrl"]';
+        const NAVIGATEURL = '@ViewData["NavigateUrl"]';
+
+
+        document.getElementById('newversion').href = NAVIGATEURL;
+
+        // This pulls the get variable from the url for testing purposes =======
+        const URL_PARAMS = new URLSearchParams(new URL(window.location.href).search);
+        function getParam(key, default_value) {
+            return URL_PARAMS.get(key) ? JSON.parse(URL_PARAMS.get(key)) : default_value;
+        }
+        const DEBUG = getParam("debug", false);
+        const QUERY_RADIUS = getParam("radius", Math.max(window.innerWidth, window.innerHeight) / 2);
+        // =====================================================================
+
+
+
+        const MIN_ZOOM = 0;
+        const MAX_ZOOM = 8;
+        const N_ZOOM_LEVELS = MAX_ZOOM - MIN_ZOOM + 1;
+
+        const URL_RA = parseFloat(INITRA);
+        const URL_DEC = parseFloat(INITDEC);
+        const URL_SCALE = parseFloat(INITSCALE);
+
+        var moveLock = false;
+
+        // 0.3961267 is the native pixel scale of the SDSS images.
+        // We want that to be the around zoom level 5, so we set the smallest
+        // pixel scale to be a 3 zoom in levels smaller than that.
+        const MIN_PIXEL_SCALE = 0.3961267 / Math.pow(2, 3);
+
+        // build arrays of zoom levels and scales. Then set the maximum zoom
+        // scale to be the native scale and set the default zoom to be as
+        // close to the scale set by the user in the url string as possible.
+        const levels = Array.from(Array(N_ZOOM_LEVELS).keys()).map(i => i + MIN_ZOOM);
+        const scales = levels.map(zoom => MIN_PIXEL_SCALE * Math.pow(2, zoom)).reverse();
+
+        // Here we choose the zoom level that is closest to the scale set by the url
+        const initialZoom = scales.findIndex(scale => scale <= URL_SCALE) - 1;
+        const initialScale = scales[initialZoom];
+        const MAX_PIXEL_SCALE = scales[0];
+
+        // This is somewhat arbitrary, we need to set the maximum size of the
+        // map in pixels at the furthest zoomed in. Keep in mind that the
+        // length/width of the map in tiles is:
+        // [Y or X]_PIXELS / 256 /  2^(MAX_ZOOM - zoom)
+        // at 6,400,000 pixels we can pan approximately 97 tiles at the most
+        // zoomed out level.
+        const Y_PIXELS = 6_400_000;
+        const X_PIXELS = 6_400_000;
+
+        // this is set by controls on the webpage
+        var opt = document.getElementById('opt').value;
+
+        // this fills the checkboxes on the Drawing and Advanced options sections, based on the options in the URL.
+        fillChecboxes(opt)
+        imageIsInverted = () => opt.toUpperCase().indexOf("I") !== -1;
+
+        // this is a selection marker that gets displayed on the map
+        const selectedLocationIcon = L.divIcon({
+            className: "selectedLocation",
+            iconSize: [15, 15],
+        });
+
+        // [0, 0] is a dummy location. It will be replaced by the user's click.
+        // The initial opacity is set to 0 so that it is not visible until the
+        // the user clicks on the map.
+        const selectedLocationMarker = L.marker([0, 0], {
+            icon: selectedLocationIcon,
+        }).setOpacity(0);
+
+
+        // once the user clicks, move the marker to that location and display it
+        function displaySource(latlng, ra, dec, scale) {
+            selectedLocationMarker.setLatLng(latlng);
+            selectedLocationMarker.setOpacity(1);
+            const locationString = `[${ra.toFixed(5)}, ${dec.toFixed(5)}]`;
+
+            $("div.selectedLocation").html(`<p class='selectedLocation'>${locationString}</p>`);
+
+            showNearest(ra, dec, scale);
+        }
+
+        // overlay controls that show the green lines HUD and the yellow text
+        // in the bottom left corner
+        const displayLabel = L.control.label({
+            position: "bottomleft",
+            minPixelScale: MIN_PIXEL_SCALE
+        });
+        const displayGrid = L.control.displayGrid({ position: "topright" });
+        const displayScale = L.control.naviScaleBar({
+            position: "bottomright",
+            minPixelScale: MIN_PIXEL_SCALE,
+            imperial: false,
+            updateWhenIdle: true
+        });
+
+        // The tiled navi layer
+        const navi = L.tileLayer.navi({
+            // navi options
+            referenceRA: URL_RA,
+            referenceDec: URL_DEC,
+            initialScale: MAX_PIXEL_SCALE,
+            imageJpegURL: IMAGEJPEGURL,
+            urlOptions: opt,
+            queryRadius: QUERY_RADIUS,
+
+            // leaflet tile layer options
+            // we set the max zoom to be 3 more than the native scale
+            // maxNativeZoom: MAX_ZOOM+3
+        });
+
+        // This event fires after all of the tiles are finished loading
+        // which offers a time buffer to reset moveLock (which tracks the
+        // distance from the refernece point of the map.)
+        navi.addEventListener("load", function () {
+            moveLock = false;
+        });
+
+        // This treats the coordinate as a simple image plane
+        L.CRS.Navi = L.extend({}, L.CRS.Simple, {
+            transformation: new L.Transformation(1 / Math.pow(2, MAX_ZOOM), 0, -1 / Math.pow(2, MAX_ZOOM), 0),
+        });
+
+        // custom leaflet map object
+        const map = L.naviMap('map', {
+            // navi options
+            maxPixelScale: MAX_PIXEL_SCALE, // the largest scale of the map
+            referenceRA: URL_RA,
+            referenceDec: URL_DEC,
+
+            // leaflet map options
+            crs: L.CRS.Navi,
+            minZoom: MIN_ZOOM,
+            maxZoom: MAX_ZOOM,
+            layers: [navi],
+            attributionControl: false,
+            maxBounds: L.latLngBounds(
+                L.latLng(-Y_PIXELS / 2, -X_PIXELS / 2),
+                L.latLng(Y_PIXELS / 2, X_PIXELS / 2),
+            ),
+        });
+
+        // add the currently transparent marker to the map
+        selectedLocationMarker.addTo(map);
+
+        // if in debug mode add the option to display the tile grid debug info
+        if (DEBUG) {
+            const debug = L.gridLayer.debugCoords({
+                referenceRA: URL_RA,
+                referenceDec: URL_DEC,
+                initialScale: URL_SCALE,
+            });
+
+            L.control.layers(
+                { "navi": navi },
+                { "debug": debug },
+                { "position": "bottomright" },
+            ).addTo(map);
+        }
+
+        // When the user clicks the map when  get the ra/dec of the click and
+        // move the marker and update the source display on the right
+        map.on("click", function (e) {
+            const dec = e.latlng.lat * MIN_PIXEL_SCALE / 3600 + navi.options.referenceDec;
+            const decCoef = getDecCoef(dec);
+            const ra = -e.latlng.lng * MIN_PIXEL_SCALE * decCoef / 3600 + navi.options.referenceRA;
+            const xy = map.project(e.latlng, map.getZoom());
+            const latlng = { lat: xy.y, lng: xy.x };
+            const radec = xyToRaDec(latlng, navi.options.referenceRA, navi.options.referenceDec, getScale(MAX_PIXEL_SCALE, map.getZoom()) / 3600);
+            displaySource(e.latlng, radec.ra, radec.dec, getScale(MAX_PIXEL_SCALE, map.getZoom()));
+            setTextLineCSS(imageIsInverted())
+        });
+
+        // If the label is enabled, the it needs to be updated when the map is moved. Also helps filling the coodinate and scale imput boxes.
+
+        function onMove(e) {
+            if (displayLabel._map) {
+                displayLabel.update(map);
+            }
+            fillInputCoordinatesAndScale()
+            const ra1 = map.options.referenceRA;
+            const dec1 = map.options.referenceDec;
+            const raDec = map.getCenterRaDec();
+            const hDistance = haversine_d(ra1, dec1, raDec.ra, raDec.dec);
+            console.log("move", hDistance, getDecCoef(raDec.dec));
+        }
+
+        // This will get called after the user has finihed panning. Doing it
+        // after the user has stopped moving the map allows controls the
+        // resetting the tile cache consistently because recentering the map
+        // is also a move event. moveLock is generally false, but is set to
+        // true during the update() call. This prevents the update() call
+        // from also triggering the tile refresh. After all of the tiles are
+        // loaded after the refresh, the moveLock is reset to false in the
+        // load event listener for the navi layer.
+        function checkForTileRefresh(e) {
+            const referenceRaDec = {
+                ra: map.options.referenceRA,
+                dec: map.options.referenceDec
+            };
+            const currentRaDec = map.getCenterRaDec();
+            const hDistance = haversine_d(referenceRaDec.ra, referenceRaDec.dec, currentRaDec.ra, currentRaDec.dec);
+
+            if (hDistance > 4 && moveLock === false) {
+                console.log("Resetting tile cache, updating reference ra/dec to:", currentRaDec);
+                update();
+            }
+        }
+
+        map.addEventListener("move", onMove);
+        map.addEventListener("moveend", checkForTileRefresh);
+
+        // when the map is ready set up the inital source selection
+        map.whenReady(function () {
+            const lng = 0;
+            const lat = 0;
+            displaySource(L.latLng(lat, lng), URL_RA, URL_DEC, getScale(MAX_PIXEL_SCALE, map.getZoom()));
+            setTextLineCSS(imageIsInverted());
+            displayScale.options.maxWidth = Math.round(map.getSize().x * 0.2);
+        });
+
+        // this initialzes the map display
+        map.setView([0, 0], initialZoom);
+
+        function reCenter() {
+            map.panTo(selectedLocationMarker._latlng);
+        }
+
+        // enable disable the label and grid controls ==========================
+        function toggleLabel() {
+            if (displayLabel._map) {
+                map.removeControl(displayLabel);
+            } else {
+                displayLabel.addTo(map);
+                setTextLineCSS(imageIsInverted());
+            }
+        }
+
+        // make the top right control conatiner take up the whole map
+        //$(".leaflet-top.leaflet-right").css("width", "100%");
+        //$(".leaflet-top.leaflet-right").css("height", "100%");
+        function toggleGrid() {
+            if (displayGrid._map) {
+                map.removeControl(displayGrid);
+                map.removeControl(displayScale);
+            } else {
+                displayGrid.addTo(map);
+                displayScale.addTo(map);
+                setTextLineCSS(imageIsInverted());
+            }
+        }
+        // =====================================================================
+
+        // when the update button is clicked, update the map
+        function update() {
+            tryget = (s) => {
+                const e = document.getElementById(s);
+                return e ? parseFloat(e.value) : null;
+            }
+            const inputRA = tryget("ra");
+            const inputDec = tryget("dec");
+            const scale = tryget("scale");
+            console.log(inputRA, inputDec, scale);
+            moveLock = true;
+            navi.options.referenceRA = inputRA;
+            navi.options.referenceDec = inputDec;
+            map.options.referenceRA = inputRA;
+            map.options.referenceDec = inputDec;
+            map.setView(L.latLng(0, 0), map.getZoom());
+            navi.redraw();
+            latlng = L.latLng(0, 0);
+            selectedLocationMarker.setLatLng(latlng);
+
+            displaySource(latlng, inputRA, inputDec, scale);
+        }
+
+        // resolves object based on its name and reloads page with map centered on that object.
+        function runNameResolver() {
+            var name = String(document.getElementById('name').value);
+            return resolveName(name, "../MoreTools/Resolver", "")
+        }
+
+        // resolver helper
+        function resolveName(name, resolverUrl, callbackUrl) {
+            $.ajax({
+                type: "GET",
+                url: resolverUrl + "?name=" + name,
+                success: function (response) {
+                    if (response.indexOf("Error:") == 0) {
+                        alert(response);
+                    }
+                    else {
+                        var s = response.split('\n');
+                        window.location = callbackUrl + '?name=' + name + '&ra=' + s[1].substring(4) + '&dec=' + s[2].substring(5);
+                    }
+                },
+                error: function (err) {
+                    alert("Error: Could not resolve name.");
+                }
+            });
+        }
+
+        // fills the coordinate and scale input boxes, based on the current map's values
+        function fillInputCoordinatesAndScale() {
+            const raDec = map.getCenterRaDec();
+            const scale = map.getScale();
+
+            document.getElementById("ra").value = raDec.ra
+            document.getElementById("dec").value = raDec.dec
+            document.getElementById("scale").value = scale
+        }
+
+        // fills the checkboxes on the Drawing and Advanced options sections.
+        function fillChecboxes(urlOptions) {
+            var v = urlOptions.toUpperCase();
+
+            var p = ["G", "L", "P", "S", "O", "B", "F", "M", "Q", "I", "A", "X"];
+            var f = ["Grid", "Label", "PhotoObjs", "SpecObjs", "Outline",
+                "BoundingBox", "Fields", "Masks", "Plates", "InvertImage", "APOGEE", "2MASS Images"];
+
+            var o = "";
+            for (var i = 0; i < p.length; i++) {
+                var state = v.indexOf(p[i]) > -1;
+                if (state) {
+                    o += p[i];
+                }
+                if (document.getElementById(f[i]) !== null) {
+                    document.getElementById(f[i]).checked = state;
+                }
+            }
+        }
+
+
+
+    </script>
+    @* <script src="~/js/navigateVisual.js"></script> *@
+    <script src="~/js/wz_tooltip.js"></script>
+}

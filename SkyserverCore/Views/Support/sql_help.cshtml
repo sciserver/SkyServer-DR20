@@ -1,0 +1,800 @@
+﻿
+@{
+    //Globals globals = new Globals();
+    Layout = "/Views/Shared/_SupportLayout.cshtml";
+    ViewData["Title"] = "SQL in SkyServer";
+    //ViewData["thedataReleaseNumber"] = "17";
+
+
+}
+<div class="main-text" id="thetop">
+    <h1>@ViewData["Title"]</h1>
+    <div class="row">
+        <div class="col">
+            SQL is the <em>Structured Query Language</em>, a standard means of asking for data from databases, and is used to
+            query the Catalog Archive Server (CAS). This page provides a brief overview of SQL.
+
+            Query examples are also available, with comments, as well as a page of links to more detailed off-site documentation.
+
+        </div>
+        <div class="col">
+            <ul class="rhs-pagemenu">
+                <li><a href="#overview">Database Fundamentals</a></li>
+                <li><a href="#overview">Query Fundamentals</a></li>
+                <li><a href="#operators">Simple Logical and Mathematical Operators</a></li>
+                <li><a href="#flags">Querying Bit Flags</a></li>
+                <li><a href="#clean">Clean Photometry</a></li>
+                <li><a href="#invalid">Excluding Invalid Data Values</a></li>
+                <li><a href="#precision">Changing Precision of Query Output</a></li>
+                <li><a href="#join">Joins: Querying With Multiple Tables</a></li>
+                <li><a href="#output">Manipulating Query Output</a></li>
+                <li><a href="#optquery">Optimizing Queries</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <h2 id="overview">Database Fundamentals</h2>
+        </div>
+        <div class="col">
+            <a href="#thetop" class="totop">Back to top</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <p>
+                The CAS provides access to SDSS-III catalog data that is stored in a
+                relational database management system (DBMS) for data integrity and access
+                speed.  The data is organized into tables in a relational database.  The
+                SkyServer is the Web portal to the CAS databases and allows you to
+                submit SQL queries to extract the data that you need from these
+                databases.  However, you do not usually need to specify which database
+                your query is run on, since the SkyServer is configured by default to
+                submit your queries to a particular database.  This site is configured
+                to submit your queries to the <strong><em>@ViewData["DatabaseName"]</em></strong> database,
+                which contains the best data and most recent processing for the entire released sky area.
+            </p>
+
+            <p>
+                The bestdr16 database contains a large number of tables, some of which contain photometric
+                measurements (such as PhotoObj), spectroscopic measurements (such as SpecObj), or information
+                about the observing conditions (Field) or survey geometry(TileBoundary). See the
+                <a href="/Support/intro#sdss">Introduction to the Data Model</a> page for more details.
+            </p>
+
+            <p>
+                In addition to the tables, we have defined <em>Views</em>, which can be thought of as virtual
+                tables and are subsets or combinations of the data stored in the tables. Views are queried the
+                same way Tables are; they exist just to make your life easier. For instance, the view Galaxy can
+                be used to get photometric data on objects we classify as galaxies, without having to specify the
+                classification in your query.
+            </p>
+
+            <p>
+                Both the SkyServer and CasJobs interfaces have a <a href="/MoreTools/browser">Schema Browser</a>.
+                It shows you all of the available databases, the tables in each database, and the quantities stored
+                in each column of the tables.
+            </p>
+
+            <p>
+                Finally, we have created a variety of <em>functions</em> and <em>stored procedures</em> which let you
+                easily perform some common operations.  Usually, their names are prefixed by <em>f</em> or <em>sp</em>,
+                like in <em>fPhotoStatus</em> or <em>spGetFiberList</em>. The full list of functions and store procedures
+                is found in the <a href="/MoreTools/browser">Schema Browser</a>. Note that some functions are scalar-valued,
+                meaning that they return a single value, while others (such as the commonly used <em>dbo.fGetNearbyObjEq</em>,
+                are table-valued; they actually return a table of data, and not a single number. This is important when
+                interpreting the returned data and performing <a href="#join">joins</a>.
+            </p>
+
+            <p>
+                Please note the caution about using function calls as noted in the <a href="#optquery">Optimizing Queries</a>
+                section when attempting queries over that return a large number of objects.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <h2 id="query">Query Fundamentals</h2>
+        </div>
+        <div class="col">
+            <a href="#thetop" class="totop">Back to top</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <p>
+                Now that you have an overview of the database structure, how can you actually get data out? You can
+                either use one of the form-based <a href="/SearchTools">Search Tools</a>, , or you can choose to write
+                your own query using SQL using the <a href="/SearchTools/sql">SQL Search</a> tool. Running a SQL query
+                is the most direct and powerful way to interact with the database. The following is a brief introduction
+                to writing SkyServer SQL queries. You can view other help pages like <b><i>Cooking with Sloan</i></b> and
+                <b><i>SQL Tutorial</i></b> for additional help on writing SQL queries in SkyServer.
+            </p>
+
+            <p>The most basic query consists of three parts:</p>
+
+            <ol>
+                <li>A <strong>SELECT</strong> clause, which specifies the parameters you wish to retrieve;</li>
+                <li>A <strong>FROM</strong> clause, which specifies the database tables you want to extract the data from;</li>
+                <li>A <strong>WHERE</strong> clause, which specifies the limitations/predicates you want to place on the extracted data.</li>
+            </ol>
+
+            <p>
+                The WHERE clause is not necessary if you want to retrieve parameters of all objects in a specified table, but this
+                typically will be an overwhelming amount of data!
+            </p>
+
+            <p>
+                Note that the query language is insensitive to splitting the query over many lines. It is also <strong>NOT</strong>
+                case sensitive. To make queries more readable, it is common practice to write the distinct query clauses on separate
+                lines. The <strong><em>Sample Queries</em></strong> button on the CasJobs Query page provides a variety of samples,
+                ordered in complexity. For instance, to obtain the list of unique <b>Fields</b> that have been loaded into the
+                database, we use:
+            </p>
+
+            <pre>
+select fieldID
+from field
+</pre>
+
+            <p>
+                You can just copy and paste this (or any other) query into the <a href="/SearchTools/sql">Sql Search</a> tool
+                of SkyServer, and press submit, or into the <a href="http://skyserver.sdss.org/casjobs/">CasJobs</a> query
+                window, and press the submit button.
+            </p>
+
+            <p>If we want to retrieve multiple parameters from the database, we separate them with commas:</p>
+
+            <pre>
+select ra, dec
+from galaxy
+</pre>
+            <p>
+                Of course, the parameters you request must be included in the table(s) you are querying! Now, let's
+                say we want magnitudes of all bright galaxies. We will need to specify a magnitude range to do this:
+            </p>
+
+            <pre>
+SELECT u,g,r,i,z
+FROM Galaxy
+WHERE r < 12 and r > 0
+</pre>
+
+            <p>
+                Here, we have used the WHERE clause to provide a magnitude range. The and operator is used to require that multiple limits be met. This leads us to...
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <h2 id="operators">Simple Logical and Mathematical Operators</h2>
+        </div>
+        <div class="col">
+            <a href="#thetop" class="totop">Back to top</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <p>
+                Not only can we place limits on individual parameters, we can place multiple limits using logical operators,
+                as well as place limits on the results of mathematical operations on multiple parameters. We may also retrieve
+                results that are logical joins of multiple queries. Here we list the <a href="#logical">logical</a>,
+                <a href="#comparison">comparison</a>, and <a href="#mathematical">mathematical</a> operators.
+            </p>
+
+            <p><a name="logical"></a>The LOGICAL operators are AND,OR,NOT; they work as follows:</p>
+
+            <table border="1" cellspacing="0" cellpadding="4">
+                <tbody>
+                    <tr><th><tt><i>a</i></tt></th><th><tt><i>b</i></tt></th><th><tt><i>a</i></tt> AND <tt><i>b</i></tt></th><th><tt><i>a</i></tt> OR <tt><i>b</i></tt></th></tr>
+                    <tr><td>TRUE</td><td>TRUE</td><td>TRUE</td><td>TRUE</td></tr>
+                    <tr><td>TRUE</td><td>FALSE</td><td>FALSE</td><td>TRUE</td></tr>
+                    <tr><td>TRUE</td><td>NULL</td><td>NULL</td><td>TRUE</td></tr>
+                    <tr><td>FALSE</td><td>FALSE</td><td>FALSE</td><td>FALSE</td></tr>
+                    <tr><td>FALSE</td><td>NULL</td><td>FALSE</td><td>NULL</td></tr>
+                    <tr><td>NULL</td><td>NULL</td><td>NULL</td><td>NULL</td></tr>
+                </tbody>
+            </table>
+
+            <p><a name="comparison"></a>When comparing values, you will use the COMPARISON operators:</p>
+
+            <table border="1" cellspacing="0" cellpadding="4" <tr=""><tbody><tr><th>Operator</th><th>Description</th></tr>
+<tr><td> <tt class="LITERAL">&lt;</tt> </td><td>less than</td></tr>
+<tr><td> <tt class="LITERAL">&gt;</tt> </td><td>greater than</td></tr>
+<tr><td> <tt class="LITERAL">&lt;=</tt> </td><td>less than or equal to</td></tr>
+<tr><td> <tt class="LITERAL">&gt;=</tt> </td><td>greater than or equal to</td></tr>
+<tr><td> <tt class="LITERAL">=</tt> </td><td>equal</td></tr>
+<tr><td> <tt class="LITERAL">&lt;&gt;</tt> or <tt class="LITERAL">!=</tt> </td><td>not equal</td></tr>
+</tbody></table>
+
+            <p>
+                In addition to the comparison operators, the special BETWEEN construct is available. <em>a</em> BETWEEN
+                <em>x</em> and <em>y</em> is equivalent to <em>a</em> >= <em>x</em> AND <em>a</em> <= <em>y</em>.
+            </p>
+
+            <p>
+                Similarly, <em>a</em> NOT BETWEEN
+                <em>x</em> and <em>y</em> is equivalent to <em>a</em> < <em>x</em> OR <em>a</em> > <em>y</em>.
+            </p>
+
+            <p><a name="mathematical"></a>Finally, the MATHEMATICAL operators (both numeric and bitwise) are:</p>
+
+            <table border="1" cellspacing="0" cellpadding="4">
+                <tbody>
+                    <tr><th align="LEFT" valign="TOP">Name</th><th align="LEFT" valign="TOP">Description</th><th valign="TOP">Example</th><th valign="TOP">Result</th></tr>
+                    <tr><td> <tt class="LITERAL">+</tt> </td><td>Addition</td><td>2 + 3</td><td>5</td></tr>
+                    <tr><td> <tt class="LITERAL">-</tt> </td><td>Subtraction</td><td>2 - 3</td><td>-1</td></tr>
+                    <tr><td> <tt class="LITERAL">*</tt> </td><td>Multiplication</td><td>2 * 3</td><td>6</td></tr>
+                    <tr><td> <tt class="LITERAL">/</tt> </td><td>Division </td><td>4 / 2</td><td>2</td></tr>
+                    <tr><td> <tt class="LITERAL">%</tt> </td><td>Modulo (remainder)</td><td>5 % 4</td><td>1</td></tr>
+                    <tr><td> <tt class="LITERAL">POWER</tt> </td><td>Exponentiation</td><td>POWER (2.0,3.0)</td><td>8.0</td></tr>
+                    <tr><td> <tt class="LITERAL">SQRT</tt> </td><td>Square root</td><td>SQRT (25.0)</td><td>5.0</td></tr>
+                    <tr><td> <tt class="LITERAL">ABS</tt> </td><td>Absolute value</td><td>ABS (-5.0)</td><td>5.0</td></tr>
+                    <tr><td> <tt class="LITERAL">&amp;</tt> </td><td>Bitwise AND</td><td>91 &amp; 15<br>01011011 &amp; 00001111</td><td>11<br>00001011</td></tr>
+                    <tr><td> <tt class="LITERAL">|</tt> </td><td>Bitwise OR</td><td>32 | 3<br>00100000 | 00000011</td><td>35<br>00100011</td></tr>
+                    <tr><td> <tt class="LITERAL">^</tt> </td><td>Bitwise XOR</td><td>17 # 5<br>00010001 # 00000101</td><td>20<br>00010100</td></tr>
+                    <tr><td> <tt class="LITERAL">~</tt> </td><td>Bitwise NOT</td><td>~1</td><td>-2</td></tr>
+                    <tr><td> <tt class="LITERAL">AVG</tt> </td><td>Average</td><td>AVG(ModelMag_r)</td><td></td></tr>
+                    <tr><td> <tt class="LITERAL">MIN</tt> </td><td>Minimum</td><td>MIN(ModelMag_r)</td><td></td></tr>
+                    <tr><td> <tt class="LITERAL">MAX</tt> </td><td>Maximum</td><td>MAX(ModelMag_r)</td><td></td></tr>
+                    <tr><td> <tt class="LITERAL">LOG</tt> </td><td>Natural Logarithm</td><td>LOG(petroMag_r)</td><td></td></tr>
+                    <tr><td> <tt class="LITERAL">LOG10</tt> </td><td>Base-10 Logarithm</td><td>LOG10(petroMag_r)</td><td></td></tr>
+                    <tr><td> <tt class="LITERAL">EXP</tt> </td><td>Exponential Value (<i>e</i><sup>x</sup>)</td><td>EXP(2.5)</td><td>12.182494</td></tr>
+                </tbody>
+            </table>
+
+            <p>
+                In addition, the usual mathematical and trigonometric functions are available in SQL, such as COS, SIN, TAN,
+                ACOS, etc.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <h2 id="flags">Querying Bit Flags</h2>
+        </div>
+        <div class="col">
+            <a href="#thetop" class="totop">Back to top</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <p>
+                Several SDSS tables contain bit-encoded flags to indicate various types of information about the
+                object or quantity in question (e.g., the PhotoObjAll table and the PhotoTag view each have the
+                <strong>flags</strong> column, SpecObj has <strong>zWarning</strong> and various targeting flags etc.).
+            </p>
+
+            <p>
+                One of the most important uses of bit flags is to indicate why an object was targeted for spectroscopy.
+                A list of spectroscopic target flags is available on the <a href="https://www.sdss.org/dr16/spectro/targets/">
+                    Optical Spectra Target Flags
+                </a> page.
+            </p>
+
+            <!--<p>
+        This section describes how you can test for flag values in your query. For sample queries that demonstrate
+        the use of flags, see the <span class="todo">TODO: Using flags</span>, <span class="todo">
+            TODO: Diameter limited
+            sample
+        </span>, <span class="todo">TODO: LRG sample</span>, <span class="todo">
+            TODO: Clean photometry with
+            flags - stars
+        </span> and <span class="todo">
+            TODO: Clean photometry with
+            flags - galaxies
+        </span> sample queries for examples on how to use flags.
+    </p>-->
+            <p>
+                This section describes how you can test for flag values in your query. For sample queries that demonstrate
+                the use of flags, see the <strong>Using flags</strong>, <strong>Diameter limited sample</strong>,
+                <strong>LRG sample</strong>, <strong>Clean photometry with flags - stars</strong>, and
+                <strong>Clean photometry with flags - galaxies</strong> 
+                <a href="@Url.Action("realquery", "Support")" target="_blank">Sample Queries <span class="fas fa-external-link-alt"></span></a> 
+                for examples on how to use flags.
+            </p>
+
+            <h3 id="singleflag">Checking a single flag</h3>
+
+            <p>To return rows for which the flag is set, the basic syntax for the constraint is:</p>
+
+            <pre>(flag-column & bitmask) != 0</pre>
+
+            <p>and to return rows for which the flag is not set:</p>
+
+            <pre>(flag-column & bitmask) = 0</pre>
+
+            <p>
+                where bitmask is the binary value in which the bit corresponding to the flag is 1 and all other bits
+                are 0. You can use the flag functions provided by the SkyServer (listed in the
+                <a href="/MoreTools/browser">Schema Browser</a>)  to get the bitmask for a given flag, but if you
+                are scanning a large fraction of a large table like PhotoObj, you are better off not making a function
+                call for each row, and in that case you should first get the actual binary value of the bitmask first
+                and substitute that instead. This is described in the <a href="#dbofunctions">Using dbo functions</a> in
+                your query subsection of the <a href="#optquery">Optimizing Queries</a> section below.
+            </p>
+
+            <p>For example, to select objects for which the BLENDED flag is set in PhotoTag, you would use a query like:</p>
+
+            <pre>
+SELECT top 10 objid, flags FROM PhotoTag
+WHERE flags & dbo.fPhotoFlags('BLENDED') > 0</pre>
+
+            <p>and to select only objects for which the flag is NOT set, use</p>
+
+            <pre>
+            SELECT top 10 objid, flags FROM PhotoTag
+            WHERE flags & dbo.fPhotoFlags('BLENDED') = 0</pre>
+
+            <h3 id="multipleflags">Checking multiple flags</h3>
+
+            <p>To test if multiple flags are set, you can combine the values by adding them and then testing the result.</p>
+
+            <p>
+                To select objects for which all of several flags are set, generate the combined bitmask by adding the individual
+                flag bitmasks, then compare the result of ANDing the combined bitmask with the flag column with the combined
+                bitmask itself, e.g.,
+            </p>
+
+            <pre>
+SELECT top 10 objid, flags FROM PhotoTag
+WHERE 
+    ( flags & (dbo.fPhotoFlags('NODEBLEND')
+               + dbo.fPhotoFlags('BINNED1')
+	       + dbo.fPhotoFlags('BINNED2')) ) 
+	= ( dbo.fPhotoFlags('NODEBLEND')
+            + dbo.fPhotoFlags('BINNED1')
+	    + dbo.fPhotoFlags('BINNED2') )
+</pre>
+
+            <p>
+                To select objects for which <u>at least one</u> of several flags is set, you just need to check that ANDing the
+                combined bitmask with the flag column returns a non-zero result, e.g.,
+            </p>
+
+            <pre>SELECT top 10 objid, flags FROM PhotoTag
+WHERE 
+    ( flags & (dbo.fPhotoFlags('NODEBLEND')
+               + dbo.fPhotoFlags('BINNED1')
+               + dbo.fPhotoFlags('BINNED2')) ) > 0</pre>
+
+            <p>
+                To select objects for which <u>none</u> of several flags is set, the result of ANDing the flag column
+                with the combined bitmask must be 0, e.g.,
+            </p>
+
+            <pre>SELECT top 10 objid, flags FROM PhotoTag
+            WHERE
+            ( flags & (dbo.fPhotoFlags('NODEBLEND')
+            + dbo.fPhotoFlags('BINNED1')
+            + dbo.fPhotoFlags('BINNED2')) ) = 0</pre>
+
+            <p>
+                As mentioned above, if you are running a query that is expected to match a large number of rows (millions),
+                it is better to first obtain the binary bitmask resulting from the multiple flag arithmetic and using that
+                single bitmask instead of repeated function calls to the flag functions, as described in the
+                <a href="#dbofunctions">Using dbo functions</a> in your query subsection of the
+                <a href="#optquery">Optimizing Queries</a> section below.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <h2 id="clean">Clean Photometry</h2>
+        </div>
+        <div class="col">
+            <a href="#thetop" class="totop">Back to top</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <p>
+                The SDSS photo pipeline sets a number of flags that indicate the quality of the photometry for a given object
+                in the catalog. If you desire objects with only clean photometry for science, you should be aware that you
+                need to filter out unwanted objects yourself in your query. This is not done automatically for you (e.g. with a
+                view of the PhotoObjAll table). The main reason is that the flag constraints that are required for this filtering
+                often impose a significant performance penalty on your query.
+            </p>
+
+            There is a single up or down flag that is available in the PhotoObjAll table (and its views) called "clean" that is
+            set to 1 if the photometry meets our definition of good photometry, and the use of this shorthand flag is
+            illustrated in the <strong>Clean Photometry</strong> sample query. This is meant to provide a simple way
+            to select objects with clean photometry. However, if you do not trust this or you want to be more specific
+            and use the individual photo flags to select objects that meet your criteria for "clean photometry", this
+            is illustrated in two other sample queries: <strong>Clean Photometry with flags - Stars</strong> and
+            <strong>Clean Photometry with flags - Galaxies</strong> <a href="@Url.Action("realquery", "Support")" target="_blank">Sample Query <span class="fas fa-external-link-alt"></span></a> .</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <h2 id="invalid">Excluding Invalid Data Values</h2>
+        </div>
+        <div class="col">
+            <a href="#thetop" class="totop">Back to top</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <p>
+                As mentioned in the Early Data Release paper
+                (<a href="https://ui.adsabs.harvard.edu/abs/2002AJ....123..485S/abstract" target="_blank">Stoughton et al. 2002</a>),
+                the database designates quantities that are not calculated for a particular object in a table with special values,
+                as follows:
+            </p>
+            <ul>
+                <li>The value of a quantity that has not been calculated is set to <strong>-9999</strong></li>
+                <li>The value of an error that has not been calculated is set to <strong>-1000</strong></li>
+            </ul>
+
+            <p>
+                To exclude such invalid values from your query result, you should include constraints in your WHERE clause explicitly
+                to filter them out, e.g.
+            </p>
+
+            <pre>SELECT ra,dec,u,err_u FROM PhotoObj
+WHERE 
+	ra BETWEEN 180 AND 181
+	AND dec BETWEEN -0.5 AND 0.5
+	AND u BETWEEN -9999 AND 20.0 	-- or "u > -9999 AND u < 20.0", 
+					-- instead of just "u < 20.0"
+	AND err_u BETWEEN -1000 AND 0.1	-- or err_u > -1000 AND err_u < 0.1, 
+					-- instead of just "err_u < 0.1"</pre>
+
+
+
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <h2 id="precision">Changing Precision of Query Output</h2>
+        </div>
+        <div class="col">
+            <a href="#thetop" class="totop">Back to top</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <p>
+                Use the STR(column,n,d) SQL construct (where n is the total number of digits and d is the number of
+                decimal places) to set the precision of the column that your query requests. The SkyServer returns
+                values with a default precision that is set for each data type, and this may not be enough for columns
+                like ra, dec etc. See the <strong>Selected neighbors in run</strong> or
+                <strong>Uniform Quasar Sample</strong> 
+                <a href="@Url.Action("realquery", "Support")" target="_blank">Sample Queries <span class="fas fa-external-link-alt"></span></a>
+                queries for examples of how to use STR.
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <h2 id="join">Joins: Querying with Multiple Tables</h2>
+        </div>
+        <div class="col">
+            <a href="#thetop" class="totop">Back to top</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <p>
+                You may wish to obtain quantities from multiple tables, or place constraints on quantities in one table while
+                obtaining measurements from another. For instance, you may want magnitudes (from PhotoObj) from all objects
+                spectroscopically identified (SpecObj) as galaxies. To perform these types of queries, you must use a <strong><em>join</em></strong>.
+                You can join any two (or more) tables in the databases as long as they have some quantity in common (typically an
+                object or field ID). To actually perform the join, you must have a JOIN subclause in the FROM clause of your query
+                that specifies the common quantity to be equal in the two tables. Here is an example, getting the g magnitudes
+                for stars in fields where the PSF fitting worked well:
+            </p>
+
+            <pre>
+SELECT TOP 10 s.psfMag_g
+FROM Star s JOIN Field f ON s.fieldID = f.fieldID
+WHERE
+  s.psfMag_g < 20 
+  AND  f.pspStatus = 2</pre>
+
+            <p>
+                Notice how we define abbreviations for the table names in the FROM clause; this is not necessary but makes for
+                a lot less typing. Also, you do not have to ask for quantities to be returned from all the tables. You
+                <strong><em>must</em></strong> specify all the tables on which you place constraints (including the join)
+                in the FROM clause, but you can use any subset of these tables in the SELECT. If you use more than
+                two tables, they do not all need to be joined on the same quantity. For instance, this three way join
+                is perfectly acceptable:
+            </p>
+
+            <pre>
+SELECT TOP 10 p.objID,f.field,z.z
+FROM PhotoObj p 
+   JOIN Field f ON f.fieldid = p.fieldid
+   JOIN photoz z ON p.objid = z.objid
+WHERE
+   f.psfWidth_r > 1.2
+   AND  p.colc > 400.0</pre>
+
+            <p>
+                The type of joins shown above are called <strong><em>inner joins</em></strong>. In the above examples, we only return those
+                objects which are matched between the multiple tables. If we want to include all rows of one of the
+                tables, regardless of whether or not they are matched to another table, we must perform an <strong><em>outer join</em></strong>.
+                One example is to get photometric data for all objects, while getting the spectroscopic data for those
+                objects that have spectroscopy.
+            </p>
+
+            <p>
+                In the example below, we perform a <strong><em>left outer join</em></strong>, which means that we will get all entries
+                (regardless of matching) from the table on the left side of the join. In the example below, the join is on
+                <strong>P.objID = s.BestObjID</strong>; therefore, we will get all photometric (P) objects, with data from
+                the spectroscopy if it exists. If there is no spectroscopic data for an object, we'll still get the photometric
+                measurements but have nulls for the corresponding spectroscopy.
+            </p>
+
+            <pre>select top 100 P.objID, P.ra, P.dec, S.SpecObjId, S.ra, S.dec
+from PhotoObj as P left outer join SpecObjAll as S
+on P.objID = s.BestObjID</pre>
+
+            <p>
+                When using table valued functions, you must do the join explicitly (rather than using "="). To do this, we use
+                the syntax:
+            </p>
+
+            <p>SELECT quantities</p>
+            <p>FROM <em>table1</em></p>
+            <p>JOIN <em>table2</em> on <em>table1.quantity = table2.quantity</em></p>
+            <p>WHERE constraints</p>
+
+            <p>
+                For instance, in the example below, we use the function dbo.fGetNearbyObjEq to get all objects within a
+                given radius (in this case, 1') of a specified coordinate. This is a table-valued, so it returns a table,
+                containing the ObjIDs and distances of nearby objects. We want to get further photometric parameters on the
+                returned objects, so we must join the output table with PhotoObj:
+            </p>
+
+            <pre>SELECT G.objID, GN.distance
+FROM Galaxy as G
+JOIN dbo.fGetNearbyObjEq(115.,32.5, 1.0) AS GN
+  ON G.objID = GN.objID 
+WHERE (G.flags & dbo.fPhotoFlags('saturated')) = 0</pre>
+
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <h2 id="output">Manipulating Query Output</h2>
+        </div>
+        <div class="col">
+            <a href="#thetop" class="totop">Back to top</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <p>
+                SQL provides a number of ways to reorder, group, or otherwise arrange the output of your queries. Some of
+                these options are:
+            </p>
+
+            <ul>
+                <li>
+                    <strong>count:</strong> Just tell me how many objects would be returned by my query. You can specify a
+                    column name as the argument to the count function or just "*" to mean all columns. It doesn't really matter
+                    (unless you are including a DISTINCT qualifier, see below) since it will count all rows that match your
+                    query anyway. Example:<pre>
+SELECT count(*) 
+FROM Galaxy
+WHERE ra between 180.1 and 180.5</pre>
+                </li>
+                <li>
+                    <strong>distinct:</strong> Return only the unique values of the quantities requested in the SELECT
+                    statement. Example:<pre>
+SELECT distinct run 
+FROM Field</pre>
+                    Here a COUNT would return different counts depending on the column you selected, e.g.
+                    <pre>SELECT count(distinct run) 
+FROM Field</pre>
+                    would return a different number in general from:
+                    <pre>SELECT count(distinct field) 
+FROM Field</pre>
+                </li>
+                <li>
+                    <strong>top:</strong> Return only the first n rows of the query results. We've already been using
+                    this above. Note that the rows selected in the TOP x are not deterministic, i.e., there is no order
+                    implied in the rows selected. This is true of all database queries in general. You have to explicitly
+                    enforce an order in your query if you want, and it is an expensive option in terms of query execution
+                    time usually (see ORDER BY clause below). Example:<pre>
+SELECT top 10 r
+FROM Star</pre>
+                </li>
+                <li>
+                    <strong>order by:</strong> Order the output by the specified quantities. Default is ascending order,
+                    but you can specify descending as well. You can also order by multiple columns. Example:<pre>SELECT top 10 u,g,r
+FROM Star
+order by g,r desc</pre>
+                    Note how repeatedly executing this query returns the same 100 rows. This is not true of the previous query,
+                    especially if you run it at different times so the cache does not come into play.
+                </li>
+                <li>
+                    <strong>group by:</strong> Group the output by the specified quantities. For instance, you could have all
+                    the stars in the output, followed by the galaxies. You could also perform operations on the grouped
+                    quantities. You could get the min and max magnitudes for stars and galaxies separately, as shown below:
+                    <pre>SELECT min(r),max(r)
+                    FROM PhotoPrimary
+                    group by type</pre>
+
+                    You can use this to count how many of each object type is loaded as primary photometric objects, for instance:
+
+                    <pre>
+SELECT count(r)
+FROM PhotoPrimary
+group by type</pre>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <h2 id="optquery">Optimizing Queries</h2>
+        </div>
+        <div class="col">
+            <a href="#thetop" class="totop">Back to top</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+
+            <p>
+                It is easy to construct very complex queries which can take a long time to execute. When writing queries,
+                one can often rewrite them to run faster. This is called optimization.
+            </p>
+
+            <p>
+                The first, and most trivial, optimization trick is to use the minimal Table or View for your query. For
+                instance, if all you care about are galaxies, use the Galaxy view in your FROM clause, instead of PhotoObj.
+                We have also created a 'thin' version of PhotoObjAll, called PhotoTag. This vertical subset contains all the
+                objects in PhotoObjAll, but only a subset of the measured quantities. Using the PhotoTag view to speed up the
+                query only makes sense if you do NOT want parameters that are only available in the full PhotoObjAll.
+            </p>
+
+            <p>
+                It is extremely useful to think about how a database handles queries, rather than trying to write a plain,
+                sequential list of constraints. NOT every query that is syntactically correct will necessarily be efficient;
+                the built-in query optimizer is not perfect! Thus, writing queries such that they use the tricks below can
+                produce significant speed improvements.
+            </p>
+
+            <h3 id="indices">Using indices in your query</h3>
+
+            <p>
+                Another simple way to make queries faster is to use indexed quantities to search on. There are two types
+                of indices in the CAS, indices built into the database, and an external spatial index that we have added to
+                make spatial searches much faster, called <a href="http://www.skyserver.org/htm/" target="_blank">
+                    Hierarchical
+                    Triangular Mesh (HTM)
+                </a>. The latter is explicitly invoked by using the built-in spatial search functions like
+                <em>fGetNearbyObjEq</em> (does a radial search in equatorial coordinates), or
+                <em>fGeObjFromRectEq</em> (searches in a rectangular area). Database indices are
+                invoked automatically when you include columns in your search (in the WHERE clause) that have indices
+                built on them. There are 3 types of database indices:
+            </p>
+
+            <ol>
+                <li>
+                    <strong>Primary Key (PK) indices:</strong> these are also called
+                    clustered indices because the data is physically arranged (clustered) on disk in the ascending order
+                    of this key. Each table has exactly one clustered or PK index, built on its primary search key. For
+                    most of the photometric data tables, this is the <strong><em>objID</em></strong> column, and for
+                    most of the spectroscopic data tables, this is the <strong><em>specoObjID</em></strong> column.
+                </li>
+                <li>
+                    <strong>Primary Key (PK) indices:</strong>  these are indices built on columns that define a relationship
+                    with other tables, e.g. objID in the SpecObjAll table is a foreign key on the PhotoObjAll table. Having
+                    FK indices helps to speed up queries that include a JOIN between the SpecObjAll table (and its associated views)
+                    and the PhotoObjAll table (and its views).
+                </li>
+                <li>
+                    <strong>Covering indices:</strong> these are indices created on (groups of) columns that are frequently
+                    used (together). Thus they "cover" the search space defined by those columns. They may be unique or
+                    non-unique (allow duplicates).
+                </li>
+            </ol>
+
+            <p>
+                All database indices defined on a given table in the CAS are listed in the <a href="/MoreTools/browser">
+                    Schema
+                    Browser
+                </a> under the <em>Indices</em> tab. If you click on the <em>Indices</em> tab,
+                you will get a listing of all indices for all tables. If you want to view the indices for a single table, expand the
+                <em>Indices</em> tab, scroll down the list to the table you want and just click on the table name to
+                see all its indices.
+            </p>
+
+            <p>
+                If you must search on non-indexed columns in addition to the indexed ones, you can still benefit by first
+                performing a query using only the indexed quantities, and then select those parameters from the returned subset
+                of objects. An indexed quantity is one where a look-up table has effectively been calculated, so that the
+                database software does not have to do a time-consuming sequential search through all the objects in the table.
+                For instance, sky coordinates cx,cy,cz are indexed using a Hierarchical Triangular Mesh (HTM). So, you can make
+                a query faster by rewriting it such that it is nested; the inner query grabs the entire row for objects of
+                interest based on the indexed quantities, while the outer query then gets the specific quantities desired.
+            </p>
+
+
+            <h3 id="dbofunctions">Using dbo functions in your query</h3>
+
+            <p>
+                Finally, a word of caution about using function calls in queries. If your query is going to match a large
+                number of objects (million or more), using a function call, especially one that operates on a constant or
+                literal, in the WHERE clause is not a good idea, because the function will be called once per matching row in that
+                table, resulting in a significant performance hit. Here is an example of this:
+            </p>
+
+            <pre>SELECT ... 
+FROM PhotoObj
+WHERE
+    flags & dbo.fPhotoFlags('BLENDED') > 0</pre>
+
+            <p>In this case, it would be better to first do the pre-query:</p>
+
+            <pre>SELECT dbo.fPhotoFlags('BLENDED')</pre>
+
+            <p>to get the bitmask value for that flag, and then rewrite the above query as:</p>
+
+            <pre>
+SELECT ... 
+FROM PhotoObj
+WHERE
+    flags & 8 > 0</pre>
+
+            <p>
+                This will avoid the wastefully repeated function call for each and every photoObj in the table. This is even
+                more important when you are using multiple flags and you can reduce the comparison to a single bitmask
+                using flag arithmetic. In the final example above in the <a href="#flags">Querying Bit Flags</a> section,
+                you can replace the original query:
+            </p>
+
+            <pre>
+SELECT top 10 objid, flags FROM PhotoTag
+WHERE 
+    ( flags & (dbo.fPhotoFlags('NODEBLEND')
+               + dbo.fPhotoFlags('BINNED1')
+               + dbo.fPhotoFlags('BINNED2')) ) = 0
+</pre>
+
+            <p>with a more efficient version by first running the following pre-query:</p>
+            <pre>SELECT (dbo.fPhotoFlags('NODEBLEND')
+               + dbo.fPhotoFlags('BINNED1')
+               + dbo.fPhotoFlags('BINNED2'))</pre>
+
+            <p>which returns the bitmask value <strong>805306432</strong>, which can in turn be substituted back in 
+            the original query as follows:</p>
+
+            <pre>SELECT top 10 objid, flags FROM PhotoTag
+WHERE 
+    ( flags & 805306432 ) = 0</pre>
+
+            <p>so as to save 3 function calls and make the query significantly more efficient. (In this particular example it 
+            does not matter because we are only asking for 10 rows, but if the "TOP 10" were to be removed and the query was 
+            run on millions of rows, it would make a difference).</p>
+
+        </div>
+    </div>
+            @section Styles {
+                <link rel="stylesheet" href="~/css/skyserver.css" />
+            }
+

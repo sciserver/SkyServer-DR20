@@ -1,0 +1,94 @@
+﻿@model SkyserverCore.Models.Book
+@{ Layout = "/Views/Shared/_VisualToolsLayout.cshtml";
+    ViewData["Title"] = "Notebook"; }
+@section Styles {
+    <link rel="stylesheet" type="text/css" href="~/css/skyserver.css" />
+}
+
+<h1>SkyServer Notebook</h1>
+@if (Model.ObjectTable.Rows.Length > 0)
+{
+<div class="row justify-content-start">
+    <div class="col-auto">
+        <table class="table table-imaging table-bordered table-hover table-sm table-responsive">
+            <thead>
+                <tr>
+                    <th class="table-blue"></th>
+                    <th class="table-blue"></th>
+                    <th class="table-blue"></th>
+                    <th class="table-blue">Id</th>
+                    <th class="table-blue">type</th>
+                    <th class="table-blue">ra</th>
+                    <th class="table-blue">dec</th>
+                    <th class="table-blue">u</th>
+                    <th class="table-blue">g</th>
+                    <th class="table-blue">r</th>
+                    <th class="table-blue">i</th>
+                    <th class="table-blue">z</th>
+                    <th class="table-blue">redshift</th>
+                    <th class="table-blue"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var obj in Model.ObjectTable.Rows)
+                {
+                <tr>
+                    <td><a href="@obj.navigateLink" target="_blank"><img src="@obj.imageLink" style="width:3rem;height:3rem;" /></a></td>
+                    <td><a href="@obj.exploreLink" target="_blank">Explore</a></td>
+                    @if(!String.IsNullOrEmpty(obj.specdashLink)){
+                        <td>
+                            <a class='content' href="@obj.specdashLink" target='_blank'>Spectrum</a>
+                        </td>
+                    }else{
+                        <td></td>    
+                    }
+                    <td>@obj.objid</td>
+                    <td>@obj.type</td>
+                    <td>@obj.ra</td>
+                    <td>@obj.dec</td>
+                    <td>@obj.u</td>
+                    <td>@obj.g</td>
+                    <td>@obj.r</td>
+                    <td>@obj.i</td>
+                    <td>@obj.z</td>
+                    <td>@obj.redshift</td>
+                    <td><a href="@obj.deleteLink">Delete</a></td>
+                </tr>
+               }
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="row justify-content-start">
+    <a class="btn btn-sm btn-primary" href="@Model.ObjectTable.imgListLink" target="_blank">Upload to Image List</a>
+    &nbsp; &nbsp;
+    <a class="btn btn-sm btn-danger" href="@Model.ObjectTable.clearLink">Delete All</a>
+
+</div>
+<br />
+<div class="row justify-content-start">
+    Download: &nbsp; &nbsp;
+    <a download href="@Model.ObjectTable.downloadLinkCSV">CSV</a> &nbsp; &nbsp;
+    <a download href="@Model.ObjectTable.downloadLinkJSON">JSON</a> &nbsp; &nbsp;
+    <a download href="@Model.ObjectTable.downloadLinkXML">XML</a>
+</div>
+<br />
+<div class="row justify-content-start">
+    <p>Last updated: @Model.ObjectTable.date</p>
+</div>
+
+
+
+
+}else{
+<div class="row justify-content-start">
+    <div class="col-auto">
+        Notebook is empty.
+    </div>
+</div>
+}
+
+@section Scripts {
+
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

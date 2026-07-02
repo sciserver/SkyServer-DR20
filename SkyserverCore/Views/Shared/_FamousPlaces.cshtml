@@ -1,0 +1,702 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+    ViewData["Target"] = "_self";
+}
+<hr />
+<div id="famousplaces" class="card card-collapse-lg outermost">
+    <div class="card-header card-adjacent1 collapsed" data-toggle="collapse" href="#fpcards" aria-expanded="false" aria-controls="fpcards">
+        <div class="row">
+            <div class="col">
+                <h2>Famous Places in @ViewData["Title"]</h2> 
+            </div>
+            <div class="col-auto plus-minus"></div>
+        </div>
+    </div>
+    <div class="card-body collapse" data-parent="#famousplaces" id="fpcards">
+        <div class="row">
+            <div class="col-auto">
+                <p>
+                    Below are some of the most interesting and beautiful objects in the night sky, for you to explore with Navigate. Enjoy!
+                </p>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col p-1">
+                <div class="card index-card outer" id="fpgalaxies">
+                    <div class="card-header card-blue p-2" data-toggle="collapse" href="#famousgalaxies" aria-expanded="true" aria-controls="famousgalaxies">
+                        <div class="row">
+                            <div class="col">Galaxies</div>
+                            <div class="col-auto plus-minus"></div>
+                        </div>
+                        <div class="row">
+                            <div class="col">
+                                <div class="rounded bg-light text-dark p-1">
+                                    The Sloan Digital Sky Survey has taken images of more than 50 million galaxies,
+                                    from giant spirals to tiny smudges of light. Here are some of the most beautiful.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body collapse show p-2" data-parent="#fpgalaxies" id="famousgalaxies">
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fg1" aria-expanded="true" aria-controls="fg1">
+                                NGC 450
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousgalaxies" id="fg1">
+                                <a href="@ViewData["URLBASE"]?ra=18.876&dec=-0.861&opt=" target='@ViewData["Target"]'>
+                                    NGC 450
+                                </a> and a companion. Although the two galaxies appear to form a pair, they are
+                                actually at much different distances. The smaller, fainter object is 7 times farther away.
+                                <a href="@ViewData["URLBASE"]?ra=18.876&dec=-0.861&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/ngc450.jpg" class="img-thumbnail rounded mx-auto d-block" alt="NGC 450">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fg2" aria-expanded="false" aria-controls="fg2">
+                                NGC 5792
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousgalaxies" id="fg2">
+                                <a href="@ViewData["URLBASE"]?ra=224.594&dec=-1.09&opt=" target='@ViewData["Target"]'>
+                                    NGC 5792
+                                </a>, a spiral galaxy that we see nearly edge-on. The bright red star is in the
+                                Milky Way, very, very close to us compared to the distant galaxy. The star makes a colorful
+                                counterpart to the blue galaxy, although the two are unrelated.
+                                <a href="@ViewData["URLBASE"]?ra=224.594&dec=-1.09&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/ngc5792.jpg" class="img-thumbnail rounded mx-auto d-block" alt="NGC 5792">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fg3" aria-expanded="false" aria-controls="fg3">
+                                NGC 4437
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousgalaxies" id="fg3">
+                                <a href="@ViewData["URLBASE"]?ra=188.19&dec=0.114&opt=" target='@ViewData["Target"]'>
+                                    NGC 4437
+                                </a>, a spectacular edge-on spiral galaxy.
+                                <a href="@ViewData["URLBASE"]?ra=188.19&dec=0.114&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/ngc4437.jpg" class="img-thumbnail rounded mx-auto d-block" alt="NGC 4437">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fg4" aria-expanded="false" aria-controls="fg4">
+                                NGC 1032
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousgalaxies" id="fg4">
+                                <a href="@ViewData["URLBASE"]?ra=39.849&dec=1.094&opt=" target='@ViewData["Target"]'>
+                                    NGC 1032
+                                </a>, another edge-on galaxy.
+                                <a href="@ViewData["URLBASE"]?ra=39.849&dec=1.094&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/ngc1032.jpg" class="img-thumbnail rounded mx-auto d-block" alt="NGC 1032">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fg5" aria-expanded="false" aria-controls="fg5">
+                                NGC 4753
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousgalaxies" id="fg5">
+                                <a href="@ViewData["URLBASE"]?ra=193.092&dec=-1.199&opt=" target='@ViewData["Target"]'>
+                                    NGC 4753
+                                </a>, an elliptical galaxy with strange dust filaments. The dust
+                                filaments may be the shredded remains of a small spiral galaxy that was
+                                captured by the much larger elliptical.
+                                <a href="@ViewData["URLBASE"]?ra=193.092&dec=-1.199&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/ngc4753.jpg" class="img-thumbnail rounded mx-auto d-block" alt="NGC 4753">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fg6" aria-expanded="false" aria-controls="fg6">
+                                NGC 60
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousgalaxies" id="fg6">
+                                <a href="@ViewData["URLBASE"]?ra=3.992&dec=-0.303&opt=" target='@ViewData["Target"]'>
+                                    NGC 60
+                                </a>, a distant spiral galaxy with unusually distorted spiral arms. Arms like
+                                these normally arise from the gravitational effects of neighbor galaxies, but for
+                                this object there is no obvious neighbor.
+                                <a href="@ViewData["URLBASE"]?ra=3.992&dec=-0.303&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/ngc60.jpg" class="img-thumbnail rounded mx-auto d-block" alt="NGC 60">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fg7" aria-expanded="false" aria-controls="fg7">
+                                NGC 5496
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousgalaxies" id="fg7">
+                                <a href="@ViewData["URLBASE"]?ra=212.907&dec=-1.158&opt=" target='@ViewData["Target"]'>
+                                    NGC 5496
+                                </a>, another edge-on spiral galaxy.
+                                <a href="@ViewData["URLBASE"]?ra=212.907&dec=-1.158&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/ngc5496.jpg" class="img-thumbnail rounded mx-auto d-block" alt="NGC 5496">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fg8" aria-expanded="false" aria-controls="fg8">
+                                NGC 936
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousgalaxies" id="fg8">
+                                <a href="@ViewData["URLBASE"]?ra=36.907&dec=-1.155&opt=" target='@ViewData["Target"]'>
+                                    NGC 936
+                                </a>NGC 936, a nearby barred spiral galaxy.
+                                <a href="@ViewData["URLBASE"]?ra=36.907&dec=-1.155&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/ngc936.jpg" class="img-thumbnail rounded mx-auto d-block" alt="NGC 936">
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col p-1">
+                <div class="card index-card outer" id="fpspirals">
+                    <div class="card-header card-blue p-2" data-toggle="collapse" href="#famousspirals" aria-expanded="true"
+                         aria-controls="famousspirals">
+                        <div class="row">
+                            <div class="col">Spirals</div>
+                            <div class="col-auto plus-minus"></div>
+                        </div>
+                        <div class="row">
+                            <div class="col">
+                                <div class="rounded bg-light text-dark p-1">
+                                    Many of the galaxy images the Sloan Digital Sky Survey has taken are spirals,
+                                    like our own Milky Way. Below are some of the most beautiful spiral galaxies that the SDSS has seen.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body collapse show p-2" data-parent="#fpspirals" id="famousspirals">
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fs1" aria-expanded="false" aria-controls="fs1">
+                                NGC 1055
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousspirals" id="fs1">
+                                <a href="@ViewData["URLBASE"]?ra=40.433&dec=0.449&opt=" target='@ViewData["Target"]'>
+                                    NGC 1055
+                                </a>, a nearby spiral seen edge-on. The galaxy has a lot of dust in its disk.
+                                <a href="@ViewData["URLBASE"]?ra=40.433&dec=0.449&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/ngc1055.jpg" class="img-thumbnail rounded mx-auto d-block" alt="NGC 1055">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fs2" aria-expanded="false" aria-controls="fs2">
+                                NGC 5750
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousspirals" id="fs2">
+                                <a href="@ViewData["URLBASE"]?ra=221.546&dec=-0.223&opt=" target='@ViewData["Target"]'>
+                                    NGC 5750
+                                </a>
+                                <a href="@ViewData["URLBASE"]?ra=221.546&dec=-0.223&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/ngc5750.jpg" class="img-thumbnail rounded mx-auto d-block" alt="NGC 5750">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fs3" aria-expanded="false" aria-controls="fs3">
+                                NGC 3521
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousspirals" id="fs3">
+                                <a href="@ViewData["URLBASE"]?ra=166.454&dec=-0.036&opt=" target='@ViewData["Target"]'>
+                                    NGC 3521
+                                </a>
+                                <a href="@ViewData["URLBASE"]?ra=166.454&dec=-0.036&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/ngc3521.jpg" class="img-thumbnail rounded mx-auto d-block" alt="NGC 3521">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fs4" aria-expanded="false" aria-controls="fs4">
+                                NGC 2967
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousspirals" id="fs4">
+                                <a href="@ViewData["URLBASE"]?ra=145.514&dec=0.336&opt=" target='@ViewData["Target"]'>
+                                    NGC 2967
+                                </a>, which appears nearly face-on.
+                                <a href="@ViewData["URLBASE"]?ra=145.514&dec=0.336&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/ngc2967.jpg" class="img-thumbnail rounded mx-auto d-block" alt="NGC 2967">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fs5" aria-expanded="false" aria-controls="fs5">
+                                NGC 5719
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousspirals" id="fs5">
+                                <a href="@ViewData["URLBASE"]?ra=220.235&dec=-0.318&opt=" target='@ViewData["Target"]'>
+                                    NGC 5719
+                                </a>
+                                <a href="@ViewData["URLBASE"]?ra=220.235&dec=-0.318&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/ngc5719.jpg" class="img-thumbnail rounded mx-auto d-block" alt="NGC 5719">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fs6" aria-expanded="false" aria-controls="fs6">
+                                UGC 01962
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousspirals" id="fs6">
+                                <a href="@ViewData["URLBASE"]?ra=37.228&dec=0.37&opt=" target='@ViewData["Target"]'>
+                                    UGC 01962
+                                </a>, a whirlpool-like face-on spiral.
+                                <a href="@ViewData["URLBASE"]?ra=37.228&dec=0.37&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/ugc01962.jpg" class="img-thumbnail rounded mx-auto d-block" alt="UGC 01962">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fs7" aria-expanded="false" aria-controls="fs7">
+                                NGC 1087
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousspirals" id="fs7">
+                                <a href="@ViewData["URLBASE"]?ra=41.606&dec=-0.499&opt=" target='@ViewData["Target"]'>
+                                    NGC 1087
+                                </a>, a star forming spiral
+                                <a href="@ViewData["URLBASE"]?ra=41.606&dec=-0.499&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/ngc1087.jpg" class="img-thumbnail rounded mx-auto d-block" alt="NGC 1087">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fs8" aria-expanded="false" aria-controls="fs8">
+                                NGC 5334
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousspirals" id="fs8">
+                                <a href="@ViewData["URLBASE"]?ra=208.227&dec=-1.114&opt=" target='@ViewData["Target"]'>
+                                    NGC 5334
+                                </a>a photogenic spiral galaxy.
+                                <a href="@ViewData["URLBASE"]?ra=208.227&dec=-1.114&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/ngc5750.jpg" class="img-thumbnail rounded mx-auto d-block" alt="NGC 5750">
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col p-1">
+                <div class="card index-card outer" id="fpclumps">
+                    <div class="card-header card-blue p-2" data-toggle="collapse" href="#famousclumps" aria-expanded="true"
+                         aria-controls="famousclumps">
+                        <div class="row">
+                            <div class="col">Clumps</div>
+                            <div class="col-auto plus-minus"></div>
+                        </div>
+                        <div class="row">
+                            <div class="col">
+                                <div class="rounded bg-light text-dark p-1">
+                                    Clumps are loose collections of stars, gas, or galaxies held together by gravity.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body collapse show p-2" data-parent="#fpclumps" id="famousclumps">
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fc1" aria-expanded="true"
+                                 aria-controls="fc1">
+                                Palomar 3
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousclumps" id="fc1">
+                                <a href="@ViewData["URLBASE"]?ra=151.382&dec=0.071&opt=" target='@ViewData["Target"]'>
+                                    Palomar 3
+                                </a>Palomar 3 (also known as Sextans C) is a globular cluster, a collection of old stars orbiting the Milky Way.
+                                <a href="@ViewData["URLBASE"]?ra=151.382&dec=0.071&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/pal3.jpg" class="img-thumbnail rounded mx-auto d-block" alt="Palomar 3">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fc2" aria-expanded="false" aria-controls="fc2">
+                                Palomar 5
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousclumps" id="fc2">
+                                Globular cluster <a href="@ViewData["URLBASE"]?ra=229.013&dec=-0.123&opt=" target='@ViewData["Target"]'>
+                                    Palomar 5
+                                </a>, which is being torn apart by the Milky Way's gravity.
+                                <a href="@ViewData["URLBASE"]?ra=229.013&dec=-0.123&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/pal5.jpg" class="img-thumbnail rounded mx-auto d-block" alt="Palomar 5">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fc3"
+                                 aria-expanded="false" aria-controls="fc3">
+                                UGCA 285
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousclumps" id="fc3">
+                                <a href="@ViewData["URLBASE"]?ra=188.283&dec=-0.534&opt=" target='@ViewData["Target"]'>
+                                    UGCA 285
+                                </a>, an ultra-low surface brightness galaxy. Galaxies come in a
+                                variety of sizes and luminosities; this galaxy is so faint that even the
+                                SDSS's camera can barely see it.
+                                <a href="@ViewData["URLBASE"]?ra=188.283&dec=-0.534&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/ugca285.jpg" class="img-thumbnail rounded mx-auto d-block" alt="UGCA 285">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fc4"
+                                 aria-expanded="false" aria-controls="fc4">
+                                UGC 07332
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousclumps" id="fc4">
+                                <a href="@ViewData["URLBASE"]?ra=184.483&dec=0.436&opt=" target='@ViewData["Target"]'>
+                                    UGC 07332
+                                </a>, a nearby, blue, low surface brightness galaxy.
+                                <a href="@ViewData["URLBASE"]?ra=184.483&dec=0.436&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/ugc07332.jpg" class="img-thumbnail rounded mx-auto d-block" alt="UGC 07332">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fc5"
+                                 aria-expanded="false" aria-controls="fc5">
+                                UGC 05205
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousclumps" id="fc5">
+                                <a href="@ViewData["URLBASE"]?ra=146.03&dec=-0.658&opt=" target='@ViewData["Target"]'>
+                                    UGC 05205
+                                </a> and its companion. These two galaxies are very young, full of young, blue hot stars.
+                                <a href="@ViewData["URLBASE"]?ra=146.03&dec=-0.658&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/ugc05205.jpg" class="img-thumbnail rounded mx-auto d-block" alt="UGC 05205">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fc6"
+                                 aria-expanded="false" aria-controls="fc6">
+                                NGC 0201
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousclumps" id="fc6">
+                                A nearby group of galaxies centered on <a href="@ViewData["URLBASE"]?ra=9.895&dec=0.86&opt=" target='@ViewData["Target"]'>
+                                    NGC 0201
+                                </a>. Galaxy groups typically have about 10-20 members.
+                                <a href="@ViewData["URLBASE"]?ra=9.895&dec=0.86&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/ngc0201group.jpg" class="img-thumbnail rounded mx-auto d-block" alt="NGC 0201 Group">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fc7"
+                                 aria-expanded="false" aria-controls="fc7">
+                                VIII Zw 388
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousclumps" id="fc7">
+                                <a href="@ViewData["URLBASE"]?ra=213.785&dec=-0.4934&opt=" target='@ViewData["Target"]'>
+                                    VIII Zw 388
+                                </a>, a picturesque group of galaxies, discovered and catalogued by famous astronomer Fritz Zwicky.
+                                <a href="@ViewData["URLBASE"]?ra=213.785&dec=-0.4934&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/viiizw388.jpg" class="img-thumbnail rounded mx-auto d-block" alt="VIII Zw 388">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fc8"
+                                 aria-expanded="false" aria-controls="fc8">
+                                Moderately Red Shifted Galaxies
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousclumps" id="fc8">
+                                A cluster of <a href="@ViewData["URLBASE"]?ra=355.918&dec=0.311&opt=" target='@ViewData["Target"]'>
+                                    Red-Shifted Galaxies
+                                </a>moderately far away. One of the major goals of the
+                                SDSS is to learn how galaxies cluster, and to use the clustering to infer the
+                                characteristics of the early universe.
+                                <a href="@ViewData["URLBASE"]?ra=355.918&dec=0.311&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/modredshift.jpg" class="img-thumbnail rounded mx-auto d-block"
+                                         alt="Moderately Red-Shifted Galaxies">
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col p-1">
+                <div class="card index-card outer" id="fpclusters">
+                    <div class="card-header card-blue p-2" data-toggle="collapse" href="#famousclusters" aria-expanded="true"
+                         aria-controls="famousclusters">
+                        <div class="row">
+                            <div class="col">Clusters</div>
+                            <div class="col-auto plus-minus"></div>
+                        </div>
+                        <div class="row">
+                            <div class="col">
+                                <div class="rounded bg-light text-dark p-1">
+                                    Galaxies are found in clusters of hundreds or thousands, held together by their mutual gravity.
+                                    One of the SDSS's major goals is to understand how galaxies form clusters and larger structures,
+                                    up to the large-scale structure of the universe.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body collapse show p-2" data-parent="#fpclusters" id="famousclusters">
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fcl1"
+                                 aria-expanded="true" aria-controls="fcl1">
+                                Abell 168
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousclusters" id="fcl1">
+                                <a href="@ViewData["URLBASE"]?ra=18.837&dec=0.26&opt=" target='@ViewData["Target"]'>
+                                    Abell 168
+                                </a>, a nearby cluster of galaxies.
+                                <a href="@ViewData["URLBASE"]?ra=18.837&dec=0.26&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/abell168.jpg" class="img-thumbnail rounded mx-auto d-block"
+                                         alt="Abell 168">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fcl2"
+                                 aria-expanded="true" aria-controls="fcl2">
+                                A Rich Cluster
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousclusters" id="fcl2">
+                                <a href="@ViewData["URLBASE"]?ra=29.071&dec=1.051&opt=" target='@ViewData["Target"]'>
+                                    A Rich Cluster
+                                </a>, detected by the SDSS.
+                                <a href="@ViewData["URLBASE"]?ra=29.071&dec=1.051&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/richcluster.jpg" class="img-thumbnail rounded mx-auto d-block" alt="A Rich Cluster">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fcl3"
+                                 aria-expanded="true" aria-controls="fcl3">
+                                Medium Distant Cluster of Galaxies
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousclusters" id="fcl3">
+                                A <a href="@ViewData["URLBASE"]?ra=213.601&dec=-0.378&opt=" target='@ViewData["Target"]'>
+                                    medium distant cluster of galaxies
+                                </a>. The Sloan Survey has detected thousands of galaxy clusters, most of which have never been catalogued.
+                                <a href="@ViewData["URLBASE"]?ra=213.601&dec=-0.378&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/meddistance.jpg" class="img-thumbnail rounded mx-auto d-block" alt="Medium distant cluster of galaxies">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fcl4"
+                                 aria-expanded="true" aria-controls="fcl4">
+                                Abell 267
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousclusters" id="fcl4">
+                                <a href="@ViewData["URLBASE"]?ra=28.174&dec=1.008&opt=" target='@ViewData["Target"]'>
+                                    Abell 267
+                                </a>, a distant rich cluster of galaxies.
+                                <a href="@ViewData["URLBASE"]?ra=28.174&dec=1.008&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/abell267.jpg" class="img-thumbnail rounded mx-auto d-block" alt="Abell 267">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fcl5"
+                                 aria-expanded="true" aria-controls="fcl5">
+                                Three Clusters of Galaxies
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousclusters" id="fcl5">
+                                The ensemble of faint images is a superposition of <a href="@ViewData["URLBASE"]?ra=178.27&dec=1.025&opt=" target='@ViewData["Target"]'>
+                                    three clusters of galaxies
+                                </a> at different distances along the line of sight. The estimated redshifts of the clusters
+                                are 0.38, 0.43, and 0.50. The different redshifts give rise to slightly different colors in the galaxies, with the most distant objects appearing to be the reddest.
+                                <a href="@ViewData["URLBASE"]?ra=178.27&dec=1.025&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/3clusters.jpg" class="img-thumbnail rounded mx-auto d-block" alt="Three Clusters of Galaxies">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fcl6"
+                                 aria-expanded="true" aria-controls="fcl6">
+                                Another Rich Cluster
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousclusters" id="fcl6">
+                                <a href="@ViewData["URLBASE"]?ra=252.398&dec=64.484&opt=" target='@ViewData["Target"]'>
+                                    Another rich cluster
+                                </a>, detected by the SDSS.
+                                <a href="@ViewData["URLBASE"]?ra=252.398&dec=64.484&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/anotherrichcluster.jpg" class="img-thumbnail rounded mx-auto d-block" alt="Another Rich Cluster">
+                                </a>
+                            </div>
+
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fcl7"
+                                 aria-expanded="true" aria-controls="fcl7">
+                                Abell 0957
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousclusters" id="fcl7">
+                                <a href="@ViewData["URLBASE"]?ra=153.378&dec=-0.85&opt=" target='@ViewData["Target"]'>
+                                    Abell 0957
+                                </a>, a well-known rich cluster, at a redshift of 0.0423, detected by the SDSS.
+                                <a href="@ViewData["URLBASE"]?ra=153.378&dec=-0.85&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/abell957.jpg" class="img-thumbnail rounded mx-auto d-block" alt="Abell 0957">
+                                </a>
+                            </div>
+
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fcl8"
+                                 aria-expanded="true" aria-controls="fcl8">
+                                ZwCl 1710 (Abell 2255)
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousclusters" id="fcl8">
+                                <a href="@ViewData["URLBASE"]?ra=258.145&dec=64.071&opt=" target='@ViewData["Target"]'>
+                                    ZwCl 1710
+                                </a>ZwCl 1710, also known as Abell 2255, a rich cluster, at a redshift 0.081, detected by the SDSS. This cluster was also detected in X-rays.
+                                <a href="@ViewData["URLBASE"]?ra=258.145&dec=64.071&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/abell2255.jpg" class="img-thumbnail rounded mx-auto d-block" alt="ZwCl 1710 or Abell 2255">
+                                </a>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col p-1">
+                <div class="card index-card outer" id="fpinteractions">
+                    <div class="card-header card-blue p-2" data-toggle="collapse" href="#famousinteractions" aria-expanded="true"
+                         aria-controls="famousinteractions">
+                        <div class="row">
+                            <div class="col">Interactions</div>
+                            <div class="col-auto plus-minus"></div>
+                        </div>
+                        <div class="row">
+                            <div class="col">
+                                <div class="rounded bg-light text-dark p-1">
+                                    Sometimes, galaxies collide, or pass close enough to affect each other through the force of
+                                    gravity. Astronomers call these collisions and forces "interactions" of galaxies. Some
+                                    interactions seen by the SDSS are shown below.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body collapse show p-2" data-parent="#fpinteractions" id="famousinteractions">
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fi1"
+                                 aria-expanded="true" aria-controls="fi1">
+                                ARP 240
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousinteractions" id="fi1">
+                                <a href="@ViewData["URLBASE"]?ra=204.97&dec=0.84&opt=" target='@ViewData["Target"]'>
+                                    ARP 240
+                                </a>, an interacting pair of galaxies. Note how the galaxies have distorted each other through their mutual gravity.
+                                <a href="@ViewData["URLBASE"]?ra=204.97&dec=0.84&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/arp240.jpg" class="img-thumbnail rounded mx-auto d-block"
+                                         alt="ARP 240">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fi2"
+                                 aria-expanded="true" aria-controls="fi2">
+                                UGC 08584
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousinteractions" id="fi2">
+                                Another pair of violently interacting galaxies. The brighter object is called
+                                <a href="@ViewData["URLBASE"]?ra=204.061&dec=-1.04&opt=" target='@ViewData["Target"]'>UGC 08584</a>.
+                                <a href="@ViewData["URLBASE"]?ra=204.061&dec=-1.04&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/ugc08584.jpg" class="img-thumbnail rounded mx-auto d-block"
+                                         alt="UGC 08584">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fi3"
+                                 aria-expanded="true" aria-controls="fi3">
+                                NGC 799 &amp; NGC 800
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousinteractions" id="fi3">
+                                Two well-known spiral galaxies,
+                                <a href="@ViewData["URLBASE"]?ra=30.551&dec=-0.101&opt=" target='@ViewData["Target"]'>NGC 799, and NGC 800</a>, very close together.
+                                <a href="@ViewData["URLBASE"]?ra=30.551&dec=-0.101&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/ngc799-800.jpg" class="img-thumbnail rounded mx-auto d-block"
+                                         alt="NGC 799, and NGC 800">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fi4"
+                                 aria-expanded="true" aria-controls="fi4">
+                                NGC 428
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousinteractions" id="fi4">
+                                <a href="@ViewData["URLBASE"]?ra=18.232&dec=0.981&opt=" target='@ViewData["Target"]'>NGC 428</a>, a spectacularly blue
+                                nearby spiral galaxy. The blue color indicates very active star formation in this galaxy.
+                                <a href="@ViewData["URLBASE"]?ra=18.232&dec=0.981&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/ngc428.jpg" class="img-thumbnail rounded mx-auto d-block"
+                                         alt="NGC 428">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fi5"
+                                 aria-expanded="true" aria-controls="fi5">
+                                UGC 10770
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousinteractions" id="fi5">
+                                <a href="@ViewData["URLBASE"]?ra=258.287&dec=59.327&opt=" target='@ViewData["Target"]'>UGC 10770</a>, a young spiral galaxy,
+                                undergoing a collision. This object is mentioned in many catalogs of interacting galaxies (ARP, etc).
+                                <a href="@ViewData["URLBASE"]?ra=258.287&dec=59.327&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/ugc10770.jpg" class="img-thumbnail rounded mx-auto d-block"
+                                         alt="UGC 10770">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fi6"
+                                 aria-expanded="true" aria-controls="fi6">
+                                NGC 7603 & PGC 07041
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousinteractions" id="fi6">
+                                <a href="@ViewData["URLBASE"]?ra=349.736&dec=0.244&opt=" target='@ViewData["Target"]'>NGC 7603 and PGC 07041</a>
+                                NGC 7603 and PGC 07041, an interacting pair. Notice the "bridge" of stars and gas
+                                between the two galaxies. The bigger object, NGC 7603, is a well-known Seyfert galaxy.
+                                Seyfert galaxies have small, bright, active cores.
+                                <a href="@ViewData["URLBASE"]?ra=349.736&dec=0.244&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/ngc7603.jpg" class="img-thumbnail rounded mx-auto d-block"
+                                         alt="NGC 7603 and PGC 07041">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fi7"
+                                 aria-expanded="true" aria-controls="fi7">
+                                UGC 1597
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousinteractions" id="fi7">
+                                <a href="@ViewData["URLBASE"]?ra=31.566&dec=-0.292&opt=" target='@ViewData["Target"]'>UGC 1597</a>
+                                , a Seyfert galaxy with an active core. Notice the disturbed appearance of the
+                                galaxy. This object may be the remnant of an old collision between two galaxies. As a
+                                by-product of the collision, gas from one galaxy is being dumped onto a black hole at
+                                the center of the other galaxy, giving rise to the active core.
+                                <a href="@ViewData["URLBASE"]?ra=31.566&dec=-0.292&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/ugc1597.jpg" class="img-thumbnail rounded mx-auto d-block"
+                                         alt="UGC 1597">
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card index-card inner">
+                            <div class="card-header card-complement p-1 collapsed" data-toggle="collapse" href="#fi8"
+                                 aria-expanded="true" aria-controls="fi8">
+                                Quasar
+                            </div>
+                            <div class="card-body collapse p-1" data-parent="#famousinteractions" id="fi8">
+                                The faint reddish object is a distant <a href="@ViewData["URLBASE"]?ra=54.622&dec=0.366&opt=" target='@ViewData["Target"]'>quasar</a>
+                                (redshift z=5.0).
+                                Quasars are the most luminous objects in the Universe. They consist of a giant
+                                black hole in the center of a host galaxy. This object was the first to exceed
+                                the magic distance threshold of z=5.0.
+                                <a href="@ViewData["URLBASE"]?ra=54.622&dec=0.366&opt=" target='@ViewData["Target"]'>
+                                    <img src="../images/quasar.jpg" class="img-thumbnail rounded mx-auto d-block"
+                                         alt="a distant quasar">
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

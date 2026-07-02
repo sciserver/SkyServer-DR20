@@ -1,0 +1,273 @@
+﻿@import "../wwwroot/lib/bootstrap-4.3.1/scss/_functions.scss";
+@import "../wwwroot/lib/bootstrap-4.3.1/scss/_variables.scss";
+@import "../wwwroot/lib/bootstrap-4.3.1/scss/_mixins.scss";
+@import "variables";
+
+
+input[disabled], input[disabled]:hover {
+    background-color: #444;
+}
+
+td {
+    padding: 2px;
+    text-align: center;
+}
+
+.chart-wrapper {
+    position: relative;
+    //width: calc(100vw - 30px);
+    //height: calc(100vh - 144px);
+    overflow: hidden;
+}
+
+.navi-wrapper {
+    position: relative;
+    width: 100%;
+    height: calc(100vh - 56px);
+    overflow: hidden;
+}
+
+.rotation-wrapper-outer {
+    display: table;
+}
+
+.rotation-wrapper-inner {
+    padding: 50% 0;
+    height: 0;
+}
+
+.vrange {
+    display: block;
+    transform-origin: top left;
+    transform: rotate(270) translate(0,-100%);
+    margin-top: -50%;
+}
+
+.slidecontainer {
+    width: 25%; /* Width of the outside container */
+}
+
+/* The slider itself */
+.slider {
+    width: 5rem; /* Full-width */
+    height: 100%; /* Specified height */
+    background: #d3d3d3; /* Grey background */
+    outline: none; /* Remove outline */
+    opacity: 0.7; /* Set transparency (for mouse-over effects on hover) */
+    -webkit-transition: .2s; /* 0.2 seconds transition on hover */
+    transition: opacity .2s;
+}
+
+/* Mouse-over effects */
+.slider:hover {
+    opacity: 1; /* Fully shown on mouse-over */
+}
+
+/* The slider handle (use -webkit- (Chrome, Opera, Safari, Edge) and -moz- (Firefox) to override default look) */
+.slider::-webkit-slider-thumb {
+    width: 25px; /* Set a specific slider handle width */
+    height: 25px; /* Slider handle height */
+    background: #4CAF50; /* Green background */
+    cursor: pointer; /* Cursor on hover */
+}
+
+.canvas {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    -webkit-transform: translate(-50%,-50%);
+    -ms-transform: translate(-50%,-50%);
+    transform: translate(-50%,-50%);
+    z-index: 0;
+    width: 100vw;
+    height: 100vh;
+    &:hover {
+        cursor: default;
+    }
+}
+
+@include media-breakpoint-up(xl) {
+    .canvas {
+        width: calc(100vw);
+        //width: calc(100vw * 5 / 6);
+    }
+}
+
+@include media-breakpoint-up(lg) {
+    .canvas {
+        width: calc(100vw);
+        //width: calc(100vw * 3 / 4);
+    }
+}
+
+@include media-breakpoint-up(md) {
+    .wrapper {
+        min-height: calc(100vh - 56px - 104px);
+    }
+
+    .chart-wrapper {
+        //width: calc(100vw - 250px);
+        //height: calc(100vh - 250px);
+    }
+
+    .chart-image {
+        position: fixed;
+    }
+}
+
+    .chart-image {
+        position: static;
+        //left: 50%;
+        //top: 50%;
+        //-webkit-transform: translate(-50%,-50%);
+        //-ms-transform: translate(-50%,-50%);
+        //transform: translate(-50%,-50%);
+    }
+
+    .chart-overlay {
+        position: relative;
+        z-index: 99;
+        padding: 15px;
+        width: 100%;
+        height: 100%;
+        overflow-y: auto;
+    }
+
+    .avoid-clicks {
+        pointer-events: none;
+    }
+
+    .allow-clicks {
+        pointer-events: all;
+    }
+
+
+    .buttons {
+        z-index: 999;
+    }
+
+    .buttons button {
+        //display: block;
+        //margin-bottom: 0.25rem;
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+
+    .chart-card {
+        border: $white-10;
+        background-color: $purple-40;
+    }
+
+    .spinner {
+        display: none;
+    }
+
+    body.busy .spinner {
+        display: block !important;
+    }
+
+    .nodatafound {
+        color: red;
+        font-weight: bold;
+    }
+
+    .page-content {
+        padding-bottom: 15px;
+    }
+
+    .table-fits-img tr > td:first-child {
+        background-color: #003466;
+    }
+
+    .table-fits-img tr > td:first-child span,
+    .table-fits-img tr > td:first-child a {
+        color: #CCD6E0;
+        font-weight: bold;
+    }
+
+    .table-fits-img td {
+        min-width: 80px;
+        white-space: nowrap;
+        max-width: 720px;
+        overflow-x: auto;
+        background-color: #CCD6E0;
+    }
+
+    .table-fits-img td, .table-fits-img tr {
+        border: 4px white solid;
+    }
+
+    .sdss-flag {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        width: 600px;
+    }
+
+    .sdss-flag span {
+        display: flex;
+        flex-direction: column;
+        flex-basis: 80px;
+        border: 2px white solid;
+    }
+
+    .sdss-flag * {
+        text-align: center;
+    }
+
+    .sdss-flag > span:not(:first-child) {
+        background-color: #CCD6E0;
+        flex-grow: 1;
+    }
+
+    .sdss-flag > span:first-child {
+        background-color: #003466;
+        flex-grow: 0;
+        justify-content: center;
+    }
+
+    .sdss-flag span:first-child a {
+        color: #CCD6E0;
+        font-weight: bold;
+    }
+
+    .warning-p {
+        background-color: #f9839e;
+        width: fit-content;
+    }
+
+    .d-inline-block-child * {
+        display: inline-block;
+    }
+
+    .fit-content {
+        width: fit-content;
+    }
+
+    .max-width {
+        width: 100%;
+    }
+
+
+// Navi2 - Styles
+/* text color inverted #330000
+regular text #FFFF99 */
+
+div.selectedLocation {
+    background-color: #ff000000;
+    border: 1px solid #00FF00;
+    width: 10px;
+    height: 10px;
+}
+
+p.selectedLocation {
+    color: #FFFF99;
+    font-size: 12px;
+    font-family: Arial;
+    position: absolute;
+    bottom: -15px;
+    // left: 150%;
+    white-space: nowrap;
+    text-align: left;
+
+}

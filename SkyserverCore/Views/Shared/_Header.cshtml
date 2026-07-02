@@ -1,0 +1,59 @@
+﻿<div id="splash" class="jumbotron bg-transparent">
+    <div class="row justify-content-md-center">
+        <div class="col mr-0 pr-0 mb-4">
+            <img class="logo float-right" src="~/images/SDSS_white_offset_thinner.png" alt="sdss logo">
+            </div>
+            <div class="col-auto mb-4 text-center">
+                <h1 class="text-white">SkyServer</h1>
+            </div>
+            <div class="col mb-4">
+            </div>
+            <div class="w-100"></div>
+            <div class="col">
+                <div class="align-items-center text-center text-white">
+                    <div id="splash-blurb" class="h2 text-uppercase text-center mx-auto mb-2">
+                        Explore the Universe with the <a href="http://www.sdss.org" target="_blank">Sloan Digital Sky Survey</a>
+                    </div>
+                    <div id="drdropdown" class="dropdown d-inline-block mb-5 mt-2">
+                        <button type="button" id="dselectdr" class="btn btn-blue dropdown-toggle text-white w-100" data-toggle="dropdown">
+                            Data Release 20
+                            <span class="caret"></span>
+                        </button>
+                        <ul class="dropdown-menu scrollable-menu bg-purple" aria-labelled-by="dselectdr">
+                            @*<li class="dropdown-item">@Html.ActionLink("Data Release 16", "Index", "Home")  </li>*@
+                            <li class="dropdown-item"><a target="_blank" href="http://skyserver.sdss.org/dr18/en/home.aspx">Data Release 19</a></li>
+                            <li class="dropdown-item"><a target="_blank" href="http://skyserver.sdss.org/dr18/en/home.aspx">Data Release 18</a></li>
+                            <li class="dropdown-item"><a target="_blank" href="http://skyserver.sdss.org/dr17/en/home.aspx">Data Release 17</a></li>
+                            <li class="dropdown-item"><a target="_blank" href="http://skyserver.sdss.org/dr16/en/home.aspx">Data Release 16</a></li>
+                            <li class="dropdown-item"><a target="_blank" href="http://skyserver.sdss.org/dr15/en/home.aspx">Data Release 15</a></li>
+                            <li class="dropdown-item"><a target="_blank" href="http://skyserver.sdss.org/dr14/en/home.aspx">Data Release 14</a></li>
+                            <li class="dropdown-item"><a target="_blank" href="http://skyserver.sdss.org/dr13/en/home.aspx">Data Release 13</a></li>
+                            <li class="dropdown-item"><a target="_blank" href="http://skyserver.sdss.org/dr12/en/home.aspx">Data Release 12</a></li>
+                            <li class="dropdown-item"><a target="_blank" href="http://skyserver.sdss.org/dr10/en/home.aspx">Data Release 10</a></li>
+                            <li class="dropdown-item"><a target="_blank" href="http://skyserver.sdss.org/dr9/en/">Data Release 9</a></li>
+                            <li class="dropdown-item"><a target="_blank" href="http://skyserver.sdss.org/dr8/en/">Data Release 8</a></li>
+                            <li class="dropdown-item"><a target="_blank" href="http://skyserver.sdss.org/dr7/en/">Data Release 7</a></li>
+                            <li class="dropdown-item"><a target="_blank" href="http://skyserver.sdss.org/dr6/en/">Data Release 6</a></li>
+                            <li class="dropdown-item"><a target="_blank" href="http://skyserver.sdss.org/dr5/en/">Data Release 5</a></li>
+                            <li class="dropdown-item"><a target="_blank" href="http://skyserver.sdss.org/dr4/en/">Data Release 4</a></li>
+                            <li class="dropdown-item"><a target="_blank" href="http://skyserver.sdss.org/dr3/en/">Data Release 3</a></li>
+                            <li class="dropdown-item"><a target="_blank" href="http://skyserver.sdss.org/dr2/en/">Data Release 2</a></li>
+                            <li class="dropdown-item"><a target="_blank" href="http://skyserver.sdss.org/dr1/en/">Data Release 1</a></li>
+                        </ul>
+                    </div>
+                    <sup>
+                        <span class="badge rounded-pill badge-info p-1" data-toggle="tooltip" data-placement="right"
+                              data-html="true" data-template='<div class="tooltip splash-tooltip" role="tooltip"><div class="arrow"></div><div class="tooltip-inner"></div></div>'
+                              title="Select a data release (releases prior to DR17 use an older version of the site)">&nbsp;i&nbsp;
+                        </span>
+                    </sup>
+
+                    <div class="col my-auto">
+                        @{
+                            Html.RenderPartial("_QuickTools");
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>

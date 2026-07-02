@@ -1,0 +1,2004 @@
+﻿@model SkyserverCore.Models.naviModel
+@{
+    Layout = "/Views/Shared/_ObjLayout.cshtml";
+    ViewData["Title"] = "Explore";
+
+    var sdssName = string.IsNullOrEmpty(Model.ra) ? "" : SkyServerCore.Common.Functions.SDSSname(Model.ra, Model.dec);
+    var thisra = string.IsNullOrEmpty(Model.ra) ? "" : SkyServerCore.Common.Functions.sigDigits(Model.ra, 9);
+    var thisdec = string.IsNullOrEmpty(Model.dec) ? "" : SkyServerCore.Common.Functions.sigDigits(Model.dec, 9);
+
+    var hmscra = string.IsNullOrEmpty(Model.ra) ? "" : SkyServerCore.Common.Functions.hmsC(Model.ra);
+    var dmscdec = string.IsNullOrEmpty(Model.dec) ? "" : SkyServerCore.Common.Functions.dmsC(Model.dec);
+    var sexagesimal = hmscra + ", " + dmscdec;
+
+    var glon = string.IsNullOrEmpty(Model.ra) ? 0.0 : SkyServerCore.Common.Utilities.ra2glon(Model.ra, Model.dec);
+    var glat = string.IsNullOrEmpty(Model.dec) ? 0.0 : SkyServerCore.Common.Utilities.dec2glat(Model.ra, Model.dec);
+    var imagingwarning = (Model.clean == "0") ? "WARNING: This object's photometry may be unreliable. See the photometric flags below." : "";
+    var link = "javascript:showNaviFromExplore(" + Model.ra + "," + Model.dec + "," + 0.2 + ");";
+    var linkToFindingChart = "../explore/chartinfo?ra=" + Model.ra + "&dec=" + Model.dec + "&scale=0.2";
+    var getJpegLink = Model.WSGetJpegUrl + "?TaskName=Skyserver.Explore.Image&ra=" + @Model.ra + " &dec=" + @Model.dec + "&scale=0.2&width=200&height=200&opt=G";
+
+    var closeupLink = ViewData["closeupLink"];
+    var apogee_closeupLink = ViewData["apogee_closeupLink"];
+
+    var spectrumLink = "";
+    if (!string.IsNullOrEmpty(Model.fiberid) && int.Parse(Model.fiberid) >= 0){
+        spectrumLink = "https://dr18.sdss.org/optical/spectrum/view?plateid=" + Model.plate + "&mjd=" + Model.mjd + "&fiberid=" + Model.fiberid + "&run2d=" + Model.run2d + "&zwarning=0&matches=any";
+    }
+    foreach (var allspec in Model.allSpecList)
+    {
+        if (!String.IsNullOrEmpty(allspec.sdss_id) && long.Parse(allspec.sdss_id) > 0 && allspec.specobjid == Model.specId && allspec.instrument.Equals("boss") && allspec.sdss_phase.Equals("5") )
+        {
+            spectrumLink = ViewData["zoraBaseUrl"] + "target/" + allspec.sdss_id;
+        }
+    }
+
+
+    var apogee_spectrumLink = ViewData["baseApogeeSpectrumLink"] + "/stars?location_id=" + Model.location_id + "&apogee_id=" + Model.apogee_id + "&action=search";
+    foreach (var allspec in Model.allSpecList)
+    {
+        if (!String.IsNullOrEmpty(allspec.sdss_id) && long.Parse(allspec.sdss_id) > 0 && allspec.apogee_id == Model.apstar_id && allspec.apstar_id == Model.apstar_id && !String.IsNullOrEmpty(allspec.has_mwmStar) && allspec.has_mwmStar == "true")
+        {
+            apogee_spectrumLink = ViewData["zoraBaseUrl"] + "target/" + allspec.sdss_id;
+        }
+    }
+
+
+
+    //if (!string.IsNullOrEmpty(Model.spec_sdss_id) && int.Parse(Model.spec_sdss_id) >= 0){
+    //    spectrumLink = ViewData["zoraBaseUrl"] + "target/" + Model.spec_sdss_id;
+    //}
+
+    
+    string instrumentLink = Model.SdssUrlBase + "instruments";
+    var apogeeTarget1N = ((Model.apogeeTarget1N != null) && (Model.apogeeTarget1N.Length > 0)) ? Model.apogeeTarget1N : "-";
+    var apogeeTarget2N = ((Model.apogeeTarget2N != null) && (Model.apogeeTarget2N.Length > 0)) ? Model.apogeeTarget2N : "-";
+
+    var imgUrl = (Model.showManga) ? Model.MangaUrlBase + Model.versdrp3 + "/" + Model.mangaPlate.ToString() + "/images/" + Model.ifudsgn.ToString() + ".png" : "" ;
+
+    var lincubeLink = (Model.showManga) ? Model.MangaUrlBase + Model.versdrp3 + "/" + Model.mangaPlate.ToString() + "/stack/manga-" + Model.mangaPlate.ToString() + "-" + Model.ifudsgn + "-LINCUBE.fits.gz" : "" ;
+    var logcubeLink = (Model.showManga) ? Model.MangaUrlBase + Model.versdrp3 + "/" + Model.mangaPlate.ToString() + "/stack/manga-" + Model.mangaPlate.ToString() + "-" + Model.ifudsgn + "-LOGCUBE.fits.gz" : "";
+
+    var specLink = ViewData["specLink"];
+
+    var SpecOBJorSPALL = !String.IsNullOrEmpty(Model.objId) ? "SpecObj" : "SpAll"; 
+
+    var mastar = Model.showMastar ? Model.mastars[0] : null;
+
+    var dataRelease = ViewData["dataRelease"];
+}
+
+@section Styles {
+<link rel="stylesheet" type="text/css" href="~/css/skyserver.css" />
+
+}
+@section Scripts {
+    <script src="~/js/explore.js"></script>
+    <script>
+        const IMAGEJPEGURL = '@ViewData["imageJpegUrl"]';
+        const INITRA = '@ViewData["ra"]';
+        const INITSCALE = '@ViewData["scale"]';
+        const SHOWPHOTO = '@Model.showPhoto' == 'True'
+        const SHOWSPEC = '@Model.showSpec' == 'True'
+        const SHOWAPOGEE = '@Model.showApogee' == 'True'
+        const SHOWMANGA = '@Model.showManga' == 'True'
+        const SHOWMASTAR = '@Model.showMastar' == 'True'
+        const SHOWALLSPEC = '@Model.showAllSpec' == 'True'
+        const SAVETONOTEBOOKLINK = '@Model.saveToNotebookLink';
+
+        $(document).ready(function() {
+        //console.log("dfwDWdw")
+        if (SHOWPHOTO) {
+            $("#imagingdata").addClass("show"); $("#ImagingCardHeader").removeClass("collapsed");
+        } else if (SHOWSPEC){
+            $("#spectrodata").addClass("show"); $("#SpectroCardHeader").removeClass("collapsed");
+        } else if (SHOWAPOGEE) {
+            $("#irspecdata").addClass("show"); $("#IrsCardHeader").removeClass("collapsed");
+        } else if (SHOWMANGA) {
+            $("#mangadata").addClass("show"); $("#MangaCardHeader").removeClass("collapsed");
+        } else if (SHOWMASTAR) {
+            $("#mastardata").addClass("show"); $("#MastarCardHeader").removeClass("collapsed");
+        } else if (SHOWALLSPEC){
+            $("#allspecdata").addClass("show"); $("#AllSpecCardHeader").removeClass("collapsed");
+        }
+        });        
+
+        window.onload = () => {
+        focusSection(window.location.hash);
+        }
+
+        function focusSection(sectionId) {
+        switch (sectionId) {
+        case '#crossidtop':
+        showSection('crossid');
+        showLink('crossid_is_hidden');
+        hideLink('crossid_is_shown');
+        window.scrollBy(0, -54);
+        break;
+        case '#imaging':
+        window.scrollBy(0, -54);
+        break;
+        case '#spectro':
+        window.scrollBy(0, -34);
+        break;
+        }
+        }
+
+        $('#crossidtopMenu').click(() => { setTimeout(function () { focusSection('#crossidtop') }, 15) });
+        $('#imagingMenu').click(() => { setTimeout(function () { focusSection('#imaging') }, 15) });
+        $('#spectroMenu').click(() => { setTimeout(function () { focusSection('#spectro') }, 15) });
+
+        $(document).ready(function() {
+        $("#add-object-to-notes").hide();
+        });
+
+    </script>
+}
+<div id="explore">
+    <div class="row">
+        <div class="col">
+            <h1>@ViewData["Title"]</h1>
+            <hr />
+        </div>
+    </div>
+    <div id="searchcard" class="col-xs-12 col-lg-6 col-xl-4 card card-complement">
+        <div class="card-header collapsed" data-toggle="collapse" href="#searchby" aria-expanded="false"
+        aria-controls="searchby">
+            <div class="row">
+                <div id="searchLabel" class="col h3 mb-0">Search by...</div>
+                <div class="col-auto plus-minus py-2"></div>
+            </div>
+        </div>
+        <div id="searchby" class="card-body collapse bg-light text-dark" data-parent="#searchcard">
+            <form action="javascript:ExploreSearch('name')">
+                <div class="form-group row">
+                    <label for="searchName" class="col-2 col-form-label px-1">Name</label>
+                    <div class="col-8 px-1">
+                        <input type="text" class="form-control" id="searchName" name="searchName" value="ACO 2255" />
+                    </div>
+                    <div class="col-2 px-1">
+                        <input type="submit" class="form-control btn btn-dark" onclick="javascript:ExploreSearch('name');" value="Find" />
+                    </div>
+                </div>
+            </form>
+            <form action="javascript:ExploreSearch('radec')">
+                <div class="form-group row">
+                    <label for="searchRa" class="col-2 col-form-label px-1">RA/Dec</label>
+                    <div class="col-4 px-1">
+                        <input type="text" class="form-control" id="searchRa" name="searchRa" value="197.614455635" />
+                    </div>
+                    <div class="col-4 px-1">
+                        <input type="text" class="form-control" id="searchDec" name="searchDec" value="18.438168849" />
+                    </div>
+                    <div class="col-2 px-1">
+                        <input type="submit" class="form-control btn btn-dark" onclick="javascript:ExploreSearch('radec');" value="Go" />
+                    </div>
+                </div>
+            </form>
+            <form action="javascript:ExploreSearch('objid')">
+                <div class="form-group row">
+                    <label for="exploreId" class="col-2 col-form-label px-1">ObjID</label>
+                    <div class="col-8 px-1">
+                        <input type="text" class="form-control" id="exploreId" name="exploreId" value="1237668296598749280" />
+                    </div>
+                    <div class="col-2 px-1">
+                        <input type="submit" class="form-control btn btn-dark" onclick="javascript:ExploreSearch('objid');" value="Go" />
+                    </div>
+                </div>
+            </form>
+            <form action="javascript:ExploreSearch('specid')">
+                <div class="form-group">
+                    <div class="row">
+                        <label for="searchSpecID" class="col-12 col-form-label px-1">SpecObjID, apstar_id or apogee_id</label>
+                    </div>
+                    <div class="row">
+                        <div class="col-8 offset-2 px-1">
+                            <input type="text" class="form-control" id="searchSpecID" name="searchSpecID" value="2947691243863304192" />
+                        </div>
+                        <div class="col-2 px-1">
+                            <input type="submit" class="form-control btn btn-dark" onclick="javascript:ExploreSearch('specid');" value="Go" />
+                            <input type="hidden" id="searchSid" name="searchSid">
+                            <input type="hidden" id="searchApid" name="searchApid">
+                        </div>
+                    </div>
+                </div>
+            </form>
+            <form action="javascript:ExploreSearch('sdssId')">
+                <div class="form-group">
+                    <div class="row">
+                        <label for="searchSDSSID" class="col-12 col-form-label px-1">SDSS ID</label>
+                    </div>
+                    <div class="row">
+                        <div class="col-8 offset-2 px-1">
+                            <input type="text" class="form-control" id="searchSDSSID" name="searchSDSSID" value="80480748" />
+                        </div>
+                        <div class="col-2 px-1">
+                            <input type="submit" class="form-control btn btn-dark" onclick="javascript:ExploreSearch('sdssId');" value="Go" />
+                            <input type="hidden" id="searchSid" name="searchSid">
+                            <input type="hidden" id="searchApid" name="searchApid">
+                        </div>
+                    </div>
+                </div>
+            </form>
+            <form action="javascript:ExploreSearch('sdss')">
+                <div class="form-group row">
+                    <label for="searchSDSS" class="col-12 col-form-label px-1">5-part SDSS</label>
+                    <div class="col-8 offset-2 px-1">
+                        <input type="text" class="form-control" id="searchSDSS" name="searchSDSS" value="5314-301-1-136-96" />
+                        <input type="hidden" id="searchRun" name="searchRun">
+                        <input type="hidden" id="searchRerun" name="searchRerun">
+                        <input type="hidden" id="searchCamcol" name="searchCamcol">
+                        <input type="hidden" id="searchField" name="searchField">
+                        <input type="hidden" id="searchObj" name="searchObj">
+                    </div>
+                    <div class="col-2 px-1">
+                        <input type="submit" class="form-control btn btn-dark" onclick="javascript:ExploreSearch('sdss');" value="Go" />
+                    </div>
+                </div>
+            </form>
+            <form action="javascript:ExploreSearch('plfib')">
+                <div class="form-group row">
+                    <label for="searchPlate" class="col-12 col-form-label px-1">Plate-MJD-Fiber</label>
+                    <div class="col-3 offset-2 px-1">
+                        <input type="text" class="form-control" id="searchPlate" name="searchPlate" value="2618" />
+                    </div>
+                    <div class="col-3 px-1">
+                        <input type="text" class="form-control" id="searchMjd" name="searchMjd" value="54506" />
+                    </div>
+                    <div class="col-2 px-1">
+                        <input type="text" class="form-control" id="searchFiber" name="searchFiber" value="310" />
+                    </div>
+                    <div class="col-2 px-1">
+                        <input type="submit" class="form-control btn btn-dark" onclick="javascript:ExploreSearch('plfib');" value="Go" />
+                    </div>
+                </div>
+            </form>
+            <form action="javascript:ExploreSearch('mangaid')">
+                <div class="form-group row">
+                    <label for="searchMangaid" class="col-2 col-form-label px-1">MangaID</label>
+                    <div class="col-8 px-1">
+                        <input type="text" class="form-control" id="searchMangaid" name="searchMangaid" value="27-1021" />
+                    </div>
+                    <div class="col-2 px-1">
+                        <input type="submit" class="form-control btn btn-dark" onclick="javascript:ExploreSearch('mangaid');" value="Go" />
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (Model.showPhoto || Model.showSpec || Model.showManga || Model.showApogee || Model.showMastar)
+    {
+        <div class="row pb-1" id="sdssname">
+            <div class="col-12">
+                <h2 id="sdssname"><b>Current Object: </b>@sdssName</h2>
+                <a href='javascript:saveBook();'> Add to Notes</a> &nbsp;/&nbsp;
+                <a href='@Model.notebookLink' target="_blank">Show Notes</a>
+                @if(Model.saveToNotebookLink != "")
+                {
+                    <div class="alert alert-success" id="add-object-to-notes">
+                        <strong>Object was added.</strong>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="row pb-1" id="metadatasection">
+            <div class="col-12">
+                <div class="card card-meta">
+                    <div id="MetadataCardHeader" class="card-header collapsed" data-toggle="collapse" href="#metadata" aria-expanded="false" aria-controls="metadata">
+                        <div class="row">
+                            <div class="col"><h2>Metadata</h2></div>
+                            <div class="col-auto plus-minus py-2"></div>
+                        </div>
+                    </div>
+                    <div class="card-body collapse" id="metadata">
+                        <div class="row">
+                            <div class="col-lg-4">
+                                <div class="card card-nameobs mb-2">
+                                    <div class="card-body">
+                                        <div id="othernames">
+                                            <input type="button" onclick="findCommonName('@Model.LookUpCommonName', updateCommonName)" value="Look up common name" />
+                                        </div>
+                                    </div>
+                                </div>
+                                @if (!string.IsNullOrEmpty(Model.OtherObsText))
+                                {
+                                    <div class="card card-nameobs mb-2">
+                                        <div class="card-body">
+                                            <div id="otherobs">
+                                                @Html.Raw(Model.OtherObsText)
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            
+                            </div>
+
+                            @if (!string.IsNullOrEmpty(Model.objId))
+                            {
+                                <div class="col-lg-4 col-md-6">
+                                    <table class="table table-meta table-bordered table-hover table-sm">
+                                        <tr>
+                                            <th class="table-bluer">Type</th>
+                                            <td><b>@Model.otype</b></td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-bluer">Run</th>
+                                            <td>@Model.run</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-bluer">Rerun</th>
+                                            <td>@Model.rerun</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-bluer">Camcol</th>
+                                            <td>@Model.camcol</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-bluer">Field</th>
+                                            <td>@Model.field</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-bluer">Obj</th>
+                                            <td>@Model.obj</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-bluer">SDSS ObjID</th>
+                                            <td>@Model.masterId</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="col-lg-4 col-md-6">
+                                    <table class="table table-meta table-bordered table-hover table-sm">
+                                        <tr>
+                                            <th class="table-bluer table-center" colspan="2">RA, Dec</th>
+                                        </tr>
+                                        <tr>
+                                            <th>Decimal</th>
+                                            <td>@thisra, @thisdec</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Sexagesimal</th>
+                                            <td>@sexagesimal</td>
+                                        </tr>
+                                    </table>
+                                    <div class="clearfix"></div>
+                                    <table class="table table-meta table-bordered table-hover table-sm">
+                                        <tr>
+                                            <th class="table-bluer table-center" colspan="2">Galactic Coordinates (l, b)</th>
+                                        </tr>
+                                        <tr>
+                                            <th>l</th>
+                                            <td>@glon.ToString("0,0.#########")</td>
+                                        </tr>
+                                        <tr>
+                                            <th>b</th>
+                                            <td>@glat.ToString("0,0.#########")</td>
+                                        </tr>
+                                    </table>
+                                    <div class="clearfix"></div>
+                                </div>
+                            }
+
+
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="imaging" class="row pb-1">
+            <div class="col-12">
+                <div class="card card-imaging">
+                    <div id="ImagingCardHeader" class="card-header collapsed" data-toggle="collapse" href="#imagingdata" aria-expanded="true" aria-controls="imagingdata">
+                        <div class="row">
+                            <div class="col"><h2>Imaging</h2></div>
+                            <div class="col-auto plus-minus py-2"></div>
+                        </div>
+                    </div>
+                    <div class="card-body collapse" id="imagingdata">
+                        @if (!string.IsNullOrEmpty(Model.objId))
+                        {
+
+                            <div class="row">
+                                <div class="col-12 warning-p mb-2">@imagingwarning</div>
+                                <div class="col-12 sdss-flag mb-2">
+                                    <span title="SDSS flags">
+                                        <a href='@Model.flagsLink' target="_blank">Flags <i class="fas fa-external-link-alt"></i></a>
+                                    </span>
+                                    <span>@Model.flag</span>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div id="imaginglinks" class="col-xl-2 col-md-4 col-sm-6 col-xs-12">
+                                    <div class="list-group">
+                                        <a class="list-group-item disabled"><h3>Imaging Tools and Links</h3></a>
+                                        <a class="list-group-item list-group-item-action" href="@ViewBag.hrefs.FITS" target="_blank" title="Get FITS images of the SDSS fields containing this object.">FITS <i class="fas fa-external-link-alt"></i></a>
+                                        <a class="list-group-item list-group-item-action" href="@linkToFindingChart" target="_blank" title="Link to Finding Chart for this object.">Finding chart <i class="fas fa-external-link-alt"></i></a>
+                                        <a class="list-group-item list-group-item-action" href="@ViewBag.hrefs.Matches" target="_blank" title="Find other imaging observations for this object in the Match table.">Other Observations <i class="fas fa-external-link-alt"></i></a>
+                                        <a class="list-group-item list-group-item-action" href="@ViewBag.hrefs.Neighbors" target="_blank" title="The nearest neighbors of this object within a predetermined radius.">Neighbors <i class="fas fa-external-link-alt"></i></a>
+                                        <a class="list-group-item list-group-item-action" href="@ViewBag.hrefs.Galaxyzoo" target="_blank" title="Morphological classifications from Galaxy Zoo users">Galaxy Zoo <i class="fas fa-external-link-alt"></i></a>
+                                        <a class="list-group-item disabled" href="">&nbsp;</a>
+                                        <a class="list-group-item list-group-item-action" href="@ViewBag.hrefs.PhotoTag" target="_blank" title="Find the most popular parameters for this image.">PhotoTag <i class="fas fa-external-link-alt"></i></a>
+                                        <a class="list-group-item list-group-item-action" href="@ViewBag.hrefs.Field" target="_blank" title="Field table entry for the field that this object was observed in.">Field <i class="fas fa-external-link-alt"></i></a>
+                                        <a class="list-group-item list-group-item-action" href="@ViewBag.hrefs.Frame" target="_blank" title="Frame table entry corresponding to this Field.">Frame <i class="fas fa-external-link-alt"></i></a>
+                                        <a class="list-group-item list-group-item-action" href="@ViewBag.hrefs.PhotoObj" target="_blank" title="Full Parameters for Imaging Observations."> PhotoObj <i class="fas fa-external-link-alt"></i></a>
+                                        <a class="list-group-item list-group-item-action" href="@ViewBag.hrefs.PhotoZ" target="_blank" title="Photometric redshift for this object (from the Photoz table), if available.">PhotoZ <i class="fas fa-external-link-alt"></i></a>
+                                    </div>
+                                </div>
+                                <div class="col-xl-10 col-md-8 col-sm-6 col-xs-12">
+                                    <div class="row">
+                                        <div class="col-xl-4 col-md-12 col-xs-12 text-center">
+                                            <a href="@link"><img src="@getJpegLink" alt="View in Navigate" /></a><br />
+                                            <a href="@link" class="h3">View in Navigate</a>
+                                        </div>
+                                        <div class="col-xl-4 col-md-6 col-xs-12">
+                                            <table class="table table-imaging table-bordered table-hover table-sm">
+                                                <thead>
+                                                    <tr class="table-bluer">
+                                                        <th colspan="2" class="text-center">Magnitudes</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <th class="table-blue"><span title="@Model.columnUnit["u"]">u</span></th>
+                                                        <td> @Model.u.ToString()</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th class="table-blue"><span title="@Model.columnUnit["g"]">g</span></th>
+                                                        <td> @Model.g.ToString()</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th class="table-blue"><span title="@Model.columnUnit["r"]">r</span></th>
+                                                        <td> @Model.r.ToString()</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th><span title="@Model.columnUnit["i"]">i</span></th>
+                                                        <td> @Model.i.ToString()</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th class="table-blue"><span title="@Model.columnUnit["z"]">z</span></th>
+                                                        <td> @Model.z.ToString()</td>
+                                                    </tr>
+                                                    <tr>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <div class="col-xl-4 col-md-6 col-xs-12">
+                                            <table class="table table-imaging table-bordered table-hover table-sm">
+                                                <thead>
+                                                    <tr class="table-bluer">
+                                                        <th colspan="2" class="text-center">Magnitude Uncertainties</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <th class="table-blue"><span title="@Model.columnUnit["err_u"]">err_u</span></th>
+                                                        <td> @Model.err_u.ToString()</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th class="table-blue"><span title="@Model.columnUnit["err_g"]">err_g</span></th>
+                                                        <td> @Model.err_g.ToString()</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th class="table-blue"><span title="@Model.columnUnit["err_r"]">err_r</span></th>
+                                                        <td> @Model.err_r.ToString()</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th class="table-blue"><span title="@Model.columnUnit["err_i"]">err_i</span></th>
+                                                        <td> @Model.err_i.ToString()</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th class="table-blue"><span title="@Model.columnUnit["err_z"]">err_z</span></th>
+                                                        <td> @Model.err_z.ToString()</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <div class="col-xl-6 col-xs-12">
+                                            <table class="table table-imaging table-bordered table-hover table-sm">
+                                                <tr>
+                                                    <th class="table-blue"><span title="@Model.columnUnit["mjd"]">Image MJD</span></th>
+                                                    <td>@Model.mjdNum</td>
+                                                </tr>
+                                                <tr>
+                                                    <th class="table-blue"><span title="@Model.columnUnit["mode"]">mode</span></th>
+                                                    <td>@Model.mode</td>
+                                                </tr>
+                                                <tr>
+                                                    <th class="table-blue"><span title="@Model.columnUnit["nDetect"]">Other observations</span></th>
+                                                    <td>@Model.otherObs</td>
+                                                </tr>
+                                                <tr>
+                                                    <th class="table-blue"><span title="@Model.columnUnit["parentID"]">parentID</span></th>
+                                                    <td>@Model.parentId</td>
+                                                </tr>
+                                                <tr>
+                                                    <th class="table-blue"><span title="@Model.columnUnit["nChild"]">nChild</span></th>
+                                                    <td>@Model.nchild</td>
+                                                </tr>
+                                                <tr>
+                                                    <th class="table-blue"><span title="@Model.columnUnit["extinction_r"]">extinction_r</span></th>
+                                                    <td>@Model.extinction_r</td>
+                                                </tr>
+                                                <tr>
+                                                    <th class="table-blue"><span title="@Model.columnUnit["petroRad_r"]">PetroRad_r (arcsec)</span></th>
+                                                    <td>@Html.Raw(@Model.petrorad_r)</td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                        <div class="col-xl-6 col-xs-12">
+                                            <table class="table table-imaging table-bordered table-hover table-sm">
+                                                <tr>
+                                                    <th class="table-blue"><span title="@Model.columnUnit["mjd"]">Mjd-Date</span></th>
+                                                    <td>@Model.mjdDate</td>
+                                                </tr>
+                                                <tr>
+                                                    <th class="table-blue"><span title="@Model.columnUnit["z"]">photoZ (KD-tree method)</span></th>
+                                                    <td>@Html.Raw(Model.photoZ_KD)</td>
+                                                </tr>
+                                                @*<tr>
+                                                    <th class="table-blue"><span title="@Model.columnUnit["z"]" >photoZ (RF method)</span></th>
+                                                    <td>@Model.photoZ_RF</td>
+                                                    </tr>*@
+                                                <tr>
+                                                    <th class="table-blue"><span>Galaxy Zoo 1 morphology</span></th>
+                                                    <td>@Model.galaxyZoo_Morph</td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="col-12">
+                                <h2>No Data</h2>
+                            </div>
+                        }
+                    
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="crossidtop" class="row pb-1">
+            <div class="col-12">
+                <div class="card card-crosstop collapsed" data-toggle="collapse" href="#crossid" aria-expanded="true" aria-controls="crossid">
+                    <div class="card-header">
+                        <div class="row">
+                            <div class="col"><h2>Cross-Identifications</h2></div>
+                            <div class="col-auto plus-minus py-2"></div>
+                        </div>
+                    </div>
+                    <div id="crossid" class="card-body collapse">
+                        <div class="row">
+                            <div class="col-xl-6 col-xs-12">
+                                @if (Model.isUSNO)
+                                {
+                                    <table class="table table-imaging table-bordered table-hover table-sm">
+                                        <tr class="table-bluer">
+                                            <th class="table-blue">Catalog</th>
+                                            <td>@Model.usno</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue"><span>Proper motion (mas/yr)</span></th>
+                                            <td>@Html.Raw(Model.properMotion)</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue"><span>PM angle (deg E)</span></th>
+                                            <td>@Model.angle</td>
+                                        </tr>
+                                    </table>
+                                }
+                                else
+                                {
+                                    <table class="table table-crosstop table-bordered table-hover table-sm">
+                                        <tr class="table-bluer">
+                                            <th class="table-blue">Catalog</th>
+                                            <td>
+                                                <div class="nodatafound">
+                                                    <span>No data found for this object in USNO</span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                }
+                            
+                            </div>
+                            <div class="col-xl-6 col-xs-12">
+                                @if (Model.isFIRST)
+                                {
+                                    <table class="table table-crosstop table-bordered table-hover table-sm">
+                                        <tr class="table-bluer">
+                                            <th class="table-blue"><span>Catalog</span></th>
+                                            <td>@Model.first</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue"><span>Peak flux (mJy)</span></th>
+                                            <td>@Html.Raw(Model.peakflux)</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue"><span>Major axis (arcsec)</span></th>
+                                            <td>@Model.major</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue"><span>Minor axis (arcsec)</span></th>
+                                            <td>@Model.minor</td>
+                                        </tr>
+                                    </table> 
+                                }
+                                else
+                                {
+                                    <table class="table table-crosstop table-bordered table-hover table-sm">
+                                        <tr class="table-bluer">
+                                            <th class="table-blue">Catalog</th>
+                                            <td>
+                                                <div class="nodatafound">
+                                                    <span>No data found for this object in FIRST</span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                }
+                            </div>
+                            <div class="col-xl-6 col-xs-12">
+                                @if (Model.isROSAT)
+                                {
+                                    <table class="table table-crosstop table-bordered table-hover table-sm">
+                                        <tr class="table-bluer">
+                                            <th class="table-blue"><span>Catalog</span></th>
+                                            <td>@Model.rosat</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue"><span>cps</span></th>
+                                            <td>@Model.cps</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue"><span>hr1</span></th>
+                                            <td>@Model.hr1</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue"><span>hr2</span></th>
+                                            <td>@Model.hr2</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue"><span>ext</span></th>
+                                            <td>@Model.ext</td>
+                                        </tr>
+                                    </table> 
+                                }
+                                else
+                                {
+                                    <table class="table table-crosstop table-bordered table-hover table-sm">
+                                        <tr class="table-bluer">
+                                            <th class="table-blue">Catalog</th>
+                                            <td>
+                                                <div class="nodatafound">
+                                                    <span>No data found for this object in ROSAT</span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                }
+
+                            </div>
+                            <div class="col-xl-6 col-xs-12">
+                                @if (Model.isRC3)
+                                {
+                                    <table class="table table-crosstop table-bordered table-hover table-sm">
+                                        <tr class="table-bluer">
+                                            <th class="table-blue"><span>Catalog</span></th>
+                                            <td>@Model.rc3</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue"><span>Hubble type</span></th>
+                                            <td>@Model.hubletype</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue"><span>21 cm magnitude</span></th>
+                                            <td>@Model.magnitude</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue"><span>Neutral Hydrogen Index</span></th>
+                                            <td>@Model.hydrogenIndex</td>
+                                        </tr>
+                                    </table> 
+                                }
+                                else
+                                {
+                                    <table class="table table-imaging table-bordered table-hover table-sm">
+                                        <tr class="table-bluer">
+                                            <th class="table-blue">Catalog</th>
+                                            <td>
+                                                <div class="nodatafound">
+                                                    <span>No data found for this object in RC3</span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                }
+                            
+                            </div>
+                            <div class="col-xl-6 col-xs-12">
+                                @if (Model.is2MASS)
+                                {
+                                    <table class="table table-imaging table-bordered table-hover table-sm">
+                                        <tr class="table-bluer">
+                                            <th class="table-blue"><span>Catalog</span></th>
+                                            <td>@Model.twomass</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue"><span>J</span></th>
+                                            <td>@Model.j</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue"><span>H</span></th>
+                                            <td>@Model.h</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue"><span>K_s</span></th>
+                                            <td>@Model.k</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue"><span>phQual</span></th>
+                                            <td>@Model.phQual</td>
+                                        </tr>
+                                        <tr>
+                                        </tr>
+                                    </table>
+                                }
+                                else
+                                {
+                                    <table class="table table-crosstop table-bordered table-hover table-sm">
+                                        <tr class="table-bluer">
+                                            <th class="table-blue">Catalog</th>
+                                            <td>
+                                                <div class="nodatafound">
+                                                    <span>No data found for this object in 2MASS</span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                }
+                            
+                            </div>
+                            <div class="col-xl-6 col-xs-12">
+                                @if (Model.isWISE)
+                                {
+                                    <table class="table table-imaging table-bordered table-hover table-sm">
+                                        <tr class="table-bluer">
+                                            <th class="table-blue"><span>Catalog</span></th>
+                                            <td>@Model.wise</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue"><span>w1mag</span></th>
+                                            <td>@Model.wmag1</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue"><span>w2mag</span></th>
+                                            <td>@Model.wmag2</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue"><span>w3mag</span></th>
+                                            <td>@Model.wmag3</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue"><span>w4mag</span></th>
+                                            <td>@Model.wmag4</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue"><span>Full WISE data</span></th>
+                                            <td><a href="@Model.linkQuery">Link</a></td>
+                                        </tr>
+                                    </table> 
+                                }
+                                else
+                                {
+                                    <table class="table table-crosstop table-bordered table-hover table-sm">
+                                        <tr class="table-bluer">
+                                            <th class="table-blue">Catalog</th>
+                                            <td>
+                                                <div class="nodatafound">
+                                                    <span>No data found for this object in WISE</span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                }
+                            
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="spectro" class="row pb-1">
+            <div class="col-12">
+                <div class="card card-spectro">
+                    <div id="SpectroCardHeader" class="card-header collapsed" data-toggle="collapse" href="#spectrodata" aria-expanded="true" aria-controls="spectrodata">
+                        <div class="row">
+                            <div class="col"><h2>Optical Spectra</h2></div>
+                            <div class="col-auto plus-minus py-2"></div>
+                        </div>
+                    </div>
+                    <div id="spectrodata" class="card-body collapse">
+                        @if (!string.IsNullOrEmpty(Model.specId))
+                        {
+                            <div class="row">
+                                <div id="spectrolinks" class="col-lg-6 col-xs-12">
+                                    <div class="row">
+                                        <div class="col-md-6 col-xs-12">
+                                            <div class="list-group">
+                                                <a class="list-group-item disabled"><h3>Optical Spectra Tools and Links</h3></a>
+                                                <a class="list-group-item list-group-item-action" target="_blank" href="@ViewBag.hrefs.AllSpec"
+                                                title="Find all the spectra observed for this object in the SpecObjAll table.">
+                                                    All Spectra <i class="fas fa-external-link-alt"></i>
+                                                </a>
+                                                <a class="list-group-item list-group-item-action" target="_blank" href="@ViewBag.hrefs.SpecFITS"
+                                                title="Go to the SAS for the spectrum FITS file.">
+                                                    FITS <i class="fas fa-external-link-alt"></i>
+                                                </a>
+                                                <a class="list-group-item list-group-item-action" target="_blank" href="@ViewBag.hrefs.Plate"
+                                                title="Browsable contents of the spectroscopic plate that this spectrum belongs to.">
+                                                    Plate <i class="fas fa-external-link-alt"></i>
+                                                </a>
+                                                <a class="list-group-item list-group-item-action" target="_blank" href="@ViewBag.hrefs.SpecObj"
+                                                title="Full Parameters for Spectroscopic Observations.">
+                                                    @SpecOBJorSPALL 
+
+                                                    <i class="fas fa-external-link-alt"></i>
+                                                </a>
+                                                <a class="list-group-item list-group-item-action" target="_blank" href="@ViewBag.hrefs.sppLines"
+                                                title="Stellar Parameter Pipeline indices for spectral lines observed for this spectrum.">
+                                                    sppLines <i class="fas fa-external-link-alt"></i>
+                                                </a>
+                                                <a class="list-group-item list-group-item-action" target="_blank" href="@ViewBag.hrefs.galSpecLine"
+                                                title="Emission line measurements (from MPA-JHU spectroscopic re-analysis) for this spectrum.">
+                                                    galSpecLine <i class="fas fa-external-link-alt"></i>
+                                                </a>
+                                                <a class="list-group-item list-group-item-action" target="_blank" href="@ViewBag.hrefs.galSpecIndx"
+                                                title="Index measurements (from the MPA-JHU spectroscopic catalogue) for this spectrum.">
+                                                    galSpecIndx <i class="fas fa-external-link-alt"></i>
+                                                </a>
+                                                <a class="list-group-item list-group-item-action" target="_blank" href="@ViewBag.hrefs.galSpecInfo"
+                                                title="General information (for the MPA-JHU spectroscopic re-analysis) for this spectrum.">
+                                                    galSpecInfo <i class="fas fa-external-link-alt"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 col-xs-12">
+                                            <div class="p-3 bg-primary text-light">
+                                                <b>SpecObjID = @Model.specId</b>
+                                            </div>
+                                            <div class="p-3 bg-info">
+                                                @if (!string.IsNullOrEmpty(spectrumLink))
+                                                {
+                                                    <a class='content' href="@spectrumLink" target='_blank'>
+                                                        <p class="h3 text-light">Interactive spectrum <i class="fas fa-external-link-alt"></i></p>
+                                                    </a>
+                                                }
+                                                <a class='content' href="@ViewData["specdashBaseUrl"]?catalog=sdss&specid=@Model.specId" target='_blank'>
+                                                    <p class="h3 text-light">Analyze spectrum <i class="fas fa-external-link-alt"></i></p>
+                                                </a>
+                                            </div>
+                                            <div class="p-3 bg-light text-center">
+                                                <a data-toggle="modal" class="d-block" href="#ModalSpecObjIdImg">
+                                                    <p class="h3 text-primary">View Optical Spectrum</p>
+                                                </a>
+                                                <a data-toggle="modal" class="d-block" href="#ModalSpecObjIdImg">
+                                                    <img alt="Optical Spectra Image"
+                                                    src="@specLink"
+                                                    width="200" height="160" />
+                                                </a>
+                                                <div class="modal fade" id="ModalSpecObjIdImg" tabindex="-1" role="dialog">
+                                                    <div class="modal-dialog modal-lg" role="document">
+                                                        <div class="modal-content">
+                                                            <div class="modal-body">
+                                                                <a href="@specLink" target='_blank'>
+                                                                    <img alt="" src="@specLink" style="width:100%" />
+                                                                </a>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="text-center">
+                                                <br />
+                                                <a href="@link">
+                                                    <iframe id="naviframe2" scrolling="no" allow="clipboard-write" style="height: 120px; width: 120px; overflow: hidden; overflow-y: hidden; overflow-x: hidden;" src="@closeupLink"></iframe>
+                                                </a>
+                                                <br />
+                                                <a href="@link" class="h3">View in Navigate</a>
+                                            </div>
+
+
+                                        </div>
+                                        <div class="col-md-6 my-2">
+                                            <div class="card card-fitparam">
+                                                <div class="card-header collapsed" data-toggle="collapse" href="#fitparamdata"
+                                                aria-expanded="false" aria-controls="fitparamdata">
+                                                    <div class="row">
+                                                        <div class="col"><h3>Fit Parameters</h3></div>
+                                                        <div class="col-auto plus-minus py-2"></div>
+                                                    </div>
+                                                </div>
+                                                <div id="fitparamdata" class="card-body collapse">
+                                                    <div class="list-group">
+                                                        @*                                <% if (globals.ReleaseNumber>= 7) // display fit parameters only for DR7 or newer*@
+                                                        <a class="list-group-item list-group-item-action" target="_blank"
+                                                        href="@ViewBag.hrefs.theParameters"
+                                                        title="Summary of fits to spectroscopic parameters (if a spectrum was observed).">
+                                                            <h3>Fit Parameters</h3>
+                                                        </a>
+                                                        <a class="list-group-item list-group-item-action" target="_blank"
+                                                        href="@ViewBag.hrefs.sppParams"
+                                                        title="Stellar Parameter Pipeline atmospheric parameters for this spectrum.">sppParams</a>
+                                                        @*                                <% if (globals.ReleaseNumber>= 8) // display Portsmouth galaxy spectra fits only for DR8 or newer*@
+                                                        <a class="list-group-item list-group-item-action" target="_blank"
+                                                        href="@ViewBag.hrefs.stellarMassStarformingPort"
+                                                        title="General information (for the Portsmouth spectroscopic re-analysis) for this spectrum, assuming a star forming model.">
+                                                            StarformingPort
+                                                        </a>
+                                                        <a class="list-group-item list-group-item-action" target="_blank"
+                                                        href="@ViewBag.hrefs.stellarMassPassivePort"
+                                                        title="General information (for the (for the Portsmouth spectroscopic re-analysis) for this spectrum, assuming a passive model.">
+                                                            PassivePort
+                                                        </a>
+                                                        <a class="list-group-item list-group-item-action" target="_blank"
+                                                        href="@ViewBag.hrefs.emissionLinesPort"
+                                                        title="Emission line measurements (from Portsmouth spectroscopic re-analysis)">emissionLinesPort</a>
+                                                        <a class="list-group-item list-group-item-action" target="_blank"
+                                                        href="@ViewBag.hrefs.stellarMassPCAWiscBC03"
+                                                        title="General information (for the Wisconsin spectroscopic re-analysis) for this spectrum, assuming BC03.">PCAWiscBC03</a>
+                                                        <a class="list-group-item list-group-item-action" target="_blank"
+                                                        href="@ViewBag.hrefs.stellarMassPCAWiscM11"
+                                                        title="General information (for the Wisconsin spectroscopic re-analysis) for this spectrum, assuming M11.">PCAWiscM11</a>
+                                                        @*                                <% if (globals.ReleaseNumber>= 10) // display Wisconsin & Granada fits only for DR10 or newer*@
+                                                        <a class="list-group-item list-group-item-action" target="_blank"
+                                                        href="@ViewBag.hrefs.stellarMassFSPSGranEarlyDust"
+                                                        title="stellarMassFSPSGranEarlyDust">
+                                                            FSPSGranEarlyDust
+                                                        </a>
+                                                        <a class="list-group-item list-group-item-action" target="_blank"
+                                                        href="@ViewBag.hrefs.stellarMassFSPSGranEarlyNoDust"
+                                                        title="stellarMassFSPSGranEarlyNoDust">FSPSGranEarlyNoDust</a>
+                                                        <a class="list-group-item list-group-item-action" target="_blank"
+                                                        href="@ViewBag.hrefs.stellarMassFSPSGranWideDust"
+                                                        title="stellarMassFSPSGranWideDust">FSPSGranWideDust</a>
+                                                        <a class="list-group-item list-group-item-action" target="_blank"
+                                                        href="@ViewBag.hrefs.stellarMassFSPSGranWideNoDust"
+                                                        title="stellarMassFSPSGranWideNoDust">FSPSGranWideNoDust</a>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 col-xs-12">
+                                    @if (double.TryParse(Model.specId, out _))
+                                    {
+                                        <table class="table table-spectro table-bordered table-hover table-sm">
+                                            <tr>
+                                                <th class="table-blue"><span>Spectrograph</span></th>
+                                                <td>@Model.instrument</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>class</span></th>
+                                                <td>@Model.objclass</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>Redshift (z)</span></th>
+                                                <td>@Model.redshift_z</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>Redshift error</span></th>
+                                                <td>@Model.redshift_err</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>Redshift flags</span></th>
+                                                <td>@Model.redshift_flags</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>survey</span></th>
+                                                <td>@Model.survey</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>programname</span></th>
+                                                <td>@Model.programname</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>primary</span></th>
+                                                <td>@Model.primary</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>Other spec</span></th>
+                                                <td>@Model.otherspec</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>sourcetype</span></th>
+                                                <td>@Model.sourcetype</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>Velocity dispersion (km/s)</span></th>
+                                                <td>@Model.veldisp</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>veldisp_error</span></th>
+                                                <td>@Model.veldisp_err</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>targeting_flags</span></th>
+                                                <td>@Model.targeting_flags</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>plate</span></th>
+                                                <td>@Model.plate</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>field</span></th>
+                                                <td>@Model.spec_field</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>mjd</span></th>
+                                                <td>@Model.mjd</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>fiberid</span></th>
+                                                <td>@Model.fiberid</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>RA</span></th>
+                                                <td>@Model.spec_ra</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>Dec</span></th>
+                                                <td>@Model.spec_dec</td>
+                                            </tr>
+                                        </table>
+                                    }
+                                    else
+                                    {
+                                        <div class="nodatafound">
+                                            <span>No Optical Spectra</span>
+                                        </div>
+                                    }
+                                
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="col-12">
+                                <h2>No Data</h2>
+                            </div>
+                        }
+                    
+                    </div>
+
+                </div>
+            </div>
+        </div><!-- end of spectro div -->
+        <div id="irspec" class="row pb-1">
+            <div class="col-12">
+                <div class="card card-irspec">
+                    <div id="IrsCardHeader" class="card-header collapsed" data-toggle="collapse" href="#irspecdata" aria-expanded="true" aria-controls="irspecdata">
+                        <div class="row">
+                            <div class="col"><h2>Apogee Infrared Spectra</h2></div>
+                            <div class="col-auto plus-minus py-2"></div>
+                        </div>
+                    </div>
+                    <div id="irspecdata" class="card-body collapse">
+                        @if (!string.IsNullOrEmpty(Model.apid))
+                        {
+                            <div class="row">
+                                <div class="col-lg-6">
+                                    <h3>Targeted star apogee_id: <span class="target"><b>@Model.apogee_id</b></span></h3>
+                                    <a href="@link" class="h3">View in Navigate</a>
+                                    <br>
+                                    <a href="@link">
+                                        <iframe id="naviframe2" scrolling="no" allow="clipboard-write" style="height: 120px; width: 120px; overflow: hidden; overflow-y: hidden; overflow-x: hidden;" src="@apogee_closeupLink"></iframe>
+                                    </a>
+
+                                </div>
+                                @if (Model.showApogee != false)
+                                {
+                                    <div class="col-lg-6">
+                                        <table class="table table-irspec table-bordered table-hover table-sm">
+                                            <tr>
+                                                <th class="table-blue"><span>Instrument</span></th>
+                                                <td>APOGEE</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>apstar_id</span></th>
+                                                <td>@Model.apstar_id</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                    <div class="col-lg-6">
+                                        <table class="table table-irspec table-bordered table-hover table-sm">
+                                            <tr>
+                                                <th class="table-bluer" colspan="2" width="50%">Galactic Coordinates</th>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue">Longitude (l)</th>
+                                                <td>@Model.glon</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue">Latitude (b)</th>
+                                                <td>@Model.glat </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                    <div class="col-lg-6">
+                                        <div id="ra" hidden></div>
+                                        <div id="dec" hidden></div>
+                                        <table class="table table-irspec table-bordered table-hover table-sm">
+                                            <tr>
+                                                <th class="table-bluer" colspan="2" width="50%">RA,dec</th>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue">Decimal</th>
+                                                <td>@Model.ra , @Model.dec</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue">Sexagesimal</th>
+                                                <td><span class="large">@hmscra , @dmscdec</span></td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                    <div class="col-lg-6">
+                                        <a href="@Model.apogeeSpecImage" target="_blank">
+                                            <p class="text-center h3">APOGEE infrared spectrum</p>
+                                        </a>
+                                        <a href="@Model.apogeeSpecImage" target="_blank">
+                                            <img class="img-fluid"
+                                            src="@Model.apogeeSpecImage"
+                                            data-debug-src="https://dr16.sdss.org/sas/dr16/apogee/spectro/redux/r12/stars/apo25m/045+42_MGA/plots/apStar-r12-2M16195623+2627404.jpg"
+                                            alt="APOGEE infrared spectrum of @Model.apogee_id" data-fieldid="@Model.fieldId" />
+                                        </a>
+                                    </div>
+
+                                    <div class="col-lg-2 col-xs-6">
+                                        <p class="text-center h3 pt-5">
+                                            <a class="" href="@Model.spectrumLink" target="_blank">
+                                                <span class="badge rounded-pill badge-info p-2">Interactive spectrum <i class="fas fa-external-link-alt"></i></span>
+                                            </a>
+                                        </p>
+                                    </div>
+                                    <div class="col-lg-2 col-xs-6">
+                                        <p class="text-center h3 pt-5">
+                                            <a class="" href="@Model.apogee_specdash_link" target="_blank">
+                                                <span class="badge rounded-pill badge-info p-2">Analyze spectrum <i class="fas fa-external-link-alt"></i></span>
+                                            </a>
+                                        </p>
+
+                                    </div>
+                                    <div class="col-lg-2 col-xs-6">
+                                        <p class="text-center h3 pt-5">
+                                            <a href="@Model.fitsLink" target="_blank">
+                                                <span class="badge rounded-pill badge-info p-2">Download FITS <i class="fas fa-external-link-alt"></i></span>
+                                            </a>
+                                        </p>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="col-12">
+                                        <div class="nodatafound">
+                                            <span>No Spectrum data found for this object</span>
+                                        </div>
+                                    </div>
+                                }
+                            
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <h3 class="text_center">Targeting Information</h3>
+                                </div>
+                                @if (Model.showApogee)
+                                {
+                                    <div class="col-lg-4">
+                                        <table class="table table-irspec table-bordered table-hover table-sm">
+                                            <tr class="table-blue">
+                                                <th class="table-blue"><span>2MASS j</span></th>
+                                                <td>@Model.ap_j</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>2MASS h</span></th>
+                                                <td>@Model.ap_h</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>2MASS k</span></th>
+                                                <td>@Model.ap_k</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>j_err</span></th>
+                                                <td>@Model.ap_j_err</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>h_err</span></th>
+                                                <td>@Model.ap_h_err</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>k_err</span></th>
+                                                <td>@Model.ap_k_err</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                    <div class="col-lg-4">
+                                        <table class="table table-irspec table-bordered table-hover table-sm">
+                                            <tr>
+                                                <th class="table-blue"><span>4.5 micron magnitude</span></th>
+                                                <td>@Model.mag_4_5</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>4.5 micron magnitude error</span></th>
+                                                <td>@Model.mag_4_5_err</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>4.5 micron magnitude source</span></th>
+                                                <td>@Model.src_4_5</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                    <div class="col-lg-4">
+                                        <table class="table table-irspec table-bordered table-hover table-sm">
+                                            <tr>
+                                                <th class="table-blue"><span>APOGEE target flags 1</span></th>
+                                                <td>@apogeeTarget1N</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>APOGEE target flags 2</span></th>
+                                                <td>@apogeeTarget2N</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="col-12">
+                                        <div>
+                                            <p class='nodatafound'>No Targeting data found for this object</p>
+                                        </div>
+                                    </div>
+                                }
+
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <h3 class="text_center">Stellar Parameters</h3>
+                                </div>
+                                @if (Model.showApogee != false)
+                                {
+                                    <div class="col-4">
+                                        <table class="table table-irspec table-bordered table-hover table-sm">
+                                            <tr>
+                                                <th class="table-blue"><span>Avg v<sub>helio</sub> (km/s)</span></th>
+                                                <td>@Model.vhelio_avg</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>Scatter in v<sub>helio</sub> (km/s)</span></th>
+                                                <td>@Model.vscatter</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>Best-fit temperature (K)</span></th>
+                                                <td>@Model.teff</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>Temp error</span></th>
+                                                <td>@Model.teff_err</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                    <div class="col-4">
+                                        <table class="table table-irspec table-bordered table-hover table-sm">
+                                            <tr>
+                                                <th class="table-blue"><span>Surface Gravity log<sub>10</sub>(g)</span></th>
+                                                <td>@Model.logg</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>log(g) error</span></th>
+                                                <td>@Model.logg_err</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>Metallicity [Fe/H]</span></th>
+                                                <td>@Model.param_m_h</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>Metal error</span></th>
+                                                <td>@Model.param_m_h_err</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>[&alpha;/Fe]</span></th>
+                                                <td>@Model.param_alpha_m</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>[&alpha;/Fe] error</span></th>
+                                                <td>@Model.param_alpha_m_err</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                    <div class="col-4">
+                                        <table class="table table-irspec table-bordered table-hover table-sm">
+                                            <tr>
+                                                <th class="table-blue"><span>Star flags</span></th>
+                                                <td>@Model.apogeeStarFlagN</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue"><span>Processing flags (ASPCAP)</span></th>
+                                                <td>@Model.apogeeAspcapFlagN</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="col-4">
+                                        <div>
+                                            <span class="nodatafound">No Stellar Parameters found for this object</span>
+                                        </div>
+                                    </div>
+                                }
+
+                            </div>
+                            <div class="card card-visits">
+                                <div class="card-header collapsed" data-toggle="collapse" href="#visits" aria-expanded="true" aria-controls="visits">
+                                    <div class="row">
+                                        <div class="col">
+                                            <h3>Visits Spectra</h3>
+                                        </div>
+                                        <div class="col-auto plus-minus py-2"></div>
+                                    </div>
+                                </div>
+                                <div id="visits" class="card-body collapse">
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <div>
+                                                <table class="table table-irspec table-bordered table-hover table-sm">
+                                                    <tr class="table-blue">
+                                                        <th class="text-center"><span>visit_id</span></th>
+                                                        <th class="text-center"><span>plate</span></th>
+                                                        <th class="text-center"><span>mjd</span></th>
+                                                        <th class="text-center"><span>fiberid</span></th>
+                                                        <th class="text-center"><span>date</span></th>
+                                                        <th class="text-center"><span>time (UTC)</span></th>
+                                                        <th class="text-center"><span>vrel</span></th>
+                                                    </tr>
+                                                    @foreach (var visit in Model.visits)
+                                                    {
+                                                        var apogee_visit_link = ViewData["baseApogeeSpectrumLink"] + "/visits?action=search&plate=" + visit.plate + "&mjd=" + visit.mjd + "&fiberid=" + visit.fiberid;
+                                                        foreach (var allspec in Model.allSpecList){
+                                                            if (!String.IsNullOrEmpty(allspec.sdss_id) && long.Parse(allspec.sdss_id) > 0 && allspec.visit_id == visit.visit_id && !String.IsNullOrEmpty(allspec.has_mwmStar) && allspec.has_mwmStar == "true" )
+                                                            {
+                                                                apogee_visit_link = ViewData["zoraBaseUrl"] + "target/" + allspec.sdss_id;
+                                                            }
+                                                        }
+
+
+
+                                                        <tr>
+                                                            <td>
+                                                                <a href="@apogee_visit_link" class="content" target="_blank">
+                                                                    @visit.visit_id <img src="~/images/offsite_black.png" alt=" (new window)" />
+                                                                </a>
+                                                            </td>
+                                                            <td>@visit.plate</td>
+                                                            <td>@visit.mjd</td>
+                                                            <td>@visit.fiberid</td>
+                                                            <td>@visit.dateobs.Substring(0, 10)</td>
+                                                            <td>@visit.dateobs.Substring(11, 12)</td>
+                                                            <td>@visit.vrel</td>
+                                                        </tr>
+                                                    }
+                                                
+                                                </table>
+                                            </div>
+                                        </div>
+                                        @if (string.IsNullOrEmpty(Model.apid))
+                                        {
+                                            <div class="col-12">
+                                                <h2>No Data</h2>
+                                            </div>
+                                        }
+                                    
+                                    </div>
+                                </div><!-- end of visits div -->
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="col-12">
+                                <h2>No Data</h2>
+                            </div>
+                        }
+                    
+                    </div>
+                </div>
+            </div>
+        </div><!-- end of irspec div -->
+        <div id="manga" class="row pb-1">
+            <div class="col-12">
+                <div class="card card-manga">
+                    <div id="MangaCardHeader" class="card-header collapsed" data-toggle="collapse" href="#mangadata" aria-expanded="true" aria-controls="mangadata">
+                        <div class="row">
+                            <div class="col"><h2>MaNGA observation(s)</h2></div>
+                            <div class="col-auto plus-minus py-2"></div>
+                        </div>
+                    </div>
+                    <div id="mangadata" class="card-body collapse">
+                        @if (Model.showManga)
+                        {
+
+                            @if (Model.srvymode.ToString() == "MaNGA dither")
+                            {
+                                <div class="row">
+                                    <div class="col-12">
+                                        <h3>MaNGA observation(s)</h3>
+                                    </div>
+                                    <div class="col-md-6 col-lg-3">
+                                        <button type="button" style="padding:0; border:0;" data-toggle="modal" data-target="#ModalMangaImg">
+                                            <img src="@imgUrl" width="120" height="120" alt="Manga Image" />
+                                        </button>
+                                        <div class="modal fade" id="ModalMangaImg" tabindex="-1" role="dialog">
+                                            <div class="modal-dialog modal-lg" role="document">
+                                                <div class="modal-content">
+                                                    <div class="modal-body">
+                                                        <img alt="" src="@imgUrl" style="width:100%" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 col-lg-3">
+                                        <p><a download class="badge rounded-pill badge-warning text-dark p-2" href="@lincubeLink"> LIN Data Cube </a> </p>
+                                        <p><a download class="badge rounded-pill badge-warning text-dark p-2" href="@logcubeLink"> LOG Data Cube </a> </p>
+                                        <p>
+                                            <b>
+                                                @{ string marvinLink = Model.MarvinUrlBase + "galaxy/" + Model.plateIFU.ToString(); }
+                                                <a href="@marvinLink" class="badge badge-primary text-light p-2" target="_blank">
+                                                    Explore in Marvin <i class="fas fa-external-link-alt"></i>
+                                                </a>
+                                            </b>
+                                        </p>
+                                    </div>
+                                    <div class="col-md-6 col-lg-3">
+                                        <table class="table table-manga table-bordered table-hover table-sm">
+                                            <tr>
+                                                <th class="table-blue">plateIFU</th>
+                                                <td>@Model.plateIFU.ToString()</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue">mangaid</th>
+                                                <td>@Model.mangaid.ToString()</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue">objra</th>
+                                                <td>@Model.objra.ToString()</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue">objdec</th>
+                                                <td>@Model.objdec.ToString()</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue">ifura</th>
+                                                <td>@Model.ifura.ToString()</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue">ifudec</th>
+                                                <td>@Model.ifudec.ToString()</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                    <div class="col-md-6 col-lg-3">
+                                        <table class="table table-manga table-bordered table-hover table-sm">
+                                            <tr>
+                                                <th class="table-blue">drp3qual</th>
+                                                <td>@Model.drp3qual.ToString()</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue">bluesn2</th>
+                                                <td>@Model.bluesn2.ToString()</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue">redsn2</th>
+                                                <td>@Model.redsn2.ToString()</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue">mjdmax</th>
+                                                <td>@Model.mjdmax.ToString()</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue">mngtarg1</th>
+                                                <td>@Model.mngtarg1.ToString()</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue">mngtarg2</th>
+                                                <td>@Model.mngtarg2.ToString()</td>
+                                            </tr>
+                                            <tr>
+                                                <th class="table-blue">mngtarg3</th>
+                                                <td>@Model.mngtarg3.ToString()</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+                                @if (Model.mangaObservations.Count > 1)
+                                {
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <h4 class="sectionlabel" id="moremangatop">
+                                                <a id="MoreMangaObservations_is_shown" href="javascript:showSection('MoreMangaObservations');javascript:showLink('MoreMangaObservations_is_hidden');javascript:hideLink('MoreMangaObservations_is_shown');">
+                                                    Show additional MaNGA observations
+                                                </a>
+                                                <a id="MoreMangaObservations_is_hidden" style="display:none;" href="javascript:hideSection('MoreMangaObservations');javascript:showLink('MoreMangaObservations_is_shown');javascript:hideLink('MoreMangaObservations_is_hidden');">
+                                                    Hide additional MaNGA observations
+                                                </a>
+                                            </h4>
+                                        </div>
+                                    </div>
+                                    <div id="MoreMangaObservations" class="hide-section">
+                                        @foreach (var o in Model.mangaObservations.GetRange(1, Model.mangaObservations.Count - 1))
+                                        {
+                                            <br />
+                                            <div class="row">
+                                                <div class="col-md-6 col-lg-3">
+                                                    <button type="button" style="padding:0; border:0;" data-toggle="modal" data-target="#ModalMangaImg">
+                                                        <img src='@(Model.MangaUrlBase + o.versdrp3 + "/" + o.mangaPlate.ToString() + "/images/" + o.ifudsgn.ToString() + ".png")' width="120" height="120" alt="Manga Image" />
+                                                    </button>
+                                                    <div class="modal fade" id="ModalMangaImg" tabindex="-1" role="dialog">
+                                                        <div class="modal-dialog modal-lg" role="document">
+                                                            <div class="modal-content">
+                                                                <div class="modal-body">
+                                                                    <img alt="" src='@(Model.MangaUrlBase + o.versdrp3 + "/" + o.mangaPlate.ToString() + "/images/" + o.ifudsgn.ToString() + ".png")' style="width:100%" />
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 col-lg-3">
+                                                    <p><a download class="badge rounded-pill badge-warning text-dark p-2" href='@(Model.MangaUrlBase + o.versdrp3 + "/" + o.mangaPlate.ToString() + "/stack/manga-" + o.mangaPlate.ToString() + "-" + o.ifudsgn + "-LINCUBE.fits.gz")'> LIN Data Cube </a> </p>
+                                                    <p><a download class="badge rounded-pill badge-warning text-dark p-2" href='@(Model.MangaUrlBase + o.versdrp3 + "/" + o.mangaPlate.ToString() + "/stack/manga-" + o.mangaPlate.ToString() + "-" + o.ifudsgn + "-LOGCUBE.fits.gz")'> LOG Data Cube </a> </p>
+                                                    <p>
+                                                        <b>
+                                                            @{marvinLink = Model.MarvinUrlBase + "galaxy/" + o.plateIFU.ToString(); }
+                                                            <a href="@marvinLink" class="badge badge-primary text-light p-2" target="_blank">
+                                                                Explore in Marvin <i class="fas fa-external-link-alt"></i>
+                                                            </a>
+                                                        </b>
+                                                    </p>
+                                                </div>
+                                                <div class="col-md-6 col-lg-3">
+                                                    <table class="table table-manga table-bordered table-hover table-sm">
+                                                        <tr>
+                                                            <th class="table-blue">plateIFU</th>
+                                                            <td>@o.plateIFU.ToString()</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th class="table-blue">mangaid</th>
+                                                            <td>@o.mangaid.ToString()</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th class="table-blue">objra</th>
+                                                            <td>@o.objra.ToString()</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th class="table-blue">objdec</th>
+                                                            <td>@o.objdec.ToString()</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th class="table-blue">ifura</th>
+                                                            <td>@o.ifura.ToString()</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th class="table-blue">ifudec</th>
+                                                            <td>@o.ifudec.ToString()</td>
+                                                        </tr>
+                                                    </table>
+                                                </div>
+                                                <div class="col-md-6 col-lg-3">
+                                                    <table class="table table-manga table-bordered table-hover table-sm">
+                                                        <tr>
+                                                            <th class="table-blue">drp3qual</th>
+                                                            <td>@o.drp3qual.ToString()</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th class="table-blue">bluesn2</th>
+                                                            <td>@o.bluesn2.ToString()</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th class="table-blue">redsn2</th>
+                                                            <td>@o.redsn2.ToString()</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th class="table-blue">mjdmax</th>
+                                                            <td>@Model.mjdmax.ToString()</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th class="table-blue">mngtarg1</th>
+                                                            <td>@o.mngtarg1.ToString()</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th class="table-blue">mngtarg2</th>
+                                                            <td>@o.mngtarg2.ToString()</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th class="table-blue">mngtarg3</th>
+                                                            <td>@o.mngtarg3.ToString()</td>
+                                                        </tr>
+                                                    </table>
+                                                </div>
+                                                <hr />
+                                            </div>
+                                        }
+                                    </div>
+
+                                }
+                            }
+
+                        }
+                        @if (!Model.showManga)
+                        {
+                            <div class="col-12">
+                                <h2>No Data</h2>
+                            </div>
+                        } 
+                        
+                        <!-- end of manga div -->
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="mastar" class="row pb-1">
+            <div class="col-12">
+                <div class="card card-mastar">
+                    <div id="MastarCardHeader" class="card-header collapsed" data-toggle="collapse" href="#mastardata" aria-expanded="false" aria-controls="mastardata">
+                        <div class="row">
+                            <div class="col"><h2>MaStar data</h2></div>
+                            <div class="col-auto plus-minus py-2"></div>
+                        </div>
+                    </div>
+                    <div id="mastardata" class="card-body collapse">
+                        @if (Model.showMastar)
+                        {
+                            <div class="row">
+                                <div class="col-xl-2 col-md-4 col-sm-6">
+                                    <table class="table table-mastar table-bordered table-hover table-sm">
+                                        <tr>
+                                            <th class="table-blue">mangaid</th>
+                                            <td>@mastar.mangaid</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue">objra</th>
+                                            <td>@mastar.objra</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue">objdec</th>
+                                            <td>@mastar.objdec</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue">nvisits</th>
+                                            <td>@mastar.nvisits</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue">nplates</th>
+                                            <td>@mastar.nplates</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="col-xl-2 col-md-4 col-sm-6">
+                                    <table class="table table-mastar table-bordered table-hover table-sm">
+                                        <tr>
+                                            <th class="table-blue">photocat</th>
+                                            <td>@mastar.photocat</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue">cat_epoch</th>
+                                            <td>@mastar.cat_epoch</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue">mngtarg2</th>
+                                            <td>@mastar.mngtarg2</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue">minmjd</th>
+                                            <td>@mastar.minmjd</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue">maxmjd</th>
+                                            <td>@mastar.maxmjd</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="col-xl-2 col-md-4 col-sm-6">
+                                    <table class="table table-mastar table-bordered table-hover table-sm">
+                                        <tr>
+                                            <th class="table-blue">psfmag_1</th>
+                                            <td>@mastar.psfmag_1</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue">psfmag_2</th>
+                                            <td>@mastar.psfmag_2</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue">psfmag_3</th>
+                                            <td>@mastar.psfmag_3</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue">psfmag_4</th>
+                                            <td>@mastar.psfmag_4</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue">psfmag_5</th>
+                                            <td>@mastar.psfmag_5</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="col-xl-2 col-md-4 col-sm-6">
+                                    <table class="table table-mastar table-bordered table-hover table-sm">
+                                        <tr>
+                                            <th class="table-blue">input_logg</th>
+                                            <td>@mastar.input_logg</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue">input_teff</th>
+                                            <td>@mastar.input_teff</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue">input_fe_h</th>
+                                            <td>@mastar.input_fe_h</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue">input_alpha_m</th>
+                                            <td>@mastar.input_alpha_m</td>
+                                        </tr>
+                                        <tr>
+                                            <th class="table-blue">input_source</th>
+                                            <td>@mastar.input_source</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="col-xl-4 col-md-8 col-sm-12">
+                                    <b>
+                                        @{ var spectrumlink = Model.DasUrl + "mastar/spectrum/view?mangaid=" + mastar.mangaid; }
+                                        <a class='content' href="@spectrumlink" target='_blank'>
+                                            <span class="badge badge-info text-light">Interactive spectrum <i class="fas fa-external-link-alt"></i></span>
+                                        </a>
+                                    </b>
+                                </div>
+                                <div class="col-12">
+                                    <hr class="hr-mastar" />
+                                </div>
+
+
+                                @if (Model.mastars.Count > 1)
+                                {
+
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <h4 class="sectionlabel" id="crossidtop">
+                                                <a id="MoreMastarObservations_is_shown" href="javascript:showSection('MoreMastarObservations');javascript:showLink('MoreMastarObservations_is_hidden');javascript:hideLink('MoreMastarObservations_is_shown');">
+                                                    Show individual visits by MaStar
+                                                </a>
+                                                <a id="MoreMastarObservations_is_hidden" style="display:none" href="javascript:hideSection('MoreMastarObservations');javascript:showLink('MoreMastarObservations_is_shown');javascript:hideLink('MoreMastarObservations_is_hidden');">
+                                                    Hide individual visits by MaStar
+                                                </a>
+                                            </h4>
+                                        </div>
+                                    </div>
+                                    <div id="MoreMastarObservations" class="hide-section">
+                                        <br />
+                                        <div class="row">
+                                            @foreach (var mastar2 in Model.mastars)
+                                            {
+                                                <div class="col">
+                                                    <table class="table table-mastar table-bordered table-hover table-sm">
+                                                        <tr>
+                                                            <th class="table-blue">mangaid</th>
+                                                            <td>@mastar2.mangaid</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th class="table-blue">nexp</th>
+                                                            <td>@mastar2.nexp_visit</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th class="table-blue">mjd</th>
+                                                            <td>@mastar2.mjd</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th class="table-blue">mjdqual</th>
+                                                            <td>@mastar2.mjdqual</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th class="table-blue">ifudesign</th>
+                                                            <td>@mastar2.ifudesign</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th class="table-blue">plate</th>
+                                                            <td>@mastar2.plate</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th class="table-blue">heliov</th>
+                                                            <td>@mastar2.heliov</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th class="table-blue">verr</th>
+                                                            <td>@mastar2.verr</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <th class="table-blue">v_errcode</th>
+                                                            <td>@mastar.v_errcode</td>
+                                                        </tr>
+                                                    </table>
+                                                </div>
+                                            }
+
+                                        </div>
+                                    </div>
+                                }
+                            
+                            </div>
+                        }
+                        else
+                        {
+                            <h2>No Data</h2>
+                        }
+                    
+                    </div>
+                </div>
+            </div>
+        </div><!-- end of manga/mastar div -->
+        
+        <div id="allspec" class="row pb-1">
+            <div class="col-12">
+                <div class="card card-mastar">
+                    <div id="AllSpecCardHeader" class="card-header collapsed" data-toggle="collapse" href="#allspecdata" aria-expanded="true" aria-controls="allspecdata">
+                        <div class="row">
+                            <div class="col"><h2>All Spectra</h2></div>
+                            <div class="col-auto plus-minus py-2"></div>
+                        </div>
+                    </div>
+                    <div id="allspecdata" class="card-body collapse">
+                            @if (Model.showAllSpec)
+                            {
+                                <div class="row" style="zoom: 0.65;">
+                                    <div class="col-12">
+                                        <div>
+                                            <h3>Matching rows in AllSpec table around (RA, Dec) = (@Model.ra, @Model.dec)</h3>
+                                            <br />
+                                            <table class="table table-irspec table-bordered table-hover table-sm">
+                                                <tr class="table-blue">
+                                                    <th class="text-center"><span>sdss_id</span></th>
+                                                    <th class="text-center"><span>specobjid</span></th>
+                                                    <th class="text-center"><span>apogee_id</span></th>
+                                                    <th class="text-center"><span>apstar_id</span></th>
+                                                    <th class="text-center"><span>mangaid</span></th>
+                                                    <th class="text-center"><span>visit_id</span></th>
+                                                    <th class="text-center"><span>ra</span></th>
+                                                    <th class="text-center"><span>dec</span></th>
+                                                    <th class="text-center"><span>SAS URL</span></th>
+                                                    <th class="text-center"><span>CAS URL</span></th>
+                                                    <th class="text-center"><span>Navi URL</span></th>
+                                                    <th class="text-center"><span>Spec URL</span></th>
+                                                    <th class="text-center"><span>Zora URL</span></th>
+                                                    <th class="text-center"><span>version</span></th>
+                                                    <th class="text-center"><span>catalogid</span></th>
+                                                    <th class="text-center"><span>sdss phase</span></th>
+                                                    <th class="text-center"><span>survey</span></th>
+                                                    <th class="text-center"><span>program</span></th>
+                                                    <th class="text-center"><span>observatory</span></th>
+                                                    <th class="text-center"><span>instrument</span></th>
+                                                    <th class="text-center"><span>coadd</span></th>
+                                                    <th class="text-center"><span>ifudsgn</span></th>
+                                                    <th class="text-center"><span>fiberid</span></th>
+                                                    <th class="text-center"><span>plate</span></th>
+                                                    <th class="text-center"><span>fps field</span></th>
+                                                    <th class="text-center"><span>mjd</span></th>
+
+                                                </tr>
+                                                @foreach (var allspec in Model.allSpecList)
+                                                {
+                                                        <tr>
+                                                            <td>@allspec.sdss_id</td>
+                                                            <td>@allspec.specobjid</td>
+                                                            <td>@allspec.apogee_id</td>
+                                                            <td>@allspec.apstar_id</td>
+                                                            <td>@allspec.mangaid</td>
+                                                            <td>@allspec.visit_id</td>
+                                                            <td>@allspec.ra</td>
+                                                            <td>@allspec.dec</td>
+                                                            <td>
+												                
+												                <a href='@allspec.sas_url' class="content" target="_blank">
+													                SAS
+												                </a>
+												                
+                                                            </td>
+                                                            <td>
+												                
+												                <a href='@allspec.cas_url' class="content" target="_blank">
+													                CAS
+												                </a>												                
+                                                            </td>
+                                                            <td>
+												                <a href="../../VisualTools/navi?ra=@allspec.ra&dec=@allspec.dec&scale=0.2&opt=S/S2/A/A2" class="content" target="_blank">
+													                Navi
+												                </a>
+                                                            </td>
+                                                            <td>
+                                                                <a href='@allspec.specdashUrl' class="content" target="_blank">
+                                                                    Spec
+                                                                </a>
+                                                            </td>
+                                                            <td>
+
+                                                                @if (!String.IsNullOrEmpty(allspec.sdss_id) && long.Parse(allspec.sdss_id) > 0 &&
+                                                                     (
+                                                                        (!String.IsNullOrEmpty(allspec.has_mwmStar) && allspec.has_mwmStar == "true") ||  
+                                                                        ( allspec.instrument.Equals("boss") && allspec.sdss_phase.Equals("5") ) 
+                                                                     )
+                                                                    //!String.IsNullOrEmpty(allspec.sdss_id) && long.Parse(allspec.sdss_id) > 0
+                                                                    //allspec.programname.ToLower().Contains("mwm") || 
+													                //allspec.programname.ToLower().Contains("bhb") ||
+													                //allspec.survey.ToLower().Contains("mwm") ||
+													                //allspec.survey.ToLower().Contains("bhm") ||
+                                                                    //( allspec.sdss_phase == "5" && ( allspec.instrument == "boss" || allspec.instrument == "apogee"))
+												                )
+												                {
+													                <a href='@ViewData["zoraBaseUrl"]target/@allspec.sdss_id' class="content" target="_blank">
+														                Zora
+													                </a>
+												                }
+                                                            </td>
+                                                            <td>@allspec.version</td>
+                                                            <td>@allspec.catalogid</td>
+                                                            <td>@allspec.sdss_phase</td>
+                                                            <td>@allspec.survey</td>
+                                                            <td>@allspec.programname</td>
+                                                            <td>@allspec.observatory</td>
+                                                            <td>@allspec.instrument</td>
+                                                            <td>@allspec.coadd</td>
+                                                            <td>@allspec.ifudsgn</td>
+                                                            <td>@allspec.fiberid</td>
+                                                            <td>@allspec.plate</td>
+                                                            <td>@allspec.fps_field</td>
+                                                            <td>@allspec.mjd</td>
+                                                        </tr>
+                                                }
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="col-12">
+                                    <h2>No Data</h2>
+                                </div>
+                            }
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+
+        <!-- end of irspec div -->
+        <!-- end of manga/mastar div -->
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-12">
+                <div class="warning-p">
+                    @Model.errMsg
+                </div>
+            </div>
+        </div>
+    }
+</div>

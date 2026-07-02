@@ -1,0 +1,119 @@
+﻿@model SkyserverCore.Models.BrowserModel
+@{ Layout = "/Views/Shared/_MoreToolsLayout.cshtml";
+    ViewData["Title"] = "Schema Browser"; }
+@section Styles {
+    <link rel="stylesheet" type="text/css" href="~/css/skyserver.css" />
+    <link rel="stylesheet" href="~/lib/jstree/dist/themes/default/style.min.css"
+          asp-fallback-href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.3.10/themes/default/style.min.css">
+}
+<div id="schemabrowser">
+    <h1>@ViewData["Title"]</h1>
+    <div class="row">
+        <div class="col-xs-12 col-sm-9">
+            <div class="ocverview">
+                <h2>Overview</h2>
+                <p>
+                    The data in the database is contained in <span class="vocabulary">Tables</span>, organized in columns and rows.
+                    We have defined <span class="vocabulary">Views</span> over the tables. These represent special subsets of the
+                    original table. Most of the tables also have one or more <span class="vocabulary">Indices</span> defined on them to speed up
+                    searches on them.
+                </p>
+                <p>
+                    <span class="vocabulary">Functions</span> and stored <span class="vocabulary">Procedures</span> take a number of parameters, and execute a
+                    previously defined sequence of commands. Usually, their names are prefixed by
+                    <em>f</em> or <em>sp</em>, as in <em>fPhotoStatus</em> or <em>spGetFiberList</em>.
+                    The table <span class="vocabulary">SDSSConstants</span> contains most of the parameters relevant to the SDSS.
+                    Their values can be displayed by clicking on the link in the left hand panel.
+                    The table <span class="vocabulary">DataConstants</span> contains most of the bit-flags and enumerated quantities
+                    relevant to the SDSS. Their values can be displayed by clicking on the link in the
+                    left hand panel. There are several access functions to make ineterpretations and
+                    the back and forth conversions easier. They are displayed when you look at the 
+                    individual enumerated fields.
+                </p>
+                <p>
+                    Click on the plus sign [+] in front of the categories on the left to get an expanded view,
+                    on the minus sign [-] to collapse the list, on the name to get a summary, and on the individual
+                    items to get their detailed description. Enter a keyword into the search box on the top, and press Enter or the Go button
+                    to search through the descriptions and units stored in the database.
+                </p>
+
+            </div>
+            <div class="overview-wrapper">
+                <div id="schemaInformation" style="overflow-x: auto;">
+                </div>
+            </div>
+        </div>
+        <div class="col-xs-12 col-sm-3">
+            <div>
+                <h2>Search for</h2>
+                <input id="searchTreeView" type="text" class="input-group-text" />
+                <div id="treeView"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script src="~/lib/jstree/dist/jstree.js" type="text/javascript" asp-fallback-src="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.3.10/jstree.min.js"></script>
+    <script>
+        const SQLURL = '@ViewData["SQLSearchWS"]';
+        const treeViewData = JSON.parse(decodeHTMLEntities('@ViewData["TreeViewData"]'));
+        
+        function decodeHTMLEntities(text) {
+            return $("<textarea/>").html(text).text();
+        }
+
+        function open_node(id, parentId, description) {
+            $.post("@Href("~/MoreTools/Node")", { id, parentId, description }, function (view) {
+                $("#schemaInformation").empty().append(view);
+            });
+        }
+
+        let query = null
+        let section = null
+        if ('@Model.table') {
+            query = '@Model.table';
+            section = "Tables"
+        } else if ('@Model.view') {
+            query = '@Model.view';
+            section = "Views"
+        } else if ('@Model.function') {
+            query = '@Model.function';
+            section = "Functions"
+        } else if ('@Model.procedure') {
+            query = '@Model.procedure';
+            section = "Procedures"
+        } else if ('@Model.constant') {
+            query = '@Model.constant';
+            section = "Constants"
+        } else if ('@Model.index') {
+            query = '@Model.index';
+            section = "Indices"
+        } else if ('@Model.enums') {
+            query = '@Model.enums';
+            section = "DataConstants"
+        } else if ('@Model.history'){
+            section="#"
+            query = '@Model.history'.split(" ")[1]
+        }
+
+
+        window.onload = () => {
+            var tablesData = treeViewData.filter(x => x.parent == section);
+            var isNodesLoaded = false;
+            for (var i = 0; i < tablesData.length; i++) {
+                if (window.location.href.endsWith("?cmd=description+" + tablesData[i].text + "+U#&&history=description+" + tablesData[i].text + "+U")) {
+                    open_node(tablesData[i].text, section, '');
+                    isNodesLoaded = true;
+                    break;
+                }
+            }
+            if (query != null) {
+                open_node(query, section);
+            }
+        }
+
+    </script>
+    <script src="~/js/browser.js"></script>
+}

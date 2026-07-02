@@ -1,0 +1,100 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+
+@model IEnumerable<SkyserverCore.Models.UserHistoryModel>
+@{ Layout = "/Views/Shared/_MoreToolsLayout.cshtml";
+                ViewData["Title"] = "My History"; }
+@section Styles {
+    <link rel="stylesheet" type="text/css" href="~/css/skyserver.css" />
+}
+
+@section Scripts {
+
+    <script type="text/javascript" src="https://cdn.datatables.net/1.10.12/js/jquery.dataTables.js"></script>
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.12/css/jquery.dataTables.min.css">
+    <script type="text/javascript" src="https://cdn.datatables.net/select/1.2.0/js/dataTables.select.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jquery-datetimepicker/2.5.20/jquery.datetimepicker.css" integrity="sha256-kIxwtDqhOVbQysWu0OpR9QfijdXCfqvXgAUJuv7Uxmg=" crossorigin="anonymous" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-datetimepicker/2.5.20/jquery.datetimepicker.full.js" integrity="sha256-RwTJwLtruVfpQ/9COgOgOoFtDQoDY92EqysD/ZMidS8=" crossorigin="anonymous"></script>
+    <script>
+        const userHistoryRequestUrl = '@ViewData["userHistoryUrl"]';
+        const doShowAllHistory = '@ViewData["doShowAllHistory"]';
+        const topRowsDefault = '@ViewData["topRowsDefault"]';
+    </script>
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+
+    <script type="text/javascript" src="~/js/userhistory.js"></script>
+
+    <script>
+        function startDatetimePickerHandler(e) {
+            startDate = e.target.value;
+        }
+
+        function endDatetimePickerHandler(e) {
+            endDate = e.target.value;
+        }
+    </script>
+
+}
+
+<div id="userhistory">
+    <h1>@ViewData["Title"]</h1>
+    @if (HttpContextAccessor.HttpContext.Session.GetString("IsLogedIn") == "true")
+    {
+<p>This is a history of your SkyServer activity. It displays up to 50 commands you have previously run using SkyServer Tools. Use the filters below to find specific activity. (You must be logged in to have your activity saved.)</p>
+                <div class="row">
+                    <div class="col-lg-6">
+                        <form>
+                            <label class="h2">Select Date Range</label>
+                            <input type="hidden" name="NewDateSubmmitingSection" id="NewDateSubmmitingSection" value="true" />
+                            <div class="m-2">
+                                <label for="datetimepicker1">Start Date: </label>
+                                <input name="date_low" id="datetimepicker1" type="datetime-local" value="" onchange="startDatetimePickerHandler(event)" />
+                            </div>
+                            <div class="m-2">
+                                <label for="datetimepicker2">End Date: </label>
+                                <input name="date_high" id="datetimepicker2" type="datetime-local" value="" onchange="endDatetimePickerHandler(event)" />
+                            </div>
+                            <input id="submit1" type="button" class="m-2" value=Submit onclick="getSubmittedResponseTable()" onmouseover="return escape('Press this to get your history.');">
+                        </form>
+                    </div>
+                    <div class="col-lg-6">
+                        <form>
+                            <div class="form-group">
+                                <label class="h2">Select SkyServer Tools</label>
+                                <select id="applicationMenu" class="form-control" multiple></select>
+                            </div>
+                            <input id=applyFilter type=button value=Apply onclick="filterTable()">
+                            <input id=resetTable type=button value=Reset onclick="resetTableData()">
+                        </form>
+                        <input type="hidden" name="settable" id="settable" value="settable" />
+                    </div>
+                    <div class="col-lg-12">
+                        <h2 class="pt-5">Your User History</h2>
+                        <div>
+                            <table class="table table-bordered table-hover" id="userHistoryTable">
+                                <thead>
+                                    <tr>
+                                        <th class="tableHeader"></th>
+                                        <th class="tableHeader">Time</th>
+                                        <th class="tableHeader">Skyserver Tool</th>
+                                        <th class="tableHeader">Request Parameters</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div> }
+                            else
+                            {
+                <div class="row">
+                    <div class="col-auto">
+                        <p>
+                            Please <a class="dropdown-toggle" href="#" onclick="window.location.href = '@ViewData["authURL"]' + '?callbackUrl=' + window.location.href;">Sign In</a>* in order to view your history.
+                        </p>
+                    </div>
+                </div>}
+    <input type="hidden" name="NewDateSubmmitingSection" id="NewDateSubmmitingSection" value="true" />
+</div>

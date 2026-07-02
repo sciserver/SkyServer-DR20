@@ -1,0 +1,1018 @@
+﻿@{
+    Layout = "/Views/Shared/_SupportLayout.cshtml";
+    ViewData["Title"] = "APIs and Tools for Programmer's Reference";
+}
+<h1>@ViewData["Title"]</h1>
+@section Styles {
+    <link rel="stylesheet" href="~/css/skyserver.css" />
+    <style>
+
+        hr {
+            display: block;
+            margin-block-start: 0.5em;
+            margin-block-end: 0.5em;
+            margin-inline-start: auto;
+            margin-inline-end: auto;
+            color: darkgray;
+            unicode-bidi: isolate;
+            overflow: hidden;
+            border-style: inset;
+            border-width: 2px;
+        }
+
+        .api-table {
+            border: 1px solid gray;
+            border-collapse: collapse;
+            margin: 10px 0;
+            text-align: left !important;
+        }
+
+        .api-table-80 {
+            width: 80%;
+        }
+
+        .api-table-60 {
+            width: 60%;
+        }
+
+        .api-table th {
+            border: 1px solid gray;
+            padding: 8px;
+            background-color: white;
+            font-weight: bold;
+            text-align: left !important;
+        }
+
+        .api-table td {
+            border: 1px solid gray;
+            padding: 6px;
+            text-align: left !important;
+        }
+
+        .api-table td.center {
+            text-align: left !important;
+        }
+
+        .api-section {
+            margin: 30px 0;
+        }
+
+        .api-subsection {
+            margin: 20px 0;
+        }
+
+        .api-subsection-indent {
+            margin-left: 20px;
+        }
+
+        .api-title {
+            background: rgb(224, 221, 237);
+            padding: 10px;
+            border-left: 3px solid #666;
+            font-family: monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+
+        .api-endpoint {
+            background: #f5f5f5;
+            padding: 10px;
+            border-left: 3px solid #666;
+            font-family: monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+
+        .api-note {
+            margin-top: 15px;
+        }
+
+    </style>
+}
+
+<p class="lead">This page gives quick access to the webservices and links of the tools, which can be called programatically.</p>
+
+<p>The first section covers the description of Webservices REST-api and small usage examples.</p>
+<p>The second section provides quick links to the tools, showing examples how to construct their URLs.</p>
+
+<h2>REST Web Services</h2>
+
+<p><strong>Table 1:</strong>  List of REST web services</p>
+
+<table class="api-table api-table-80">
+    <tr>
+        <th>Web Service</th>
+        <th>Short Description</th>
+    </tr>
+    <tr>
+        <td><a href="#imgcutout">Image Cutout</a></td>
+        <td>Returns color images at given location. There are two endpoints: /getJpeg and /getJpegCodec</td>
+    </tr>
+    <tr>
+        <td><a href="#voservice">VO Services</a></td>
+        <td>Services to search databases using IVOA standards and protocols, with endpoints /conesearch, /SIAP, and /SDSSFields</td>
+    </tr>
+    <tr>
+        <td><a href="#search">Search Services</a></td>
+        <td>Returns specific database results. There are three endpoints available: /radial, /rectangular and /sql</td>
+    </tr>
+    <tr>
+        <td><a href="#advanced">Advanced Search Services</a></td>
+        <td>Equivalent to search tools, there are three endpoints: /imagingquery, /spectroquery, /irspectraquery</td>
+    </tr>
+    <tr>
+        <td><a href="#cross">Cross-ID</a></td>
+        <td>Upload your own objects for cross-identification</td>
+    </tr>
+</table>
+
+<div class="api-subsection">
+    <p>
+        Web services described above can used either as an authenticated user or anonymous users.
+        If user wants to use her own authentication tokens following header parameters needs to be set.
+        There are common for all the services listed below:
+    </p>
+
+    <table class="api-table api-table-60">
+        <tr>
+            <th>Header Name</th>
+            <th>Value</th>
+        </tr>
+        <tr>
+            <td>X-Auth-Token</td>
+            <td>
+                Keystone token. If omitted, the query will be executed anonymously.
+            </td>
+        </tr>
+    </table>
+</div>
+
+<h2 class="api-section">Tools</h2>
+
+<p><strong>Table 2:</strong>  List of Tools</p>
+
+<table class="api-table api-table-80">
+    <tr>
+        <th>Tool</th>
+        <th>Short Description</th>
+    </tr>
+    <tr>
+        <td><a href="#getframe">Get Frame</a></td>
+        <td>Access frame pictures</td>
+    </tr>
+    <tr>
+        <td><a href="#getssky">Get Scrolling Sky</a></td>
+        <td>Animated images of the sky passing the telescope</td>
+    </tr>
+    <tr>
+        <td><a href="#spectrum">Spectra Services</a></td>
+        <td>Access spectra graphs and data, and use Web Service access to details of spectra</td>
+    </tr>
+    <tr>
+        <td><a href="#chart">Finding Chart</a></td>
+        <td>Call Finding Chart at a particular location</td>
+    </tr>
+    <tr>
+        <td><a href="#navi">Navigate</a></td>
+        <td>Pull up navigator with particular location</td>
+    </tr>
+    <tr>
+        <td><a href="#imglist">Image List</a></td>
+        <td>Display thumbnails for uploaded object list</td>
+    </tr>
+    <tr>
+        <td><a href="#explore">Explore</a></td>
+        <td>Interactive exploration of object properties</td>
+    </tr>
+</table>
+
+<p class="api-note">
+    <strong>Note:</strong> these web services and tools are the called when the corresponding Skyserver web applications are executed by the user.
+    You can see the parameters that where used in these cases by reviewing the <a href="@ViewData["siteBaseUrl"]//MoreTools/UserHistory">User History</a> page (if you are already logged-in).
+</p>
+
+
+<br />
+<br />
+<a name="RestWebServices"></a>
+<h2>REST Web Services</h2>
+
+
+<a name="imgcutout"></a>
+<h3 class="api-title">Image Cutout</h3>
+
+<p>There are two resources available under this service.</p>
+
+<h4 class="api-endpoint">GET /ImgCutout/getjpeg</h4>
+<div class="api-subsection-indent">
+    <p>Returns a color JPEG image centered at specified coordinates.</p>
+    <table class="api-table api-table-80">
+        <tr>
+            <th>Parameter</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td>ra</td>
+            <td>Right Ascension in decimal degrees</td>
+        </tr>
+        <tr>
+            <td>dec</td>
+            <td>Declination in decimal degrees</td>
+        </tr>
+        <tr>
+            <td>scale</td>
+            <td>Image scale in arsec per pixel, 0.4 is the default</td>
+        </tr>
+        <tr>
+            <td>width</td>
+            <td>Image width in pixels</td>
+        </tr>
+        <tr>
+            <td>height</td>
+            <td>Image height in pixels</td>
+        </tr>
+        <tr>
+            <td>opt</td>
+            <td>
+                a string of characters for drawing overlays on image (see below). This is an optional parameter.
+            </td>
+        </tr>
+    </table>
+
+    <p><strong>Set of possible <srong>opt</srong> parameter values:</strong></p>
+
+    <table class="api-table api-table-60">
+        <tr>
+            <th>Value</th>
+            <th>Effect on image</th>
+        </tr>
+        <tr>
+            <td class="center">G</td>
+            <td>Draw coordinate grid</td>
+        </tr>
+        <tr>
+            <td class="center">L</td>
+            <td>Add labels</td>
+        </tr>
+        <tr>
+            <td class="center">P</td>
+            <td>Mark photometric objects</td>
+        </tr>
+        <tr>
+            <td class="center">S</td>
+            <td>Mark spectroscopic objects</td>
+        </tr>
+        <tr>
+            <td class="center">T</td>
+            <td>Mark target objects</td>
+        </tr>
+        <tr>
+            <td class="center">O</td>
+            <td>Draw object outlines</td>
+        </tr>
+        <tr>
+            <td class="center">O</td>
+            <td>Draw object outlines</td>
+        </tr>
+        <tr>
+            <td class="center">B</td>
+            <td>Draw object bounding boxes</td>
+        </tr>
+        <tr>
+            <td class="center">F</td>
+            <td>Draw field boundaries</td>
+        </tr>
+        <tr>
+            <td class="center">M</td>
+            <td>Show masks</td>
+        </tr>
+        <tr>
+            <td class="center">Q</td>
+            <td>Show plate boundaries</td>
+        </tr>
+        <tr>
+            <td class="center">I</td>
+            <td>Invert image colors</td>
+        </tr>
+    </table>
+
+    Example:
+    <pre class=""><a target="_blank" href="@ViewData["WSBaseUrl"]/ImgCutout/getjpeg?ra=184.9511&dec=-0.8754&scale=0.4&height=512&width=512&opt=GO">@ViewData["WSBaseUrl"]/ImgCutout/getjpeg?ra=184.9511&dec=-0.8754&scale=0.4&height=512&width=512&opt=GO</a></pre>
+</div>
+
+
+
+<h4 class="api-endpoint">GET /ImgCutout/getjpegcodec</h4>
+<div class="api-subsection-indent">
+    <p>Returns a JPEG image for a specific SDSS field defined by run/camcol/field identifiers.</p>
+    <table class="api-table api-table-80">
+        <tr>
+            <th>Parameter</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td>R</td>
+            <td>Run number</td>
+        </tr>
+        <tr>
+            <td>C</td>
+            <td>Camera column (camcol) number</td>
+        </tr>
+        <tr>
+            <td>F</td>
+            <td>Field number</td>
+        </tr>
+        <tr>
+            <td>Z</td>
+            <td>Zoom level (12, 25, 50, or 0 for full resolution)</td>
+        </tr>
+    </table>
+
+    Example:
+    <pre class=""><a target="_blank" href="@ViewData["WSBaseUrl"]/ImgCutout/getJpegCodec?R=1140&C=1&F=120&Z=12">@ViewData["WSBaseUrl"]/ImgCutout/getjpegcodec?R=1140&C=1&F=120&Z=12</a></pre>
+</div>
+
+
+<a name="voservice"></a>
+<h3 class="api-title">Virtual Observatory (VO) Services</h3>
+<p>IVOA-compliant services for standardized data access.</p>
+<br />
+<h4 class="api-endpoint">GET /ConeSearch/ConeSearchService</h4>
+<div class="api-subsection-indent">
+    <p>Cone Search: returns objects within a circular region on the sky.</p>
+    <table class="api-table api-table-80">
+        <tr>
+            <th>Parameter</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td>ra</td>
+            <td>Right Ascension in decimal degrees</td>
+        </tr>
+        <tr>
+            <td>dec</td>
+            <td>Declination in decimal degrees</td>
+        </tr>
+        <tr>
+            <td>sr</td>
+            <td>Search radius in arcminutes</td>
+        </tr>
+    </table>
+    Example:
+    <pre class=""><a target="_blank" href="@ViewData["WSBaseUrl"]/ConeSearch/ConeSearchService?ra=145&dec=34&sr=1">@ViewData["WSBaseUrl"]/ConeSearch/ConeSearchService?ra=145&dec=34&sr=1</a></pre>
+</div>
+
+
+<h4 class="api-endpoint">GET /SDSSFields/FieldArray)</h4>
+<div class="api-subsection-indent">
+    <p>Finds SDSS fields within a circular region on the sky.</p>
+    <table class="api-table api-table-80">
+        <tr>
+            <th>Parameter</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td>ra</td>
+            <td>Right Ascension in decimal degrees</td>
+        </tr>
+        <tr>
+            <td>dec</td>
+            <td>Declination in decimal degrees</td>
+        </tr>
+        <tr>
+            <td>radius</td>
+            <td>Search radius in arcminutes</td>
+        </tr>
+        <tr>
+            <td>format</td>
+            <td>Output format: csv, html, xml, json</td>
+        </tr>
+    </table>
+    Example:
+    <pre class=""><a target="_blank" href="@ViewData["WSBaseUrl"]/SDSSFields/FieldArray?ra=132&dec=12&radius=10&format=json">@ViewData["WSBaseUrl"]/SDSSFields/FieldArray?ra=132&dec=12&radius=10&format=json</a></pre>
+</div>
+
+<h4 class="api-endpoint">GET /SDSSFields/FieldArrayRect)</h4>
+<div class="api-subsection-indent">
+    <p>Finds SDSS fields within a rectangular region on the sky.</p>
+    <table class="api-table api-table-80">
+        <tr>
+            <th>Parameter</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td>ra</td>
+            <td>RA of one corner in degrees</td>
+        </tr>
+        <tr>
+            <td>dec</td>
+            <td>Dec of one corner in degrees</td>
+        </tr>
+        <tr>
+            <td>dra</td>
+            <td>RA width in degrees</td>
+        </tr>
+        <tr>
+            <td>ddec</td>
+            <td>Dec height in degrees</td>
+        </tr>
+        <tr>
+            <td>format</td>
+            <td>Output format: csv, html, xml, json</td>
+        </tr>
+    </table>
+    Example:
+    <pre class=""><a target="_blank" href="@ViewData["WSBaseUrl"]/SDSSFields/FieldArrayRect?ra=132&dec=12&dra=0.1&ddec=0.1&format=json">@ViewData["WSBaseUrl"]/SDSSFields/FieldArrayRect?ra=132&dec=12&dra=0.1&ddec=0.1&format=json</a></pre>
+</div>
+
+<h4 class="api-endpoint">Simple Image Access Protocol - SIAP</h4>
+<ul>
+    <p>IVOA-compliant Simple Image Access Protocol service. Returns metadata about SDSS imaging fields within a specified region. The service outputs all fields (images) included in the Region of Interest.</p>
+    <li><strong>GET /SIAP/getSIAP</strong></li>
+    Get the image access via SIAP.
+    <table class="api-table api-table-80">
+        <tr>
+            <th>Parameter</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td>POS</td>
+            <td>Position as comma-separated "ra,dec" in decimal degrees (e.g., "132,12")</td>
+        </tr>
+        <tr>
+            <td>SIZE</td>
+            <td>Search region size in degrees (diameter of search circle)</td>
+        </tr>
+        <tr>
+            <td>FORMAT</td>
+            <td>Response format: METADATA, ALL, GRAPHIC, image/fits, or image/jpeg</td>
+        </tr>
+        <tr>
+            <td>BANDPASS</td>
+            <td>Filter band: u, g, r, i, z, or * for all bands</td>
+        </tr>
+    </table>
+
+    <p><strong>FORMAT Parameter Values:</strong></p>
+    <ul>
+        <li><strong>METADATA</strong> - Returns only metadata about available images</li>
+        <li><strong>ALL</strong> - Returns all available data formats</li>
+        <li><strong>GRAPHIC</strong> - Returns graphic/image representations</li>
+        <li><strong>image/fits</strong> - Returns FITS format images</li>
+        <li><strong>image/jpeg</strong> - Returns JPEG format images</li>
+    </ul>
+
+    Example:
+    <pre class=""><a target="_blank" href="@ViewData["WSBaseUrl"]/SIAP/getSIAP?POS=132,12&SIZE=0.1&FORMAT=metadata&bandpass=i">@ViewData["WSBaseUrl"]/SIAP/getSIAP?POS=132,12&SIZE=0.1&FORMAT=metadata&bandpass=i</a></pre>
+
+    <hr />
+    <li><strong>GET /SIAP/getSIAPinfo</strong></li>
+    Siap search by band name. It outputs all fields (images) included in the Region of Interest.
+    <table class="api-table api-table-80">
+        <tr>
+            <th>Parameter</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td>POS</td>
+            <td>Position as comma-separated "ra,dec" in decimal degrees</td>
+        </tr>
+        <tr>
+            <td>SIZE</td>
+            <td>Search region size in degrees</td>
+        </tr>
+        <tr>
+            <td>FORMAT</td>
+            <td>Response format: METADATA, ALL, GRAPHIC, image/fits, or image/jpeg</td>
+        </tr>
+        <tr>
+            <td>BANDPASS</td>
+            <td>Specific band name: u, g, r, i, or z (single band only)</td>
+        </tr>
+    </table>
+
+    Example:
+    <pre class=""><a target="_blank" href="@ViewData["WSBaseUrl"]/SIAP/getSIAPinfo?POS=132,12&SIZE=0.01&FORMAT=metadata&bandpass=i">@ViewData["WSBaseUrl"]/SIAP/getSIAPinfo?POS=132,12&SIZE=0.01&FORMAT=metadata&bandpass=i</a></pre>
+
+    <hr />
+    <li><strong>GET /SIAP/getSIAPinfoAll</strong></li>
+    SIAP search for all bands. It outputs all fields (images) included in the Region of Interest.
+    <table class="api-table api-table-80">
+        <tr>
+            <th>Parameter</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td>POS</td>
+            <td>Position as comma-separated "ra,dec" in decimal degrees</td>
+        </tr>
+        <tr>
+            <td>SIZE</td>
+            <td>Search region size in degrees</td>
+        </tr>
+        <tr>
+            <td>FORMAT</td>
+            <td>Response format: METADATA, ALL, GRAPHIC, image/fits, or image/jpeg</td>
+        </tr>
+    </table>
+    <p><strong>Note:</strong> The BANDPASS parameter is not required for this endpoint as it automatically returns information for all bands.</p>
+    Example:
+    <pre class=""><a target="_blank" href="@ViewData["WSBaseUrl"]/SIAP/getAllSIAPInfo?POS=132,12&SIZE=0.1&FORMAT=image/jpeg">@ViewData["WSBaseUrl"]/SIAP/getAllSIAPInfo?POS=132,12&SIZE=0.1&FORMAT=image/jpeg</a></pre>
+</ul>
+
+
+<a name="search"></a>
+<h3 class="api-title">Search Services</h3>
+<p>Core database search capabilities with multiple output formats.</p>
+
+<h4 class="api-endpoint">GET /SearchTools/RadialSearch</h4>
+<div class="api-subsection-indent">
+    <p>Radial Search: gets objects within a circular region on the sky.</p>
+
+    <table class="api-table api-table-80">
+        <tr><td class="b">Prameters</td><td class="b">Expected Values</td></tr>
+        <tr><td>ra</td><td>Right Ascention in degrees</td></tr>
+        <tr><td>dec</td><td>Declination in degrees</td></tr>
+        <tr><td>radius</td><td>Radius in arcminutes</td></tr>
+        <tr><td>format</td><td>output file format. E.g. csv,html,xml,votable,json,fits,mydb</td></tr>
+        <tr><td>limit</td><td>maximum number of rows retrieved. If set to 0, then all rows will be retrieved.</td></tr>
+        <tr><td>coordtype</td><td>set to equatorial or galactic, depending on the coordinate system which the ra,dec values are based.</td></tr>
+        <tr><td>whichphotometry</td><td>set to optical or infrared, in order to choose between SDSS  legacy or Apogee data.</td></tr>
+        <tr><td>*band</td><td>* is a wildcard for u, g, r, i, z, j, h, or k, which represent photmetric bands. These are optional parameters for the aparent magnitude limits of the objects. They are defined as a comma seperated range e.g uband=0,20.</td></tr>
+        <tr><td>check_*</td><td>* is a wildcard for u, g, r, i, z, j, h, or k, which represent photmetric bands. These are optional parameters that make effective the aparent magnitude limits defined by the paremeter *band. They take the values u, g, r, i, z, j, h, or k, respectively, e.g check_u=u.</td></tr>
+    </table>
+    Example:
+    <pre class=""><a target="_blank" href="@ViewData["WSBaseUrl"]/SearchTools/RadialSearch?ra=258.2&dec=64&radius=4.1&whichway=equatorial&limit=10&format=html&fp=none&uband=0,17&check_u=u&gband=0,15&check_g=g&whichquery=imaging">@ViewData["WSBaseUrl"]/SearchTools/RadialSearch?ra=258.2&dec=64&radius=4.1&whichway=equatorial&limit=10&format=html&fp=none&uband=0,17&check_u=u&gband=0,15&check_g=g&whichquery=imaging</a></pre>
+</div>
+
+<h4 class="api-endpoint">GET /SearchTools/RectangularSearch</h4>
+<div class="api-subsection-indent">
+    <p>Rectangular Search: gets objects within a rectangular region on the sky.</p>
+    <table class="api-table api-table-80">
+        <tr><td class="b">Prameters</td><td class="b">Expected Values</td></tr>
+        <tr><td>min_ra</td><td>Right Ascention in degrees in one corner</td></tr>
+        <tr><td>min_dec</td><td>Declination in degrees in one corner</td></tr>
+        <tr><td>max_ra</td><td>Right Ascention in degrees in other corner</td></tr>
+        <tr><td>max_dec</td><td>Declination in degrees in other corner</td></tr>
+        <tr><td>format</td><td>output file format. E.g. csv,html,xml,votable,json,fits,mydb</td></tr>
+        <tr><td>limit</td><td>maximum number of rows retrieved. If set to 0, then all rows will be retrieved.</td></tr>
+        <tr><td>coordtype</td><td>set to equatorial or galactic, depending on the coordinate system which the ra,dec values are based.</td></tr>
+        <tr><td>whichphotometry</td><td>set to optical or infrared, in order to choose between SDSS  legacy or Apogee data.</td></tr>
+        <tr><td>*band</td><td>* is a wildcard for u, g, r, i, z, j, h, or k, which represent photmetric bands. These are optional parameters for the aparent magnitude limits of the objects. They are defined as a comma seperated range e.g uband=0,20.</td></tr>
+        <tr><td>check_*</td><td>* is a wildcard for u, g, r, i, z, j, h, or k, which represent photmetric bands. These are optional parameters that make effective the aparent magnitude limits defined by the paremeter *band. They take the values u, g, r, i, z, j, h, or k, respectively, e.g check_u=u.</td></tr>
+    </table>
+    Example:
+    <pre class=""><a target="_blank" href="@ViewData["WSBaseUrl"]/SearchTools/RectangularSearch?min_ra=250.2&max_ra=250.5&min_dec=35.1&max_dec=35.5&whichway=equatorial&limit=10&format=html&fp=none&uband=0,17&check_u=u&gband=0,15&check_g=g&whichquery=imaging">@ViewData["WSBaseUrl"]/SearchTools/RectangularSearch?min_ra=250.2&max_ra=250.5&min_dec=35.1&max_dec=35.5&whichway=equatorial&limit=10&format=html&fp=none&uband=0,17&check_u=u&gband=0,15&check_g=g&whichquery=imaging</a></pre>
+</div>
+
+<h4 class="api-endpoint">GET /SearchTools/SqlSearch</h4>
+<div class="api-subsection-indent">
+    <p>SQL Search: executes custom SQL queries against the SDSS database.</p>
+    <table class="api-table api-table-80">
+        <tr><td class="b">Prameters</td><td class="b">Expected Values</td></tr>
+        <tr><td>cmd</td><td>SQL query</td></tr>
+        <tr><td>format</td><td>output file format. E.g. csv,html,xml,votable,json,fits,mydb</td></tr>
+        <tr><td>limit</td><td>maximum number of rows retrieved. If set to 0, then all rows will be retrieved.</td></tr>
+        <tr><td>syntax</td><td>If set to Syntax, then only a syntax check is performed on the SQL query and no result table is returned.</td></tr>
+    </table>
+    Example:
+    <pre class=""><a target="_blank" href="@ViewData["WSBaseUrl"]/SearchTools/SqlSearch?cmd=select%20top%2010%20ra,dec%20from%20Frame&format=csv">@ViewData["WSBaseUrl"]/SearchTools/SqlSearch?cmd=select%20top%2010%20ra,dec%20from%20Frame&format=csv</a></pre>
+</div>
+
+<br />
+<a name="advanced"></a>
+<h3 class="api-title">Advanced Search Services</h3>
+<p>Sophisticated queries with multiple filtering and constraint options.</p>
+
+<h4 class="api-endpoint">Imaging Query</h4>
+<p>Query photometric catalog with magnitude, color, and flag constraints.</p>
+
+<p><strong>Available search modes:</strong></p>
+<ul>
+    <li><strong>GET /ImagingQuery/Cone</strong> Conical search on the imaging data.</li>
+    <table class="api-table api-table-80">
+        <tr><th>Prameters</th><th>Description</th></tr>
+        <tr><td>limit</td><td>maximum number of rows retrieved. If set to 0, then all rows will be retrieved.</td></tr>
+        <tr><td>format</td><td>output file format. E.g. csv,html,xml,votable,json,fits,mydb</td></tr>
+        <tr><td>ra, dec</td><td>sky cordinates to search</td></tr>
+        <tr><td>radius</td><td>search radius in arcmin</td></tr>
+        <tr><td>uMin,gMin,rMin,iMin,zMin</td><td>Lower bounds of the magnitudes of objects (in the SDSS photometric bands)</td></tr>
+        <tr><td>uMax,gMax,rMax,iMax,zMax</td><td>Upper bounds of the magnitudes of objects (in the SDSS photometric bands)</td></tr>
+        <tr><td>ugMin,grMin,riMin,izMin</td><td>Lower bounds of the colors of objects (in the SDSS photometric bands)</td></tr>
+        <tr><td>ugMax,grMax,riMax,izMax</td><td>Upper bound of the colors of the objects in the SDSS</td></tr>
+        <tr><td>objType</td><td>To select star or galaxy</td></tr>
+        <tr><td>magType</td><td>magnitudes of the objects in the SDSS</td></tr>
+        <tr><td>imgparams</td><td> imaging parameters: imaging fields to be included as columns in the resuts table.</td></tr>
+        <tr><td>specparams</td><td>spectroscopy parameters: spectroscopic fields to be included as columns in the resuts table.</td></tr>
+        <tr><td>flagsOnList</td><td>comma separated list of photometric flags set to on</td></tr>
+        <tr><td>flagsOffList</td><td>comma separated list of photometric flags set to off</td></tr>
+    </table>
+    <br>
+
+    Example:
+    <pre><a target="api" class='sml' href="@ViewData["WSBaseUrl"]/ImagingQuery/Cone?limit=50&format=csv&imgparams=minimal&specparams=none&ra=10&dec=0.2&radius=5.0&magType=model">@ViewData["WSBaseUrl"]/ImagingQuery/Cone?limit=50&format=csv&imgparams=minimal&specparams=none&ra=10&dec=0.2&radius=5.0&magType=model</a></pre>
+
+    <hr />
+    <li><strong>GET /ImagingQuery/NoPosition</strong> - Search imaging data with no positional constraints</li>
+    <table class="api-table api-table-80">
+        <tr><th>Prameters</th><th>Description</th></tr>
+        <tr><td>limit</td><td>limit the number of rows in result</td></tr>
+        <tr><td>format</td><td>result format</td></tr>
+        <tr><td>u,g,r,i,z</td><td>magnitudes of the objects in the SDSS</td></tr>
+        <tr><td>ug,gr,ri,iz</td><td>colors of the objects in the SDSS</td></tr>
+        <tr><td>objType</td><td>To select star or galaxy</td></tr>
+        <tr><td>magType</td><td>magnitudes of the objects in the SDSS</td></tr>
+        <tr><td>imgparams</td><td> imaging parameters</td></tr>
+        <tr><td>specparams</td><td>spectroscopy parameters</td></tr>
+        <tr><td>flagsOnList</td><td>comma separated list of photometric flags set to on</td></tr>
+        <tr><td>flagsOffList</td><td>comma separated list of photometric flags set to off</td></tr>
+    </table>
+    <br>
+
+    Example:
+    <pre><a target="api" class='sml' href="@ViewData["WSBaseUrl"]/ImagingQuery/NoPosition?format=html&limit=30&izMin=3&izMax=4&riMin=&riMax=&flagsonlist=BRIGHT,EDGE&magType=model&uMin=0">@ViewData["WSBaseUrl"]/ImagingQuery/NoPosition?format=html&limit=30&izMin=3&izMax=4&riMin=&riMax=&flagsonlist=BRIGHT,EDGE&magType=model&uMin=0</a></pre>
+
+
+
+    <hr />
+    <li><strong>POST /ImagingQuery/Proximity</strong> - Only POST method. Proximity query searches objects based on user input coordinates.</li>
+    <table class="api-table api-table-80">
+        <tr><th>Prameters</th><th>Description</th></tr>
+        <tr><td>limit</td><td>limit the number of rows in result</td></tr>
+        <tr><td>format</td><td>result format</td></tr>
+        <tr><td>u,g,r,i,z</td><td>magnitudes of the objects in the SDSS</td></tr>
+        <tr><td>ug,gr,ri,iz</td><td>colors of the objects in the SDSS</td></tr>
+        <tr><td>objType</td><td>To select star or galaxy</td></tr>
+        <tr><td>magType</td><td>magnitudes of the objects in the SDSS</td></tr>
+        <tr><td>imgparams</td><td> imaging parameters</td></tr>
+        <tr><td>specparams</td><td>spectroscopy parameters</td></tr>
+        <tr><td>flagsOnList</td><td>comma separated list of photometric flags set to on</td></tr>
+        <tr><td>flagsOffList</td><td>comma separated list of photometric flags set to off</td></tr>
+        <tr><td>radecTextarea</td><td>comma separated values of (RA,Dec) coordinates of the objects in the first 2 columns. The optional third column is search radius. Column names should be included in the first row.</td></tr>
+    </table>
+    <br>
+
+    Example:
+    <pre><a target="api" class='sml' href="@ViewData["WSBaseUrl"]/ImagingQuery/Proximity?searchtool=Imaging&limit=50&format=html&imgparams=minimal&specparams=none&raMin=10&decMin=0.20&raMax=10.2&decMax=0.22&positionType=proximity&radecTextarea=ra%2Cdec%2Csep%0D%0A256.443154%2C58.0255%2C1.0%0D%0A29.94136%2C0.08930%2C1.0%0D%0A&searchNearBy=nearest&radiusDefault=1.0">@ViewData["WSBaseUrl"]/ImagingQuery/Proximity?searchtool=Imaging&limit=50&format=html&imgparams=minimal&specparams=none&raMin=10&decMin=0.20&raMax=10.2&decMax=0.22&positionType=proximity&radecTextarea=ra%2Cdec%2Csep%0D%0A256.443154%2C58.0255%2C1.0%0D%0A29.94136%2C0.08930%2C1.0%0D%0A&searchNearBy=nearest&radiusDefault=1.0</a></pre>
+
+    <hr />
+    <li><strong>GET /ImagingQuery/Rectangular</strong> - Rectangular region with imaging constraints</li>
+    <table class="api-table api-table-80">
+        <tr><th>Prameters</th><th>Description</th></tr>
+        <tr><td>limit</td><td>limit the number of rows in result</td></tr>
+        <tr><td>format</td><td>result format</td></tr>
+        <tr><td>raMin,raMax,decMin,decMax</td><td>sky cordinates to search</td></tr>
+        <tr><td>radius</td><td>search radius in arcmin</td></tr>
+        <tr><td>u,g,r,i,z</td><td>magnitudes of the objects in the SDSS</td></tr>
+        <tr><td>ug,gr,ri,iz</td><td>colors of the objects in the SDSS</td></tr>
+        <tr><td>objType</td><td>To select star or galaxy</td></tr>
+        <tr><td>magType</td><td>magnitudes of the objects in the SDSS</td></tr>
+        <tr><td>imgparams</td><td> imaging parameters</td></tr>
+        <tr><td>specparams</td><td>spectroscopy parameters</td></tr>
+        <tr><td>flagsOnList</td><td>comma separated list of photometric flags set to on</td></tr>
+        <tr><td>flagsOffList</td><td>comma separated list of photometric flags set to off</td></tr>
+    </table>
+    <br>
+
+    Example:
+    <pre><a target="api" class='sml' href="@ViewData["WSBaseUrl"]/ImagingQuery/Rectangular?limit=50&raMin=258&raMax=258.2&decMin=64&decMax=64.1&imgparams=typical,minimal&magType=model&format=csv">@ViewData["WSBaseUrl"]/ImagingQuery/Rectangular?limit=50&raMin=258&raMax=258.2&decMin=64&decMax=64.1&imgparams=typical,minimal&magType=model&format=csv</a></pre>
+</ul>
+
+
+
+<!----------------------------------------------------------------------------------------------------------->
+<h4 class="api-endpoint">Spectro Query</h4>
+
+<p>Spectral data search. They are divided in four sub positional services. Cone,Rectangular,Proximity,NoPosition.</p>
+
+<p><strong>Available search modes:</strong></p>
+<ul>
+    <li><strong>GET /SpectroQuery/Cone</strong> - Conical search on the spectral data, main input parameters are ra, dec and radius.</li>
+    <table class="api-table api-table-80">
+        <tr><th>Prameters</th><th>Description</th></tr>
+        <tr><td>ra, dec</td><td>sky cordinates to search</td></tr>
+        <tr><td>radius</td><td>search radius in arcmin</td></tr>
+        <tr><td>limit</td><td>limit the number of rows in result</td></tr>
+        <tr><td>format</td><td>result format</td></tr>
+        <tr><td>u,g,r,i,z</td><td>magnitudes of the objects in the SDSS</td></tr>
+        <tr><td>ug,gr,ri,iz</td><td>colors of the objects in the SDSS</td></tr>
+        <tr><td>objType</td><td>To select star or galaxy</td></tr>
+        <tr><td>magType</td><td>magnitudes of the objects in the SDSS</td></tr>
+        <tr><td>imgparams</td><td> imaging parameters</td></tr>
+        <tr><td>specparams</td><td>spectroscopy parameters</td></tr>
+        <tr><td>priFlagsOnList</td><td>comma separated list of primary flags set to on</td></tr>
+        <tr><td>priFlagsOffList</td><td>comma separated list of primary flags set to off</td></tr>
+        <tr><td>secFlagsOnList</td><td>comma separated list of secondary flags set to on</td></tr>
+        <tr><td>secFlagsOffList</td><td>comma separated list of secondary flags set to off</td></tr>
+        <tr><td>flagsOnList</td><td>comma separated list of photometric flags set to on</td></tr>
+        <tr><td>flagsOffList</td><td>comma separated list of photometric flags set to off</td></tr>
+
+    </table>
+    <br>
+
+    Example:
+    <pre><a target="api" class='sml' href="@ViewData["WSBaseUrl"]/SpectroQuery/ConeSpectro?radius=5.0&dec=0.2&ra=10&uMin=0&uMax=20&objType=doGalaxy,doStar&limit=50&format=csv&specparams=minimal&imgparams=none&redshiftMin=&zWarning=on&redshiftMax=&priFlagsOnList=ignore&priFlagsOffList=ignore&secFlagsOnList=ignore&secFlagsOffList=ignore&magType=model&gMin=&rMin=&iMin=&zMin=&gMax=&rMax=&iMax=&zMax=&ugMin=&grMin=&riMin=&izMin=&ugMax=&grMax=&riMax=&izMax=&minQA=&flagsOnList=ignore&flagsOffList=ignore">@ViewData["WSBaseUrl"]/SpectroQuery/ConeSpectro?radius=5.0&dec=0.2&ra=10&uMin=0&uMax=20&objType=doGalaxy,doStar&limit=50&format=csv&specparams=minimal&imgparams=none&redshiftMin=&zWarning=on&redshiftMax=&priFlagsOnList=ignore&priFlagsOffList=ignore&secFlagsOnList=ignore&secFlagsOffList=ignore&magType=model&gMin=&rMin=&iMin=&zMin=&gMax=&rMax=&iMax=&zMax=&ugMin=&grMin=&riMin=&izMin=&ugMax=&grMax=&riMax=&izMax=&minQA=&flagsOnList=ignore&flagsOffList=ignore</a></pre>
+
+
+    <hr />
+    <li><strong>GET /SpectroQuery/NoPosition</strong> - Search spectral data with no positional constraints.</li>
+    <table class="api-table api-table-80">
+        <tr><th>Prameters</th><th>Description</th></tr>
+        <tr><td>raMin,raMax,decMin,decMax</td><td>sky cordinates to search</td></tr>
+        <tr><td>limit</td><td>limit the number of rows in result</td></tr>
+        <tr><td>format</td><td>result format</td></tr>
+        <tr><td>u,g,r,i,z</td><td>magnitudes of the objects in the SDSS</td></tr>
+        <tr><td>ug,gr,ri,iz</td><td>colors of the objects in the SDSS</td></tr>
+        <tr><td>objType</td><td>To select star or galaxy</td></tr>
+        <tr><td>magType</td><td>magnitudes of the objects in the SDSS</td></tr>
+        <tr><td>imgparams</td><td> imaging parameters</td></tr>
+        <tr><td>specparams</td><td>spectroscopy parameters</td></tr>
+        <tr><td>priFlagsOnList</td><td>comma separated list of primary flags set to on</td></tr>
+        <tr><td>priFlagsOffList</td><td>comma separated list of primary flags set to off</td></tr>
+        <tr><td>secFlagsOnList</td><td>comma separated list of secondary flags set to on</td></tr>
+        <tr><td>secFlagsOffList</td><td>comma separated list of secondary flags set to off</td></tr>
+        <tr><td>flagsOnList</td><td>comma separated list of photometric flags set to on</td></tr>
+        <tr><td>flagsOffList</td><td>comma separated list of photometric flags set to off</td></tr>
+    </table>
+    <br>
+
+    Example:
+    <pre><a target="api" class='sml' href="@ViewData["WSBaseUrl"]/SpectroQuery/RectangularSpectro?limit=50&raMin=258&raMax=258.2&decMin=64&decMax=64.1&imgparams=typical,minimal&magType=model&format=csv">@ViewData["WSBaseUrl"]/SpectroQuery/RectangularSpectro?limit=50&raMin=258&raMax=258.2&decMin=64&decMax=64.1&imgparams=typical,minimal&magType=model&format=csv</a></pre>
+
+    <hr />
+    <li><strong>POST /SpectroQuery/Proximity</strong> - Proximity query searches data on user input data. POST method only.</li>
+    <table class="api-table api-table-80">
+        <tr><th>Prameters</th><th>Description</th></tr>
+        <tr><td>limit</td><td>limit the number of rows in result</td></tr>
+        <tr><td>format</td><td>result format</td></tr>
+        <tr><td>u,g,r,i,z</td><td>magnitudes of the objects in the SDSS</td></tr>
+        <tr><td>ug,gr,ri,iz</td><td>colors of the objects in the SDSS</td></tr>
+        <tr><td>objType</td><td>To select star or galaxy</td></tr>
+        <tr><td>magType</td><td>magnitudes of the objects in the SDSS</td></tr>
+        <tr><td>imgparams</td><td> imaging parameters</td></tr>
+        <tr><td>specparams</td><td>spectroscopy parameters</td></tr>
+        <tr><td>priFlagsOnList</td><td>comma separated list of primary flags set to on</td></tr>
+        <tr><td>priFlagsOffList</td><td>comma separated list of primary flags set to off</td></tr>
+        <tr><td>secFlagsOnList</td><td>comma separated list of secondary flags set to on</td></tr>
+        <tr><td>secFlagsOffList</td><td>comma separated list of secondary flags set to off</td></tr>
+        <tr><td>flagsOnList</td><td>comma separated list of photometric flags set to on</td></tr>
+        <tr><td>flagsOffList</td><td>comma separated list of photometric flags set to off</td></tr>
+    </table>
+    <br>
+
+    Example:
+    <pre><a target="api" class='sml' href="@ViewData["WSBaseUrl"]/SpectroQuery/ProximitySpectro?searchtool=Spectro&limit=50&format=html&imgparams=minimal&specparams=minimal&raMin=10&decMin=0.20&raMax=10.2&decMax=0.22&positionType=proximity&radecTextarea=ra%2Cdec%2Csep%0D%0A256.443154%2C58.0255%2C1.0%0D%0A29.94136%2C0.08930%2C1.0%0D%0A&searchNearBy=nearest&radiusDefault=1.0">@ViewData["WSBaseUrl"]/SpectroQuery/ProximitySpectro?searchtool=Spectro&limit=50&format=html&imgparams=minimal&specparams=minimal&raMin=10&decMin=0.20&raMax=10.2&decMax=0.22&positionType=proximity&radecTextarea=ra%2Cdec%2Csep%0D%0A256.443154%2C58.0255%2C1.0%0D%0A29.94136%2C0.08930%2C1.0%0D%0A&searchNearBy=nearest&radiusDefault=1.0</a></pre>
+
+    <hr />
+    <li><strong>GET /SpectroQuery/Rectangular</strong> -  Rectangular search takes two corners of rectangular area.</li>
+    <table class="api-table api-table-80">
+        <tr><th>Prameters</th><th>Description</th></tr>
+        <tr><td>raMin,raMax,decMin,decMax</td><td>sky cordinates to search</td></tr>
+        <tr><td>limit</td><td>limit the number of rows in result</td></tr>
+        <tr><td>format</td><td>result format</td></tr>
+        <tr><td>u,g,r,i,z</td><td>magnitudes of the objects in the SDSS</td></tr>
+        <tr><td>ug,gr,ri,iz</td><td>colors of the objects in the SDSS</td></tr>
+        <tr><td>objType</td><td>To select star or galaxy</td></tr>
+        <tr><td>magType</td><td>magnitudes of the objects in the SDSS</td></tr>
+        <tr><td>imgparams</td><td> imaging parameters</td></tr>
+        <tr><td>specparams</td><td>spectroscopy parameters</td></tr>
+        <tr><td>priFlagsOnList</td><td>comma separated list of primary flags set to on</td></tr>
+        <tr><td>priFlagsOffList</td><td>comma separated list of primary flags set to off</td></tr>
+        <tr><td>secFlagsOnList</td><td>comma separated list of secondary flags set to on</td></tr>
+        <tr><td>secFlagsOffList</td><td>comma separated list of secondary flags set to off</td></tr>
+        <tr><td>flagsOnList</td><td>comma separated list of photometric flags set to on</td></tr>
+        <tr><td>flagsOffList</td><td>comma separated list of photometric flags set to off</td></tr>
+    </table>
+    <br>
+
+    Example:
+    <pre><a target="api" class='sml' href="@ViewData["WSBaseUrl"]/SpectroQuery/RectangularSpectro?limit=50&raMin=258&raMax=258.2&decMin=64&decMax=64.1&imgparams=typical,minimal&magType=model&format=csv">@ViewData["WSBaseUrl"]/SpectroQuery/RectangularSpectro?limit=50&raMin=258&raMax=258.2&decMin=64&decMax=64.1&imgparams=typical,minimal&magType=model&format=csv</a></pre>
+
+
+</ul>
+
+<h4 class="api-endpoint">IR Spectra Query</h4>
+<p>
+    Query APOGEE infrared spectroscopic data.
+</p>
+<p><strong>Available search modes:</strong></p>
+<ul>
+    <li><strong>GET /IRSpectraQuery/ConeIR</strong> - Conical search on the IR Spectra data, main input parameters are ra, dec and radius.</li>
+    <table class="api-table api-table-80">
+        <tr><th>Prameters</th><th>Description</th></tr>
+        <tr><td>ra, dec</td><td>sky cordinates to search</td></tr>
+        <tr><td>radius</td><td>search radius in arcmin</td></tr>
+        <tr><td>limit</td><td>limit the number of rows in result</td></tr>
+        <tr><td>format</td><td>result format</td></tr>
+        <tr><td>j,h,k (min and max)</td><td>IR magnitudes of the objects in the SDSS</td></tr>
+        <tr><td>jh,hk (min and max)</td><td>IR colors</td></tr>
+        <tr><td>snr, vhelio, scatter (min and max)</td><td>Observational Parameters</td></tr>
+        <tr><td>Temp,logg,feh,afe (min and max)</td><td>Stellar Parameters</td></tr>
+        <tr><td>irspecparams</td><td>IR spectroscopy parameters</td></tr>
+        <tr><td>irTargetFlagsOnList</td><td>list of APOGEE_Target1 flags set to on</td></tr>
+        <tr><td>irTargetFlagsOffList</td><td>list of APOGEE_Target1 flags set to off</td></tr>
+        <tr><td>irTargetFlags2OnList</td><td>list of APOGEE_Target2 flags set to on</td></tr>
+        <tr><td>irTargetFlags2OffList</td><td>list of APOGEE_Target2 flags set to off</td></tr>
+    </table>
+    <br>
+    Example:
+    <pre><a target="api" class='sml' href="@ViewData["WSBaseUrl"]/IRSpectraQuery/ConeIR?limit=50&format=json&irspecparams=typical&ra=271.75&dec=-20.19&radius=5.0&Lcenter=10&Bcenter=0.2&lbRadius=5.0&jMin=&hMin=&kMin=&jMax=&hMax=&kMax=&jhMin=&hkMin=&jhMax=&hkMax=&snrMin=&vhelioMin=&scatterMin=&snrMax=&vhelioMax=&scatterMax=&tempMin=&loggMin=&fehMin=&afeMin=&tempMax=&loggMax=&fehMax=&afeMax=&irTargetFlagsOnList=ignore&irTargetFlagsOffList=ignore&irTargetFlags2OnList=ignore&irTargetFlags2OffList=ignore">@ViewData["WSBaseUrl"]/IRSpectraQuery/ConeIR?limit=50&format=json&irspecparams=typical&ra=271.75&dec=-20.19&radius=5.0&Lcenter=10&Bcenter=0.2&lbRadius=5.0&jMin=&hMin=&kMin=&jMax=&hMax=&kMax=&jhMin=&hkMin=&jhMax=&hkMax=&snrMin=&vhelioMin=&scatterMin=&snrMax=&vhelioMax=&scatterMax=&tempMin=&loggMin=&fehMin=&afeMin=&tempMax=&loggMax=&fehMax=&afeMax=&irTargetFlagsOnList=ignore&irTargetFlagsOffList=ignore&irTargetFlags2OnList=ignore&irTargetFlags2OffList=ignore</a></pre>
+    <hr>
+    <li><strong>GET /IRSpectraQuery/GalacticIR</strong> - Cone search of IR Spectra with galactic coordinates.</li>
+    Search IR Spectra with galactic coordinates.
+    <table class="api-table api-table-80">
+        <tr><th>Prameters</th><th>Description</th></tr>
+        <tr><td>LCenter, Bcenter</td><td>Galactic co-ordinates</td></tr>
+        <tr><td>lbRadius</td><td>search radius in arcmin</td></tr>
+        <tr><td>limit</td><td>limit the number of rows in result</td></tr>
+        <tr><td>format</td><td>result format</td></tr>
+        <tr><td>j,h,k (min and max)</td><td>IR magnitudes of the objects in the SDSS</td></tr>
+        <tr><td>jh,hk (min and max)</td><td>IR colors</td></tr>
+        <tr><td>snr, vhelio, scatter (min and max)</td><td>Observational Parameters</td></tr>
+        <tr><td>Temp,logg,feh,afe (min and max)</td><td>Stellar Parameters</td></tr>
+        <tr><td>irspecparams</td><td>IR spectroscopy parameters</td></tr>
+        <tr><td>irTargetFlagsOnList</td><td>list of APOGEE_Target1 flags set to on</td></tr>
+        <tr><td>irTargetFlagsOffList</td><td>list of APOGEE_Target1 flags set to off</td></tr>
+        <tr><td>irTargetFlags2OnList</td><td>list of APOGEE_Target2 flags set to on</td></tr>
+        <tr><td>irTargetFlags2OffList</td><td>list of APOGEE_Target2 flags set to off</td></tr>
+    </table>
+    <br>
+
+    Example:
+    <pre><a target="api" class='sml' href="@ViewData["WSBaseUrl"]/IRSpectraQuery/GalacticIR?limit=50&format=csv&irspecparams=typical&Lcenter=10&Bcenter=0.2&lbRadius=5.0&jMin=&hMin=&kMin=&jMax=&hMax=&kMax=&jhMin=&hkMin=&jhMax=&hkMax=&snrMin=&vhelioMin=&scatterMin=&snrMax=&vhelioMax=&scatterMax=&tempMin=&loggMin=&fehMin=&afeMin=&tempMax=&loggMax=&fehMax=&afeMax=&irTargetFlagsOnList=ignore&irTargetFlagsOffList=ignore&irTargetFlags2OnList=ignore&irTargetFlags2OffList=ignore">@ViewData["WSBaseUrl"]/IRSpectraQuery/GalacticIRIRSpectraQuery/GalacticIR?limit=50&format=csv&irspecparams=typical&Lcenter=10&Bcenter=0.2&lbRadius=5.0&jMin=&hMin=&kMin=&jMax=&hMax=&kMax=&jhMin=&hkMin=&jhMax=&hkMax=&snrMin=&vhelioMin=&scatterMin=&snrMax=&vhelioMax=&scatterMax=&tempMin=&loggMin=&fehMin=&afeMin=&tempMax=&loggMax=&fehMax=&afeMax=&irTargetFlagsOnList=ignore&irTargetFlagsOffList=ignore&irTargetFlags2OnList=ignore&irTargetFlags2OffList=ignore</a></pre>
+
+    <hr>
+    <li><strong>GET /IRSpectraQuery/NoPositionIR</strong> - No positional constraints.</li>
+
+    <table class="api-table api-table-80">
+        <tr><th>Prameters</th><th>Description</th></tr>
+        <tr><td>limit</td><td>limit the number of rows in result</td></tr>
+        <tr><td>format</td><td>result format</td></tr>
+        <tr><td>j,h,k (min and max)</td><td>IR magnitudes of the objects in the SDSS</td></tr>
+        <tr><td>jh,hk (min and max)</td><td>IR colors</td></tr>
+        <tr><td>snr, vhelio, scatter (min and max)</td><td>Observational Parameters</td></tr>
+        <tr><td>Temp,logg,feh,afe (min and max)</td><td>Stellar Parameters</td></tr>
+        <tr><td>irspecparams</td><td>IR spectroscopy parameters</td></tr>
+        <tr><td>irTargetFlagsOnList</td><td>list of APOGEE_Target1 flags set to on</td></tr>
+        <tr><td>irTargetFlagsOffList</td><td>list of APOGEE_Target1 flags set to off</td></tr>
+        <tr><td>irTargetFlags2OnList</td><td>list of APOGEE_Target2 flags set to on</td></tr>
+        <tr><td>irTargetFlags2OffList</td><td>list of APOGEE_Target2 flags set to off</td></tr>
+    </table>
+    <br>
+
+    Example:
+    <pre><a target="api" class='sml' href="@ViewData["WSBaseUrl"]/IRSpectraQuery/NoPositionIR?limit=50&format=csv&irspecparams=typical&jMin=&hMin=&kMin=&jMax=&hMax=&kMax=&jhMin=&hkMin=&jhMax=&hkMax=&snrMin=&vhelioMin=&scatterMin=&snrMax=&vhelioMax=&scatterMax=&tempMin=&loggMin=&fehMin=&afeMin=&tempMax=&loggMax=&fehMax=&afeMax=&irTargetFlagsOnList=ignore&irTargetFlagsOffList=ignore&irTargetFlags2OnList=ignore&irTargetFlags2OffList=ignore">@ViewData["WSBaseUrl"]/IRSpectraQuery/NoPositionIR?limit=50&format=csv&irspecparams=typical&jMin=&hMin=&kMin=&jMax=&hMax=&kMax=&jhMin=&hkMin=&jhMax=&hkMax=&snrMin=&vhelioMin=&scatterMin=&snrMax=&vhelioMax=&scatterMax=&tempMin=&loggMin=&fehMin=&afeMin=&tempMax=&loggMax=&fehMax=&afeMax=&irTargetFlagsOnList=ignore&irTargetFlagsOffList=ignore&irTargetFlags2OnList=ignore&irTargetFlags2OffList=ignore</a></pre>
+
+
+</ul>
+<br />
+
+<a name="cross"></a>
+<h3 class="api-endpoint">Cross-Identification Service</h3>
+<p>Upload your own object list and cross-match with SDSS catalogs.</p>
+<div class="api-subsection-indent">
+
+    <p><strong>Endpoint:</strong> GET or POST /CrossIDSearch</p>
+
+    <p>
+        You can search for photometric (image) and/or spectroscopic
+        objects using the same cross-id form.  You may use POST or GET
+        methods to this URL - the basic form is as follows.
+    </p>
+
+    <h3>The GET method (example for default crossid page):	</h3>
+
+    <pre>
+    <a target="api" class='sml' href="@ViewData["WSBaseUrl"]/SearchTools/CrossIdSearch?searchtool=CrossID&searchType=photo&photoScope=nearPrim&photoUpType=ra-dec&radius=0.5&firstcol=1&paste=++name++ra+++++++dec%0D%0A++A1+++195.2++++2.5%0D%0A++A2+++194.5++++2.6%0D%0A++A3+++193.6++++2.8%0D%0A++A4+++-90.1++++-90.051%0D%0A&upload=&uquery=SELECT+%0D%0A+++p.objID%2C+p.ra%2C+p.dec%2C+p.run%2C+p.rerun%2C+p.camcol%2C+p.field%2C%0D%0A+++dbo.fPhotoTypeN(p.type)+as+type%2C%0D%0A+++p.modelMag_u%2C+p.modelMag_g%2C+p.modelMag_r%2C+p.modelMag_i%2C+p.modelMag_z+%0D%0AFROM+%23x+x%2C+%23upload+u%2C+PhotoTag+p%0D%0AWHERE+u.up_id+%3D+x.up_id+and+x.objID%3Dp.objID+%0D%0AORDER+BY+x.up_id%0D%0A%09%09&format=html">@ViewData["WSBaseUrl"]/SearchTools/CrossIdSearch?searchtool=CrossID&searchType=photo&photoScope=nearPrim&photoUpType=ra-dec&radius=0.5&firstcol=1&paste=++name++ra+++++++dec%0D%0A++A1+++195.2++++2.5%0D%0A++A2+++194.5++++2.6%0D%0A++A3+++193.6++++2.8%0D%0A++A4+++-90.1++++-90.051%0D%0A&upload=&uquery=SELECT+%0D%0A+++p.objID%2C+p.ra%2C+p.dec%2C+p.run%2C+p.rerun%2C+p.camcol%2C+p.field%2C%0D%0A+++dbo.fPhotoTypeN(p.type)+as+type%2C%0D%0A+++p.modelMag_u%2C+p.modelMag_g%2C+p.modelMag_r%2C+p.modelMag_i%2C+p.modelMag_z+%0D%0AFROM+%23x+x%2C+%23upload+u%2C+PhotoTag+p%0D%0AWHERE+u.up_id+%3D+x.up_id+and+x.objID%3Dp.objID+%0D%0AORDER+BY+x.up_id%0D%0A%09%09&format=html</a>
+     </pre>
+</div>
+
+<br />
+<br />
+<h2 class="api-title">Tools</h2>
+<br />
+<a name="getframe"></a>
+<h3 class="api-endpoint">Get Frame</h3>
+<div class="api-subsection-indent">
+    <pre><a target="api" class='sml' href="@ViewData["siteBaseUrl"]/MoreTools/FrameByRCFZ?R=1140&C=1&F=120&Z=12">@ViewData["siteBaseUrl"]/MoreTools/FrameByRCFZ?R=1140&C=1&F=120&Z=12 </a></pre>
+    where R is the Run, C is the CamCol and Z is the Zoom level (Z can be either 12, 25, 50 or 0 (for 100%)), or
+    <pre><a target="api" class='sml' href="@ViewData["siteBaseUrl"]/MoreTools/FrameByID?id=1237650369404207104&zoom=12">@ViewData["siteBaseUrl"]/MoreTools/FrameByID?id=1237650369404207104&zoom=12 </a></pre>
+    where id is the fieldId.
+    <p>
+        <br />
+</div>
+
+
+
+<a name="getssky"></a>
+<h3 class="api-endpoint">Get Scrolling Sky image</h3>
+<div class="api-subsection-indent">
+    <pre><a target="api" class='sml' href="@ViewData["siteBaseUrl"]/MoreTools/scrollhome?R=1140&C=1&Z=25">@ViewData["siteBaseUrl"]/MoreTools/scrollhome?R=1140&C=1&Z=25 </a></pre>
+    Where R is the Run number , C is the CamCol and Z is the Zoom
+    level.  Z can be either 12, 25, 50 or 0 (for 100%).
+    <br />
+    <br />
+</div>
+
+<a name="spectrum"></a>
+<h3 class="api-endpoint">Spectra Services</h3>
+
+<div class="api-subsection-indent">
+    <a name="getspec"></a>
+    <h4>Get Spectra </h4>
+    <pre><a target="api" class='sml' href="@ViewData["siteBaseUrl"]/MoreTools/SpecByPF?P=299489402567026688&F=25">@ViewData["siteBaseUrl"]/MoreTools/SpecByPF?P=299489402567026688&F=25 </a> </pre>
+    where P is the Plate and F is the Fiber, or
+    <pre><a target="api" class='sml' href="@ViewData["siteBaseUrl"]/MoreTools/SpecByID?ID=301889361622886400">@ViewData["siteBaseUrl"]/MoreTools/SpecByID?ID=301889361622886400 </a></pre>
+    where ID is the SpecObjId.
+    <hr>
+    <a name="spectrum"></a>
+    <h4>Full Spectral Access</h4>
+    There is a comprehensive web site to access the details of spectra from the SDSS
+    and other surveys (2dF). You can also upload your own spectra. <p>
+        <a target="api" class='sml' href="http://www.voservices.net/spectrum/"> http://www.voservices.net/spectrum/</a>  <br>
+    <p>
+        This site also has a <a href="http://www.voservices.net/filter/">Filter Profile service</a> and a SOAP interface
+        to the spectrum service described in its <a target="api" href="http://www.voservices.net/spectrum//docs/doc.aspx?p=00_index.htm">documentation page </a>.
+    <p>
+        <br />
+</div>
+
+
+<a name="chart"></a>
+<h3 class="api-endpoint">Finding Chart</h3>
+<div class="api-subsection-indent">
+    The page, built on top of the Cutout service, creates a Finding Chart, centered on the specified location at a specified scale.
+    Properly formatted finding charts can be sent to the printer.
+    The printed image is always inverted for better looking prints.
+    <p>
+        You may jump directly to a particular location with the navigation tool using:
+        <a target="api" href="@ViewData["siteBaseUrl"]/VisualTools/explore/chartinfo?ra=184.9511&dec=-0.8754&scale=0.4&height=512&width=512&opt=GO">@ViewData["siteBaseUrl"]/VisualTools/explore/chartinfo?ra=184.9511&dec=-0.8754&scale=0.4&height=512&width=512&opt=GO</a>
+        where ra is Right Ascension in degrees, dec is Declination in degrees, height and width are in pixels,<br />
+        scale is the scale of the image in arcsec per pixel, 0.4 is default<br />
+        opt is a string of characters, as listed above for the cutout service.
+    </p>
+</div>
+
+<br />
+
+<a name="navi"></a>
+<h3 class="api-endpoint">Navigate Tool</h3>
+<div class="api-subsection-indent">
+    This page provides easy navigation in the vicinity of a given point on the sky.
+    One can move around by clicking on the frame of the image, or on individual objects.
+    A short list of the basic properties and a magnified thumbnail \ image of the object nearest to the selected point is then displayed.
+    You may jump directly to a particular location with the navigation tool using:
+    <br />
+    <a target="api" href="@ViewData["siteBaseUrl"]/VisualTools/navi?ra=184.9511&dec=-0.8754&scale=0.4&opt=GO">@ViewData["siteBaseUrl"]/VisualTools/navi?ra=184.9511&dec=-0.8754&scale=0.4&opt=GO</a>
+    <br />
+    where ra is Right Ascension in degrees, dec is declination in degrees,
+    scale is the scale of the image in arcsec per pixel, 0.4 is default
+    opt is a string of characters.
+</div>
+
+<br />
+<br />
+
+
+<a name="imglist"></a>
+<h3 class="api-endpoint">Image List</h3>
+<div class="api-subsection-indent">
+    This page, built from the Cutout service, can generate thumbnails of SDSS images based upon a
+    user defined list of object positions. The images are linked to the
+    other tools. The list can also be specified with a query. The page can be called via HTTP POST. <br>
+    You will need a form such as the following :
+    <pre cls="sml">
+        &lt;form action="@ViewData["siteBaseUrl"]/VisualTools/list" method="post">
+        &lt;TEXTAREA name="paste">
+            ra     dec  
+        159.815 -0.655
+        161.051  0.152
+        161.739  0.893
+        164.090 -0.889
+        &lt;/TEXTAREA>
+        &lt;input type="submit">
+        &lt;/form>
+    </pre>
+    Basically you must post to the server a field called "paste" which contains the list of thumbnails you require.
+</div>
+
+<br />
+<br />
+
+<a name="explore"></a>
+<h3 class="api-endpoint">Explore Tool</h3>
+<div class="api-subsection-indent">
+    The Explore Tool contains a summary of an object, and interactive links to further detailed properties, like its spectrum or neighbors, etc.
+
+    <pre><a target="api" class='sml' href="@ViewData["siteBaseUrl"]/VisualTools/explore/summary?id=1237654386268439267">@ViewData["siteBaseUrl"]/VisualTools/explore/summary?id=1237654386268439267</a></pre>
+    where id is the objId, or
+    <pre><a target="api" class='sml' href="@ViewData["siteBaseUrl"]/VisualTools/explore/summary?ra=180.6&dec=0.2">@ViewData["siteBaseUrl"]/VisualTools/explore/summary?ra=180.6&dec=0.2</a></pre>
+    where ra is Right Ascension in degrees, dec is declination in degrees, or
+    <pre><a target="api" class='sml' href="@ViewData["siteBaseUrl"]/VisualTools/explore/summary?sid=299492151346096128">@ViewData["siteBaseUrl"]/VisualTools/explore/summary?sid=299492151346096128</a></pre>
+    where sid is the SpecObjId, or
+    <pre><a target="api" class='sml' href="@ViewData["siteBaseUrl"]/VisualTools/explore/summary?mjd=51630&plate=266&fiber=100">@ViewData["siteBaseUrl"]/VisualTools/explore/summary?mjd=51630&plate=266&fiber=100</a></pre>
+    where mjd is the modified julian date, plate is the plate and fiber is the fiberid.
+</div>
+<br />
+<br />
+

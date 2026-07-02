@@ -1,0 +1,36 @@
+﻿@{
+    Layout = "/Views/Shared/_SupportLayout.cshtml";
+    ViewData["Title"] = "Support: Overview";
+}
+<h1>@ViewData["Title"]</h1>
+@section Styles {
+    <link rel="stylesheet" href="~/css/skyserver.css" />
+}
+
+<p class="lead">Welcome to SkyServer!</p>
+
+<p class="lead">
+    This site gives you access to all the data from the Sloan Digital Sky Survey (SDSS). Here, you will learn how
+    to use exactly the same tools that professional astronomers use.
+</p>
+
+<p>Use the links below or in the left-hand column to go to a page in the Support section.</p>
+
+<p><strong>@Html.ActionLink("Overview", "Index", "Support")</strong> is this page, containing an index of what Support pages are available.</p>
+
+<p><strong>@Html.ActionLink("About the Data", "intro", "Support")</strong> gives an overview of the catalog archive.</p>
+
+<p><strong>@Html.ActionLink("Schema Browser", "browser", "MoreTools")</strong>  shows you what data you can find in the database.</p>
+
+<p><strong>@Html.ActionLink("Sample Queries", "realquery", "Support")</strong> are many real-life examples of useful SQL queries.</p>
+
+<p><strong>@Html.ActionLink("SQL in SkyServer", "sql_help", "Support")</strong> contains more detailed information about SQL, including advice making your queries run fast.</p>
+
+<p><strong>@Html.ActionLink("Query Advice", "advice", "Support")</strong> provides some practical advice on how to search SDSS data.</p>
+
+<p><strong>@Html.ActionLink("APIs", "api", "Support")</strong> contains information on how to programatically access some of the SDSS services.</p>
+
+<p><strong><a href="https://skyserver.sdss.org/dr16/en/help/howto/search/searchhowtohome.aspx" target="_blank">SQL Tutorial</a></strong> is an introduction to Structured Query Language (SQL), its scientific uses, and its syntax, 
+    hosted on a previous version of the SkyServer site.</p>
+
+<p><strong>@Html.ActionLink("Contact", "contact", "Support")</strong> gives instructions on how to contact the SkyServer and SDSS helpdesks with questions.</p>
