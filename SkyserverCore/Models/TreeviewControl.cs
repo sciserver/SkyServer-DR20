@@ -26,7 +26,12 @@ namespace SkyserverCore.Models
 
     public class TreeviewControl : ITreeviewControl
     {
-        public TreeviewControl() { }
+        private readonly IHttpClientFactory _httpClientFactory;
+
+        public TreeviewControl(IHttpClientFactory httpClientFactory)
+        {
+            _httpClientFactory = httpClientFactory;
+        }
 
         private List<TreeViewData> convertJsonTree(List<SchemaTree> schemaTree)
         {
@@ -46,7 +51,7 @@ namespace SkyserverCore.Models
             Globals globals = new Globals();
 
             List<SchemaTree> schemaTree;
-            using (var httpClient = new HttpClient())
+            using (var httpClient = _httpClientFactory.CreateClient())
             {
                 using (var response = await httpClient.GetAsync(globals.WSMetadataUrl + "?format=json&query=dbcomponents"))
                 {
