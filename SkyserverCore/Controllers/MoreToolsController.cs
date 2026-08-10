@@ -116,7 +116,7 @@ namespace SkyserverCore.Controllers
                 switch (parts[2].ToUpper())
                 {
                     case "U":
-                        model.table = parts[0] == "shortdescr" ? null :parts[1];
+                        model.table = parts[0] == "shortdescr" ? null : parts[1];
                         break;
                     case "V":
                         model.view = parts[0] == "shortdescr" ? null : parts[1];
@@ -134,7 +134,7 @@ namespace SkyserverCore.Controllers
                         model.index = parts[0] == "shortdescr" ? null : parts[1];
                         break;
                     case "E":
-                        model.enums = parts[0] == "shortdescr" ? null :parts[1];
+                        model.enums = parts[0] == "shortdescr" ? null : parts[1];
                         break;
                     default:
                         break;
@@ -165,7 +165,7 @@ namespace SkyserverCore.Controllers
 
             var fields = new FieldsModel();
 
-            using (var httpClient = new HttpClient())
+            using (var httpClient = _httpClientFactory.CreateClient())
             {
                 using (var response = await httpClient.GetAsync(new Uri(globals.WSMetadataUrl + "?format=json&query=runs")))
                 {
@@ -188,7 +188,7 @@ namespace SkyserverCore.Controllers
 
             var spectra = new SpectraModel();
 
-            using (var httpClient = new HttpClient())
+            using (var httpClient = _httpClientFactory.CreateClient())
             {
                 using (var response = await httpClient.GetAsync(new Uri(globals.WSMetadataUrl + "?format=json&query=legacyPlates")))
                 {
@@ -220,7 +220,7 @@ namespace SkyserverCore.Controllers
             var queryList = new string[] { "sdss", "segue", "boss", "eboss", "apogee", "manga" };
             var result = new List<string>();
 
-            using (var httpClient = new HttpClient())
+            using (var httpClient = _httpClientFactory.CreateClient())
             {
                 foreach (var query in queryList)
                 {
@@ -254,7 +254,7 @@ namespace SkyserverCore.Controllers
             ViewData["FIELD_MAX"] = 300;
             ViewData["stripe"] = 9;
 
-            using (var httpClient = new HttpClient())
+            using (var httpClient = _httpClientFactory.CreateClient())
             {
                 using (var response = await httpClient.GetAsync(@globals.WSMetadataUrl + "?query=stripeFromRun&run=" + R))
                 {
@@ -277,7 +277,7 @@ namespace SkyserverCore.Controllers
             ViewData["CamcolStride"] = stride;
 
             ViewData["PATH"] = Url.Action("FrameByRCFZ", "MoreTools");
-            ViewData["CamcolPath"] = Url.Action("FrameByRCFZ", "MoreTools", new { R = R, C = C, Z = Z, F = ViewData["FIELD_MIN"]});
+            ViewData["CamcolPath"] = Url.Action("FrameByRCFZ", "MoreTools", new { R = R, C = C, Z = Z, F = ViewData["FIELD_MIN"] });
             return PartialView("ViewCamcol");
         }
 
@@ -294,7 +294,8 @@ namespace SkyserverCore.Controllers
             {
                 query = "?query=PlateAPOGEE&plateIdApogee=" + plateSelected;
                 queryRaDec = "?query=apogeePlate&apogeeplateid=" + plateSelected;
-            }else if (surveySelected == "manga")
+            }
+            else if (surveySelected == "manga")
             {
                 query = "?query=PlateMANGA&plate=" + plateSelected;
                 queryRaDec = "?query=mangaPlate&mangaplateid=" + plateSelected;
@@ -306,14 +307,14 @@ namespace SkyserverCore.Controllers
             }
 
             string responseString, responseStringRaDec;
-            using (var httpClient = new HttpClient())
+            using (var httpClient = _httpClientFactory.CreateClient())
             {
                 using (var response = await httpClient.GetAsync(new Uri(globals.ExploreWS + query + "&format=json")))
                 {
                     responseString = await response.Content.ReadAsStringAsync();
                 }
             }
-            using (var httpClient = new HttpClient())
+            using (var httpClient = _httpClientFactory.CreateClient())
             {
                 using (var response = await httpClient.GetAsync(new Uri(globals.WSMetadataUrl + queryRaDec + "&format=json")))
                 {
@@ -389,7 +390,7 @@ namespace SkyserverCore.Controllers
                         img.Attributes.Add("style", "margin:1px;");
 
                         a.ChildNodes.Add(img);
-                        a.InnerHtml += $"[{i+1:000}] {plateItem.mangaid}";
+                        a.InnerHtml += $"[{i + 1:000}] {plateItem.mangaid}";
                         a.Attributes.Add("href", Url.Action("obj", "VisualTools") + "?mangaid=" + plateItem.mangaid);
                         a.Attributes.Add("target", "_blank");
 
@@ -411,7 +412,7 @@ namespace SkyserverCore.Controllers
                 var plateResponse = JsonConvert.DeserializeObject<List<PlateSurveyTable>>(responseString);
                 var plateRaDec = JsonConvert.DeserializeObject<List<PlateRaDecTable>>(responseStringRaDec);
 
-                if(plateRaDec.First().Rows.Count() > 0)
+                if (plateRaDec.First().Rows.Count() > 0)
                 {
                     plateInfo = plateRaDec.First().Rows.First();
 
@@ -485,11 +486,11 @@ namespace SkyserverCore.Controllers
             try
             {
                 string url = @globals.ExploreWS + "/?fieldId=" + id + "&zoom=" + zoom + "&query=FrameById&TaskName=Skyserver.FrameById&format=json";
-                using (var httpClient = new HttpClient())
+                using (var httpClient = _httpClientFactory.CreateClient())
                 {
-                    using (var res = httpClient.GetAsync(url))
+                    using (var res = await httpClient.GetAsync(url))
                     {
-                        String jsonData = await res.Result.Content.ReadAsStringAsync();
+                        String jsonData = await res.Content.ReadAsStringAsync();
                         JArray jsonArray = JArray.Parse(jsonData);
                         JArray dataArray = JArray.Parse(jsonArray[0]["Rows"].ToString());
                         var jobject = JObject.Parse(dataArray[0].ToString());
@@ -505,7 +506,8 @@ namespace SkyserverCore.Controllers
             catch (Exception ex)
             {
                 throw new Exception("No frame found: " + ex.ToString());
-            };
+            }
+            ;
         }
 
         [Route("[Controller]/[action]", Order = 1)]
@@ -513,22 +515,23 @@ namespace SkyserverCore.Controllers
         public async Task<IActionResult> SpecById(decimal id, string plate, string mjd, string fiber, string run, string fileName)
         {
 
-            if(globals.ReleaseNumber >= 18 && fileName != null)
+            if (globals.ReleaseNumber >= 18 && fileName != null)
             {
                 string url = globals.SasBaseUrl + $"spectro/boss/redux/images/{run}/{plate}/{mjd}/{fileName}";
                 byte[] image = null;
                 try
                 {
-                    using (var httpClient = new HttpClient())
+                    using (var httpClient = _httpClientFactory.CreateClient())
                     {
-                        using (var res = httpClient.GetAsync(url))
+                        using (var res = await httpClient.GetAsync(url))
                         {
-                            String hexString = await res.Result.Content.ReadAsStringAsync();
+                            String hexString = await res.Content.ReadAsStringAsync();
                             image = utils.getByteArrayFromHexString(hexString);
                         }
                     }
                 }
-                catch (Exception ex) { };
+                catch (Exception ex) { }
+                ;
                 return File(image, "image/jpeg");
             }
             else
@@ -537,11 +540,11 @@ namespace SkyserverCore.Controllers
                 byte[] image = null;
                 try
                 {
-                    using (var httpClient = new HttpClient())
+                    using (var httpClient = _httpClientFactory.CreateClient())
                     {
-                        using (var res = httpClient.GetAsync(url))
+                        using (var res = await httpClient.GetAsync(url))
                         {
-                            String jsonData = await res.Result.Content.ReadAsStringAsync();
+                            String jsonData = await res.Content.ReadAsStringAsync();
                             JArray jsonArray = JArray.Parse(jsonData);
                             JArray dataArray = JArray.Parse(jsonArray[0]["Rows"].ToString());
                             var jobject = JObject.Parse(dataArray[0].ToString());
@@ -550,7 +553,8 @@ namespace SkyserverCore.Controllers
                         }
                     }
                 }
-                catch (Exception ex) { };
+                catch (Exception ex) { }
+                ;
                 return File(image, "image/jpeg");
             }
         }
@@ -563,11 +567,11 @@ namespace SkyserverCore.Controllers
             byte[] image = null;
             try
             {
-                using (var httpClient = new HttpClient())
+                using (var httpClient = _httpClientFactory.CreateClient())
                 {
-                    using (var res = httpClient.GetAsync(url))
+                    using (var res = await httpClient.GetAsync(url))
                     {
-                        String jsonData = await res.Result.Content.ReadAsStringAsync();
+                        String jsonData = await res.Content.ReadAsStringAsync();
                         JArray jsonArray = JArray.Parse(jsonData);
                         JArray dataArray = JArray.Parse(jsonArray[0]["Rows"].ToString());
                         var jobject = JObject.Parse(dataArray[0].ToString());
@@ -576,9 +580,11 @@ namespace SkyserverCore.Controllers
                     }
                 }
             }
-            catch (Exception ex) {
+            catch (Exception ex)
+            {
                 throw new Exception("No spectrum found or error when retrieving spectrum.");
-            };
+            }
+            ;
             return File(image, "image/jpeg");
         }
 
@@ -607,7 +613,8 @@ namespace SkyserverCore.Controllers
             catch (Exception e)
             {
                 res = "Error: " + e.Message;
-            };
+            }
+            ;
             return res;
         }
 
@@ -736,7 +743,7 @@ namespace SkyserverCore.Controllers
             bool createFirstColumnLink = false;
 
             apiCalls[CallType.table] = new ApiCall("html");
-            if((parentId == "Constants" && id == "DataConstants") || parentId == "DataConstants")
+            if ((parentId == "Constants" && id == "DataConstants") || parentId == "DataConstants")
                 apiCalls[CallType.table2] = new ApiCall("html");
 
             if (parentId == "#")
@@ -833,7 +840,7 @@ namespace SkyserverCore.Controllers
             {
                 var requestUri = new Uri(globals.WSMetadataUrl + apiCall.Value.queryString + $"&format={apiCall.Value.format}");
 
-                using (var httpClient = new HttpClient())
+                using (var httpClient = _httpClientFactory.CreateClient())
                 {
                     using (var response = await httpClient.GetAsync(requestUri))
                     {
@@ -852,7 +859,7 @@ namespace SkyserverCore.Controllers
 
                     if (createFirstColumnLink)
                     {
-                        if(apiCall.Key == CallType.table)
+                        if (apiCall.Key == CallType.table)
                         {
                             foreach (var tr in doc.DocumentNode.SelectNodes("//table/tr[position()>1]") ?? new HtmlNodeCollection(null))
                             {
@@ -865,11 +872,12 @@ namespace SkyserverCore.Controllers
                                 if (parentId == "DataConstants")
                                 {
                                     anchor.Attributes.Add("onclick", $"open_node('{td1.InnerText.Trim()}', 'Functions', '')");
-                                }else if(parentId == "constant" && id == "DataConstants")
+                                }
+                                else if (parentId == "constant" && id == "DataConstants")
                                 {
                                     anchor.Attributes.Add("onclick", $"open_node('{td1.InnerText.Trim()}', 'Constants', '')");
                                 }
-                                else 
+                                else
                                 {
                                     anchor.Attributes.Add("onclick", $"open_node('{td1.InnerText.Trim()}', '{id}', '{td2.InnerText.Trim()}')");
                                 }
@@ -879,13 +887,13 @@ namespace SkyserverCore.Controllers
                         }
 
                     }
-                    else if(parentId == "Tables")
+                    else if (parentId == "Tables")
                     {
                         List<int> validColumnIndexes = new List<int>();
                         int index = 1;
                         foreach (var td in doc.DocumentNode.SelectNodes("//table/tr[1]/td"))
                         {
-                            if(td.InnerText == "column_name" || td.InnerText == "datatype" || td.InnerText == "size" || td.InnerText == "description" || td.InnerText == "unit" || td.InnerText == "ucd")
+                            if (td.InnerText == "column_name" || td.InnerText == "datatype" || td.InnerText == "size" || td.InnerText == "description" || td.InnerText == "unit" || td.InnerText == "ucd")
                             {
                                 validColumnIndexes.Add(index);
                             }
@@ -899,7 +907,7 @@ namespace SkyserverCore.Controllers
                             index = 1;
                             if (!string.IsNullOrEmpty(tr.InnerHtml))
                             {
-                                
+
                                 foreach (var td in tr.SelectNodes("td"))
                                 {
                                     if (!validColumnIndexes.Contains(index))
@@ -912,7 +920,7 @@ namespace SkyserverCore.Controllers
                             }
                         }
                     }
-                    if(parentId == "Constants" && apiCall.Key == CallType.table2)
+                    if (parentId == "Constants" && apiCall.Key == CallType.table2)
                     {
                         htmlResponse.Append("<h4>Data values</h4>");
                     }

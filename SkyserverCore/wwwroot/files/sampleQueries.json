@@ -1,4 +1,34 @@
 {
+  "New for DR20": {
+    "spAlltargets": {
+      "title": "How can I find find spAll results for targets in a given carton?",
+      "cmd": "SELECT spAll.sdss_id, spAll.catalogid, spAll.zwarning, spAll.z, spAll.class\nfrom spAll JOIN mos_sdss_id_flat flat ON flat.sdss_id = spAll.sdss_id\nJOIN mos_target targ ON targ.catalogid = flat.catalogid\nJOIN mos_carton_to_target c2t ON c2t.target_pk = targ.target_pk\nJOIN mos_carton cart ON cart.carton_pk = c2t.carton_pk\nWHERE cart.carton = 'bhm_rm_core'"
+    },
+    "DR20ConeSearch": {
+      "title": "I'd like to know if a particular RA/Dec has been observed (i.e. a cone search)",
+      "cmd": "SELECT t.target_pk, d2s.mjd\nFROM mos_target t\nJOIN dbo.fGetNearbyMosTargetEq(159.722,-3.158,10) n ON n.target_pk = t.target_pk\nJOIN mos_carton_to_target c2t ON t.target_pk = c2t.target_pk\nJOIN mos_assignment assn ON assn.carton_to_target_pk = c2t.carton_to_target_pk\nJOIN mos_opsdb_apo_design_to_status d2s ON d2s.design_id = assn.design_id\nJOIN mos_opsdb_apo_completion_status stat ON stat.pk = d2s.completion_status_pk\nWHERE stat.label = 'done'"
+    },
+    "New3": {
+      "title": "How can I find a star given its Gaia DR2 ID?",
+      "cmd": "SELECT tic.gaia, t.target_pk, d2s.mjd\nFROM mos_target t\nJOIN mos_catalog cat ON t.catalogid = cat.catalogid\nJOIN mos_catalog_to_tic_v8 c2tic ON cat.catalogid = c2tic.catalogid\n JOIN mos_tic_v8 tic ON c2tic.target_id = tic.id\n JOIN mos_carton_to_target c2t ON t.target_pk = c2t.target_pk\n JOIN mos_assignment assn ON assn.carton_to_target_pk = c2t.carton_to_target_pk\n JOIN mos_opsdb_apo_design_to_status d2s ON d2s.design_id = assn.design_id\n JOIN mos_opsdb_apo_completion_status stat ON stat.pk = d2s.completion_status_pk\nWHERE stat.label = 'done' AND tic.gaia = 3778456113826601472"
+    },
+    "New4": {
+      "title": "Select a sample of high confidence, z>4.5 QSOs from DR20",
+      "cmd": "-- Using the BOSS Visual Inspections VAC (boss_vi_results), we select a\n-- sample of the most distant QSOs from DR20 for which we have high\n-- confidence redshifts.\n\n\n SELECT TOP 100\ns.sdss_id,s.catalogid,s.mjd,s.obs,s.racat,s.deccat,vi.z_best,vi.class_best\nFROM boss_vi_results AS vi\nJOIN spAll_allepoch AS s ON vi.sdss_id = s.sdss_id\nWHERE vi.z_best_reliable = 1\nAND vi.z_best > 4.5\nORDER BY vi.z_best DESC"
+    },
+    "New5": {
+      "title": "Retrieving LTE and NLTE abundances for APOGEE red giants in MWM",
+      "cmd": "--In this query, we join the payne4GAIN summary table to the ASPCAP summary table.\n--We filter on SNR from the ASPCAP table, and request the P4G LTE, P4G NLTE,\n--and ASPCAP raw and NLTE-corrected  [Mn/Fe] from the payne4GAIN table\n--and the raw stellar parameters from the ASPCAP table\n\nSELECT TOP 100\n  s.aspcap_raw_mnfe,\n  s.aspcap_p4gcorr_mnfe,\n  s.p4g_lte_mnfe,\n  s.p4g_nlte_mnfe,\n  v.raw_teff,\n  v.raw_logg,\n  v.raw_fe_h,\n  v.raw_alpha_m_atm\nFROM payne4GAIN_summary AS s\nJOIN aspcap_apogee_star AS v\n  ON v.sdss_id = s.sdssid\nWHERE\n  v.snr>100"
+    },
+    "New6": {
+      "title": "Low-z, Radio-Loud Host-dominated AGN using the index diagram from Negrete et al. 2025",
+      "cmd": "-- Low-z, Radio-Loud Host-dominated AGN using the index diagram\n-- as described in Negrete et al. 2025.\n-- The H_index and Hb_index can also be used to delimit the\n-- AGND, INT, and HGD families.\n\nSELECT TOP 1000 Object, RA, DEC\nFROM\n  qms_hg_index_diagram\nWHERE \n  Family = 3 AND           -- or 1 for AGN dominated object\n  z_TW < 0.5 AND\n  RK > 100"
+    },
+    "New7": {
+      "title": "How many targets from the bhm_csc_apogee carton were assigned",
+      "cmd": "SELECT COUNT(distinct alpha.carton_to_target_pk) FROM\nmos_carton_to_target alpha\nINNER JOIN\nmos_assignment beta\nON alpha.carton_to_target_pk = beta.carton_to_target_pk\nWHERE alpha.carton_pk = (\n    SELECT MAX(carton_pk) AS max_carton_pk\n    FROM mos_carton\n    WHERE carton = 'bhm_csc_apogee'\n)"
+    }
+  },
   "NEW for DR19": {
     "targetPriorities": {
       "title": "How can I find the target priorities associated with each carton?",

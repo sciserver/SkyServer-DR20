@@ -5,6 +5,19 @@
     <link rel="stylesheet" type="text/css" href="~/css/skyserver.css" />
     <link rel="stylesheet" href="~/lib/jstree/dist/themes/default/style.min.css"
           asp-fallback-href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.3.10/themes/default/style.min.css">
+    <style>
+        #schemaInformation td,
+        #schemaInformation th {
+            text-align: left !important;
+            white-space: normal !important;
+            word-wrap: break-word !important;
+        }
+
+        #schemaInformation tr:first-child {
+            background-color: lightgray !important;
+            font-weight: bold !important;
+        }
+    </style>
 }
 <div id="schemabrowser">
     <h1>@ViewData["Title"]</h1>

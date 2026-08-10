@@ -27,7 +27,7 @@
     }
     foreach (var allspec in Model.allSpecList)
     {
-        if (!String.IsNullOrEmpty(allspec.sdss_id) && long.Parse(allspec.sdss_id) > 0 && allspec.specobjid == Model.specId && allspec.instrument.Equals("boss") && allspec.sdss_phase.Equals("5") )
+        if (!String.IsNullOrEmpty(allspec.sdss_id) && long.Parse(allspec.sdss_id) > 0 && Model.specId != "" && allspec.specobjid == Model.specId)
         {
             spectrumLink = ViewData["zoraBaseUrl"] + "target/" + allspec.sdss_id;
         }
@@ -37,7 +37,7 @@
     var apogee_spectrumLink = ViewData["baseApogeeSpectrumLink"] + "/stars?location_id=" + Model.location_id + "&apogee_id=" + Model.apogee_id + "&action=search";
     foreach (var allspec in Model.allSpecList)
     {
-        if (!String.IsNullOrEmpty(allspec.sdss_id) && long.Parse(allspec.sdss_id) > 0 && allspec.apogee_id == Model.apstar_id && allspec.apstar_id == Model.apstar_id && !String.IsNullOrEmpty(allspec.has_mwmStar) && allspec.has_mwmStar == "true")
+        if (!String.IsNullOrEmpty(allspec.sdss_id) && long.Parse(allspec.sdss_id) > 0 && Model.apogee_id != "" && allspec.apogee_id == Model.apogee_id && allspec.apstar_id == Model.apstar_id)
         {
             apogee_spectrumLink = ViewData["zoraBaseUrl"] + "target/" + allspec.sdss_id;
         }
@@ -1163,7 +1163,7 @@
 
                                     <div class="col-lg-2 col-xs-6">
                                         <p class="text-center h3 pt-5">
-                                            <a class="" href="@Model.spectrumLink" target="_blank">
+                                            <a class="" href="@apogee_spectrumLink" target="_blank">
                                                 <span class="badge rounded-pill badge-info p-2">Interactive spectrum <i class="fas fa-external-link-alt"></i></span>
                                             </a>
                                         </p>
@@ -1935,18 +1935,7 @@
                                                             </td>
                                                             <td>
 
-                                                                @if (!String.IsNullOrEmpty(allspec.sdss_id) && long.Parse(allspec.sdss_id) > 0 &&
-                                                                     (
-                                                                        (!String.IsNullOrEmpty(allspec.has_mwmStar) && allspec.has_mwmStar == "true") ||  
-                                                                        ( allspec.instrument.Equals("boss") && allspec.sdss_phase.Equals("5") ) 
-                                                                     )
-                                                                    //!String.IsNullOrEmpty(allspec.sdss_id) && long.Parse(allspec.sdss_id) > 0
-                                                                    //allspec.programname.ToLower().Contains("mwm") || 
-													                //allspec.programname.ToLower().Contains("bhb") ||
-													                //allspec.survey.ToLower().Contains("mwm") ||
-													                //allspec.survey.ToLower().Contains("bhm") ||
-                                                                    //( allspec.sdss_phase == "5" && ( allspec.instrument == "boss" || allspec.instrument == "apogee"))
-												                )
+                                                                @if (!String.IsNullOrEmpty(allspec.sdss_id) && long.Parse(allspec.sdss_id) > 0)
 												                {
 													                <a href='@ViewData["zoraBaseUrl"]target/@allspec.sdss_id' class="content" target="_blank">
 														                Zora
@@ -1971,7 +1960,7 @@
                                             </table>
                                         </div>
                                     </div>
-                                </div>
+                            </div>
                             }
                             else
                             {

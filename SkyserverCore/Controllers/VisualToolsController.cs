@@ -132,7 +132,7 @@ namespace SkyserverCore.Controllers
             return PartialView("navi1");
         }
 
-        [Route("[Controller]/explore/chartinfo", Order =1)]
+        [Route("[Controller]/explore/chartinfo", Order = 1)]
         [Route("/en/tools/chart/chartinfo.aspx", Order = 2)]
         [HttpGet]
         public IActionResult chartinfo(double? ra, double? dec, double? scale, int? height, int? width)
@@ -245,7 +245,7 @@ namespace SkyserverCore.Controllers
             String url = globals.WSMetadataUrl + "?query=notebook";
             String query = "&format=json&objids=" + WebUtility.UrlEncode(objects);
             ObjectTable[] objectsTable;
-            using (var httpClient = new HttpClient())
+            using (var httpClient = _httpClientFactory.CreateClient())
             {
                 using (var response = await httpClient.GetAsync(new Uri(url + query)))
                 {
@@ -257,7 +257,7 @@ namespace SkyserverCore.Controllers
             var model = new Book();
             model.ObjectTable = objectsTable[0];
             String paste = "";
-            for(int i = 0; i < model.ObjectTable.Rows.Length ; i++)
+            for (int i = 0; i < model.ObjectTable.Rows.Length; i++)
             {
                 var obj = model.ObjectTable.Rows[i];
                 obj.isapogee = !Decimal.TryParse(obj.objid, out decimal id);
@@ -269,11 +269,11 @@ namespace SkyserverCore.Controllers
                 qstring = obj.isapogee ? "catalog=sdss_apogee&specid=" : "catalog=sdss&specid=";
                 obj.specdashLink = String.IsNullOrEmpty(obj.specobjid) ? "" : globals.SpecdashUrlBase + "?" + qstring + obj.specobjid;
                 paste += obj.objid + " " + obj.ra.Substring(0, 8) + " " + obj.dec.Substring(0, 7) + "\n";
-                
+
 
             }
             model.ObjectTable.clearLink = $"{this.Url.Action("book", "VisualTools")}?del=*";
-            model.ObjectTable.imgListLink = $"{this.Url.Action("list", "VisualTools")}?paste="+ WebUtility.UrlEncode(paste);
+            model.ObjectTable.imgListLink = $"{this.Url.Action("list", "VisualTools")}?paste=" + WebUtility.UrlEncode(paste);
             model.ObjectTable.downloadLinkCSV = url + "&format=csv&objids=" + WebUtility.UrlEncode(objects);
             model.ObjectTable.downloadLinkXML = url + "&format=xml&objids=" + WebUtility.UrlEncode(objects);
             model.ObjectTable.downloadLinkJSON = url + "&format=json&objids=" + WebUtility.UrlEncode(objects);
@@ -285,7 +285,7 @@ namespace SkyserverCore.Controllers
 
         protected string addObjectsToBook(string b, string v)
         {
-            if(String.IsNullOrEmpty(b)) 
+            if (String.IsNullOrEmpty(b))
                 return v;
             List<string> l = b.Split(',').ToList();
             if (l.Contains(v))
@@ -341,7 +341,7 @@ namespace SkyserverCore.Controllers
             query = "?query=LoadExplore&TaskName=Skyserver.QuickLook.Summary&" + query;
 
             List<QuickLookTable> quicklookTables;
-            using (var httpClient = new HttpClient())
+            using (var httpClient = _httpClientFactory.CreateClient())
             {
                 using (var response = await httpClient.GetAsync(new Uri(globals.ExploreWS + query)))
                 {
@@ -455,7 +455,7 @@ namespace SkyserverCore.Controllers
         }
 
 
-        [Route("[Controller]/explore/summary", Order =1)]
+        [Route("[Controller]/explore/summary", Order = 1)]
         [Route("[Controller]/[action]", Order = 2)]
         public async Task<IActionResult> obj(string id = "", string apid = "", string ra = "", string dec = "",
             string mangaid = "", string sId = "", string objId = "", string objData = "", string spec = "", string specobjId = "",
@@ -472,7 +472,7 @@ namespace SkyserverCore.Controllers
             var errMsg = "";
 
             List<SummaryTable> summaryTableList;
-            using (var httpClient = new HttpClient())
+            using (var httpClient = _httpClientFactory.CreateClient())
             {
                 var uri = globals.ExploreWS + query;
                 using (var response = await httpClient.GetAsync(new Uri(uri)))
@@ -496,16 +496,16 @@ namespace SkyserverCore.Controllers
             navi.MangaUrlBase = globals.MangaUrlBase;
             navi.MarvinUrlBase = globals.MarvinUrlBase;
 
-            string spectrumName2 = navi.spec_file != null ? navi.spec_file.Replace(".fits", ".png").Replace("spec","spec-image") : "";
+            string spectrumName2 = navi.spec_file != null ? navi.spec_file.Replace(".fits", ".png").Replace("spec", "spec-image") : "";
             var split = spectrumName2.Split("-");
             var part1 = split.Length >= 4 ? split[2] : "";
             var part2 = split.Length >= 4 ? split[3] : "";
+            var part3 = part1 != "" ? part1.Split("_")[0] : "";
+            navi.spectrumLink2 = globals.SasBaseUrl + $"spectro/boss/redux/{navi.run2d}/images/{part3}/{navi.run2d}/{part3}/{part1}/{part1}-{part2}/{spectrumName2}";
+            ViewData["specLink"] = !String.IsNullOrEmpty(navi.objId) ? $"/{globals.Release}/en/get/SpecById.ashx?id={navi.specId}" : navi.spectrumLink2;
 
-            navi.spectrumLink2 = globals.SasBaseUrl + $"spectro/boss/redux/images/{navi.run2d}/{navi.run2d}/{part1}-{part2}/{spectrumName2}";
-            ViewData["specLink"]  = !String.IsNullOrEmpty(navi.objId) ? $"/{globals.Release}/en/get/SpecById.ashx?id={navi.specId}" : navi.spectrumLink2;
 
-            
-            if(!String.IsNullOrEmpty(navi.apogee_field_name))
+            if (!String.IsNullOrEmpty(navi.apogee_field_name))
                 navi.apogeeSpecImage = globals.ApogeeFitsLink + navi.apred_vers + "/stars/" + navi.apogee_telescope + "/" + navi.apogee_field_name + "/plots/" + HttpUtility.UrlEncode(navi.apogee_id) + ".png";
             else
             {
@@ -529,7 +529,7 @@ namespace SkyserverCore.Controllers
             navi.saveToNotebookLink = string.IsNullOrEmpty(notebookid) ? "" : $"{this.Url.Action("book", "VisualTools")}?add={WebUtility.UrlEncode(notebookid)}";
             ViewData["baseApogeeSpectrumLink"] = globals.ApogeeSpectrumLink;
 
-            if(!String.IsNullOrEmpty(navi.ra) && !String.IsNullOrEmpty(navi.dec))
+            if (!String.IsNullOrEmpty(navi.ra) && !String.IsNullOrEmpty(navi.dec))
                 ViewData["closeupLink"] = globals.NavigateUrl + "closeup?ra=" + navi.ra.ToString() + "&dec=" + navi.dec.ToString() + "&scale=100";
             if (!String.IsNullOrEmpty(navi.apogee_ra) && !String.IsNullOrEmpty(navi.apogee_dec))
                 ViewData["apogee_closeupLink"] = globals.NavigateUrl + "closeup?ra=" + navi.apogee_ra.ToString() + "&dec=" + navi.apogee_dec.ToString() + "&scale=0.2";
@@ -568,7 +568,7 @@ namespace SkyserverCore.Controllers
                 try
                 {
                     string url = globals.SQLSearchWS + "?format=json&cmd=" + query;
-                    using (var httpClient = new HttpClient())
+                    using (var httpClient = _httpClientFactory.CreateClient())
                     {
                         using (var response = await httpClient.GetAsync(url))
                         {
@@ -683,7 +683,7 @@ namespace SkyserverCore.Controllers
             ViewData["name"] = "Fits";
             String url = globals.ExploreWS + "?format=json&fieldId=" + fieldId + "&query=fitsimg&TaskName=Skyserver.Explore.FitsImg";
             List<String> hrefsCf = new List<String>();
-            using (var httpClient = new HttpClient())
+            using (var httpClient = _httpClientFactory.CreateClient())
             {
                 using (var response = await httpClient.GetAsync(url))
                 {
@@ -718,7 +718,7 @@ namespace SkyserverCore.Controllers
             string query = "?id=" + id + "&query=Matches&TaskName=Skyserver.Explore.Matches";
 
             OtherObservationsTable[] otherObservationsTables;
-            using (var httpClient = new HttpClient())
+            using (var httpClient = _httpClientFactory.CreateClient())
             {
                 using (var response = await httpClient.GetAsync(new Uri(globals.ExploreWS + query)))
                 {
@@ -750,7 +750,7 @@ namespace SkyserverCore.Controllers
             var query = "?id=" + id + "&query=Neighbors&TaskName=Skyserver.Explore.Neighbors";
 
             NeighborTable[] neighborTables;
-            using (var httpClient = new HttpClient())
+            using (var httpClient = _httpClientFactory.CreateClient())
             {
                 using (var response = await httpClient.GetAsync(new Uri(globals.ExploreWS + query)))
                 {
@@ -782,7 +782,7 @@ namespace SkyserverCore.Controllers
             string query = "?id=" + id + "&query=GalaxyZoo&TaskName=Skyserver.Explore.Galaxyzoo";
 
             GalaxyZooTable[] GalaxyZooTables;
-            using (var httpClient = new HttpClient())
+            using (var httpClient = _httpClientFactory.CreateClient())
             {
                 using (var response = await httpClient.GetAsync(new Uri(globals.ExploreWS + query)))
                 {
@@ -812,7 +812,7 @@ namespace SkyserverCore.Controllers
         }
 
         [ActionName("Explore-DisplayResults")]
-        [Route("[Controller]/explore/displayresults", Order = 1 )]
+        [Route("[Controller]/explore/displayresults", Order = 1)]
         [Route("en/tools/explore/displayresults.aspx", Order = 2)]
         public async Task<IActionResult> DisplayResults(
             string id, string spec, string apid, string fieldId,
@@ -835,7 +835,7 @@ namespace SkyserverCore.Controllers
                 description = pageName;
 
             var model = new DisplayResultsModel();
-            using (var httpClient = new HttpClient())
+            using (var httpClient = _httpClientFactory.CreateClient())
             {
                 using (var response = await httpClient.GetAsync(new Uri(globals.ExploreWS + URIparams)))
                 {
@@ -878,7 +878,7 @@ namespace SkyserverCore.Controllers
                     string URIparams = "?spec=" + specId + "&query=SpecFitParameters&TaskName=Skyserver.Explore.Parameters";
 
                     model.Tables = new Dictionary<string, Dictionary<string, string>>();
-                    using (var httpClient = new HttpClient())
+                    using (var httpClient = _httpClientFactory.CreateClient())
                     {
                         using (var response = await httpClient.GetAsync(new Uri(globals.ExploreWS + URIparams)))
                         {
@@ -922,7 +922,7 @@ namespace SkyserverCore.Controllers
             var query = "?id=" + id + "&sid=" + spec + "&query=AllSpec&TaskName=Skyserver.Explore.Allspec";
 
             AllSpectraTable[] allSpectraTables;
-            using (var httpClient = new HttpClient())
+            using (var httpClient = _httpClientFactory.CreateClient())
             {
                 using (var response = await httpClient.GetAsync(new Uri(globals.ExploreWS + query)))
                 {
@@ -949,7 +949,7 @@ namespace SkyserverCore.Controllers
             SetMenuHrefs(id: id, apid: apid);
 
             String url = globals.ExploreWS + "?format=json&spec=" + spec + "&query=fitsspec&TaskName=Skyserver.Explore.FitsSpec";
-            using (var httpClient = new HttpClient())
+            using (var httpClient = _httpClientFactory.CreateClient())
             {
                 using (var response = await httpClient.GetAsync(url))
                 {
@@ -978,7 +978,7 @@ namespace SkyserverCore.Controllers
             var query = "?plateId=" + plate.ToString() + "&query=Plate&TaskName=Skyserver.Explore.Plate";
 
             ExplorePlateTable[] plateTable;
-            using (var httpClient = new HttpClient())
+            using (var httpClient = _httpClientFactory.CreateClient())
             {
                 using (var response = await httpClient.GetAsync(new Uri(globals.ExploreWS + query)))
                 {
@@ -1077,8 +1077,8 @@ namespace SkyserverCore.Controllers
 
             if (spec != null)
             {
-                if(String.IsNullOrEmpty(id))
-                    hrefs.SpecObj =  $"{this.Url.Action("Explore-DisplayResults", "VisualTools")}?name=Spall&{allId}";
+                if (String.IsNullOrEmpty(id))
+                    hrefs.SpecObj = $"{this.Url.Action("Explore-DisplayResults", "VisualTools")}?name=Spall&{allId}";
                 else
                     hrefs.SpecObj = $"{this.Url.Action("Explore-DisplayResults", "VisualTools")}?name=SpecObjQuery&{allId}";
                 hrefs.sppLines = $"{this.Url.Action("Explore-DisplayResults", "VisualTools")}?name=sppLinesQuery&{allId}";

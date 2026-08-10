@@ -68,16 +68,18 @@ namespace SkyserverCore.Common
             httpResponse = Response;
             this.token = Request.Cookies["Keystone"];
             Dictionary<string, string> inputForm = new Dictionary<string, string>();
-        
+
             try
             {
                 foreach (string key in Request.Form.Keys)
                     inputForm[key] = Request.Form[key];
-            } catch {
+            }
+            catch
+            {
                 foreach (string key in Request.Query.Keys)
                     inputForm[key] = Request.Query[key];
             }
-            
+
             String requestString = "";
             if (inputForm.Count > 0)
             {
@@ -214,7 +216,6 @@ namespace SkyserverCore.Common
 
             string queryResult = "";
             byte[] queryResultByte = null;
-            HttpResponseMessage respMessage = null;
 
 
             client.DefaultRequestHeaders.Add(ClientIpHeaderName, GetClientIP(Request));
@@ -233,7 +234,7 @@ namespace SkyserverCore.Common
             content.Headers.Add("X-Auth-Token", trimmedToken);
 
             //posting the request and getting the result back.
-            respMessage = client.PostAsync(requestUri, content).Result;
+            using var respMessage = client.PostAsync(requestUri, content).Result;
 
 
             if (respMessage.IsSuccessStatusCode)

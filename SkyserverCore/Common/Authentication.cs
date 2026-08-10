@@ -30,7 +30,7 @@ namespace SkyserverCore.Common
                 {
                     var request = new HttpRequestMessage(HttpMethod.Get, "keystone/v3/tokens/" + token);
 
-                    var response = client.SendAsync(request).Result.EnsureSuccessStatusCode();
+                    using var response = client.SendAsync(request).Result.EnsureSuccessStatusCode();
 
                     JObject json = JObject.Parse(response.Content.ReadAsStringAsync().Result);
 
@@ -54,7 +54,7 @@ namespace SkyserverCore.Common
                 using (var client = new HttpClient() { BaseAddress = new Uri(globals.AuthenticationURL) })
                 {
                     var request = new HttpRequestMessage(HttpMethod.Head, "keystone/v3/tokens/" + token);
-                    var response = client.SendAsync(request).Result;
+                    using var response = client.SendAsync(request).Result;
                     return response.IsSuccessStatusCode;
                 }
             }
@@ -100,7 +100,7 @@ namespace SkyserverCore.Common
                 {
 
                     token = httpContext.Request.Cookies["Keystone"];
-                    if (token != null && token !=  "")
+                    if (token != null && token != "")
                     {
                         token = token.Replace("token=", "");
 
@@ -159,7 +159,7 @@ namespace SkyserverCore.Common
 
             //removing session cookie:
             String token = httpContext.Request.Cookies["Keystone"];
-            if(token  != null)
+            if (token != null)
             {
                 //httpContext.Response.Cookies.Append("Keystone", "", new CookieOptions() { Expires = DateTime.Now.AddDays(-1) });
                 httpContext.Response.Cookies.Delete("Keystone");
