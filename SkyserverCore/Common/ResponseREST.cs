@@ -207,7 +207,7 @@ namespace SkyserverCore.Common
             ClientIpHeaderName = globals.IpHeaderName;
             ReferrerHeaderName = globals.RefererHeaderName;
 
-            var client = _httpClientFactory.CreateClient();
+            var client = _httpClientFactory.CreateClient(ThrowOnFailureHandler.UncheckedClientName);
             using var content = new StringContent(uploaded ?? "");
 
             client.BaseAddress = new Uri(serviceUrl);

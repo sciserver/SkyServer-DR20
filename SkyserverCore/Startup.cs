@@ -8,6 +8,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
+using SkyserverCore.Common;
 using SkyserverCore.Models;
 using System.Globalization;
 
@@ -35,6 +37,8 @@ namespace SkyserverCore
             services.AddDistributedMemoryCache(); // Adds a default in-memory implementation of IDistributedCache
             services.AddSession();
             services.AddHttpClient();
+            services.AddTransient<ThrowOnFailureHandler>();
+            services.AddHttpClient(Options.DefaultName).AddHttpMessageHandler<ThrowOnFailureHandler>();
 
             CultureInfo.CurrentCulture = new CultureInfo("en-US", false);
             CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CreateSpecificCulture("en-US");
@@ -46,12 +50,9 @@ namespace SkyserverCore
             if (env.IsDevelopment())
             {
                 app.UseBrowserLink();
-                app.UseDeveloperExceptionPage();
             }
-            else
-            {
-                app.UseExceptionHandler("/Home/Error");
-            }
+
+            app.UseExceptionHandler("/Home/Error");
 
             app.UseStaticFiles();
             app.UseSession();

@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
 using SkyserverCore.Models;
 using SkyServerCore.Common;
 
@@ -25,12 +27,14 @@ namespace SkyserverCore.Controllers
 
         private IConfiguration _configuration;
         private IHostingEnvironment _environment;
+        private readonly ILogger<HomeController> _logger;
 
-        public HomeController(IConfiguration Configuration, IHostingEnvironment _environment, IHttpClientFactory httpClientFactory)
+        public HomeController(IConfiguration Configuration, IHostingEnvironment _environment, IHttpClientFactory httpClientFactory, ILogger<HomeController> logger)
             : base(httpClientFactory)
         {
             _configuration = Configuration;
             this._environment = _environment;
+            _logger = logger;
         }
 
         [Route("", Order = 1)]
@@ -60,9 +64,21 @@ namespace SkyserverCore.Controllers
             return PartialView("_DefaultBody");
         }
 
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public IActionResult Error()
         {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+            var exceptionFeature = HttpContext.Features.Get<IExceptionHandlerPathFeature>();
+            if (exceptionFeature != null)
+                _logger.LogError(exceptionFeature.Error, "Unhandled exception while processing {Path}", exceptionFeature.Path);
+
+            // The error page is always served as a success, so clients render it as an ordinary page.
+            Response.StatusCode = StatusCodes.Status200OK;
+
+            return View(new ErrorViewModel
+            {
+                RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier,
+                StatusCode = StatusCodes.Status500InternalServerError
+            });
         }
 
         public IActionResult _Messages()

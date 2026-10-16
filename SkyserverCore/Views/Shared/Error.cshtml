@@ -1,22 +1,26 @@
-﻿@model ErrorViewModel
+@model ErrorViewModel
 @{
+    Layout = null;
     ViewData["Title"] = "Error";
 }
-<div class="_error">
-    <h1 class="text-danger">Error.</h1>
-    <h2 class="text-danger">An error occurred while processing your request.</h2>
-    @if (Model.ShowRequestId)
-    {
-        <p>
-            <strong>Request ID:</strong> <code>@Model.RequestId</code>
-        </p>
-    }
-
-    <h3>Development Mode</h3>
-    <p>
-        Swapping to <strong>Development</strong> environment will display more detailed information about the error that occurred.
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Error - SkyServer SDSS</title>
+    <style>
+        body { font-family: Arial, Helvetica, sans-serif; color: #333; max-width: 40rem; margin: 4rem auto; padding: 0 1rem; }
+        h1 { font-size: 1.3rem; margin-bottom: .75rem; }
+        p { font-size: .95rem; line-height: 1.5; }
+        .details { color: #777; font-size: .75rem; margin-top: 2rem; }
+    </style>
+</head>
+<body>
+    <h1>Sorry, something went wrong.</h1>
+    <p>SkyServer could not complete your request. Please check the values you submitted and try again later.</p>
+    <p class="details">
+        Error @Model.StatusCode@if (Model.ShowRequestId) { <text> &middot; request @Model.RequestId</text> }
     </p>
-    <p>
-        <strong>Development environment should not be enabled in deployed applications</strong>, as it can result in sensitive information from exceptions being displayed to end users. For local debugging, development environment can be enabled by setting the <strong>ASPNETCORE_ENVIRONMENT</strong> environment variable to <strong>Development</strong>, and restarting the application.
-    </p>
-</div>
+</body>
+</html>
