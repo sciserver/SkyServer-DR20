@@ -57,7 +57,8 @@ namespace SkyserverCore.Controllers
             return new ContentResult
             {
                 ContentType = contentType,
-                Content = content
+                Content = content,
+                StatusCode = rs.getStatusCode()
             };
         }
 

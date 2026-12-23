@@ -149,7 +149,8 @@ namespace SkyserverCore.Controllers
             return new ContentResult
             {
                 ContentType = contentType,
-                Content = content
+                Content = content,
+                StatusCode = rs.getStatusCode()
             };
         }
 
@@ -182,7 +183,8 @@ namespace SkyserverCore.Controllers
             return new ContentResult
             {
                 ContentType = contentType,
-                Content = content
+                Content = content,
+                StatusCode = rs.getStatusCode()
             };
         }
         public IActionResult RectangularSearchTool()
@@ -214,7 +216,8 @@ namespace SkyserverCore.Controllers
             return new ContentResult
             {
                 ContentType = contentType,
-                Content = content
+                Content = content,
+                StatusCode = rs.getStatusCode()
             };
         }
 
@@ -254,7 +257,8 @@ namespace SkyserverCore.Controllers
             return new ContentResult
             {
                 ContentType = contentType,
-                Content = content
+                Content = content,
+                StatusCode = rs.getStatusCode()
             };
         }
         public IActionResult SpectroQuerySearchTool()
@@ -283,7 +287,8 @@ namespace SkyserverCore.Controllers
             return new ContentResult
             {
                 ContentType = contentType,
-                Content = content
+                Content = content,
+                StatusCode = rs.getStatusCode()
             };
         }
         public IActionResult InfraredSpectroSearchTool()
@@ -309,7 +314,8 @@ namespace SkyserverCore.Controllers
             return new ContentResult
             {
                 ContentType = contentType,
-                Content = content
+                Content = content,
+                StatusCode = rs.getStatusCode()
             };
         }
         public IActionResult UserHistoryPage()

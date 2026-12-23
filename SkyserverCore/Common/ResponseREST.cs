@@ -25,6 +25,7 @@ namespace SkyserverCore.Common
         String requestString = "";
         String responseString = "";
         String contentType = "";
+        int statusCode = 200;
 
         public static string searchTool = "";
         String WSrequestUri = "";
@@ -244,6 +245,8 @@ namespace SkyserverCore.Common
                     queryResult = respMessage.Content.ReadAsStringAsync().Result;
             else
             {
+                // Remember the web service's error code; callers decide whether to pass it on to the user.
+                statusCode = (int)respMessage.StatusCode;
                 string ErrorMessage = respMessage.Content.ReadAsStringAsync().Result;
                 queryResult = getErrorMessageHTMLresult(ErrorMessage);
                 returnType = "html";
@@ -271,6 +274,13 @@ namespace SkyserverCore.Common
         public string getContentType()
         {
             return contentType;
+        }
+        /// <summary>
+        /// HTTP status code returned by the web service (200 unless it returned an error).
+        /// </summary>
+        public int getStatusCode()
+        {
+            return statusCode;
         }
 
         string FileName = "Skyserver_" + searchTool + DateTime.UtcNow;

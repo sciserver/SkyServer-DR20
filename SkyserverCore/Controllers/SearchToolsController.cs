@@ -49,7 +49,9 @@ namespace SkyserverCore.Controllers
             return new ContentResult
             {
                 ContentType = contentType,
-                Content = content
+                Content = content,
+                // Pass on the web service's HTTP status code (e.g. 400/500) instead of always returning 200.
+                StatusCode = rs.getStatusCode()
             };
         }
 
@@ -98,7 +100,8 @@ namespace SkyserverCore.Controllers
             return new ContentResult
             {
                 ContentType = contentType,
-                Content = content
+                Content = content,
+                StatusCode = rs.getStatusCode()
             };
         }
 
@@ -155,7 +158,9 @@ namespace SkyserverCore.Controllers
             ResponseREST rs = new ResponseREST(_httpClientFactory);
             rs.ProcessRequestREST(Request, Response);
             sql.queryResults = rs.getResult();
-            return PartialView("QueryResult", sql);
+            var view = PartialView("QueryResult", sql);
+            view.StatusCode = rs.getStatusCode();
+            return view;
         }
 
         [Route("[Controller]/[action]", Order = 1)]
@@ -177,7 +182,9 @@ namespace SkyserverCore.Controllers
             rs.ProcessRequestREST(Request, Response, true);
             sql.queryResults = rs.getResult();
 
-            return PartialView("QueryResult", sql);
+            var view = PartialView("QueryResult", sql);
+            view.StatusCode = rs.getStatusCode();
+            return view;
         }
 
         [HttpGet]
@@ -214,7 +221,8 @@ namespace SkyserverCore.Controllers
             return new ContentResult
             {
                 ContentType = contentType,
-                Content = content
+                Content = content,
+                StatusCode = rs.getStatusCode()
             };
         }
 
@@ -251,7 +259,8 @@ namespace SkyserverCore.Controllers
             return new ContentResult
             {
                 ContentType = contentType,
-                Content = content
+                Content = content,
+                StatusCode = rs.getStatusCode()
             };
         }
 
@@ -285,7 +294,8 @@ namespace SkyserverCore.Controllers
             return new ContentResult
             {
                 ContentType = contentType,
-                Content = content
+                Content = content,
+                StatusCode = rs.getStatusCode()
             };
         }
 
@@ -321,7 +331,8 @@ namespace SkyserverCore.Controllers
             return new ContentResult
             {
                 ContentType = contentType,
-                Content = content
+                Content = content,
+                StatusCode = rs.getStatusCode()
             };
         }
 
@@ -351,7 +362,8 @@ namespace SkyserverCore.Controllers
             return new ContentResult
             {
                 ContentType = contentType,
-                Content = content
+                Content = content,
+                StatusCode = rs.getStatusCode()
             };
         }
 
